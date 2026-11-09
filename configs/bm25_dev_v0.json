@@ -1,0 +1,18 @@
+{
+  "run_id": "bm25_dev_v0",
+  "purpose": "small_development_baseline_with_mixed_review_status",
+  "corpus": "data/corpus/cuda_memory_pytorch_2_14.jsonl",
+  "sources": "data/sources/cuda_memory_sources.jsonl",
+  "evaluation_sets": {
+    "toy": "data/eval/cuda_memory_eval_toy.jsonl",
+    "issue": "data/eval/cuda_memory_issue_candidates.jsonl",
+    "new_probes": "data/eval/cuda_memory_new_probes.jsonl"
+  },
+  "bm25": {"method": "lucene", "k1": 1.5, "b": 0.75, "delta": 0.5},
+  "tokenization": {
+    "stemmer": "english",
+    "corpus_stopwords": "en",
+    "query_stopwords": "english"
+  },
+  "k": 3
+}
