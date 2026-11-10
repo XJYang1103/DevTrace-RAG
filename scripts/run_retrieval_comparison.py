@@ -17,14 +17,16 @@ def jsonl_text(records):
     return "".join(json.dumps(record, ensure_ascii=False) + "\n" for record in records)
 
 
-def measure(gold, candidates, final_k):
+def measure(gold, candidates, final_k, sufficient_sets=None):
     ids = [record["id"] for record in candidates]
     first_relevant = next((rank for rank, chunk_id in enumerate(ids[:final_k], 1) if chunk_id in gold), None)
+    sufficient_sets = sufficient_sets if sufficient_sets is not None else [[chunk_id] for chunk_id in gold]
     return {
         "recall_1": len(gold & set(ids[:1])) / len(gold),
         "recall_3": len(gold & set(ids[:final_k])) / len(gold),
         "mrr_3": 1 / first_relevant if first_relevant else 0.0,
         "candidate_recall": len(gold & set(ids)) / len(gold),
+        "evidence_set_hit_3": float(any(set(group) <= set(ids[:final_k]) for group in sufficient_sets)),
     }
 
 
@@ -62,6 +64,10 @@ def main():
             raise ValueError(f"{q['id']} 尚未审核。")
         if len(q["gold_chunk_ids"]) != len(set(q["gold_chunk_ids"])) or not set(q["gold_chunk_ids"]) <= corpus_ids:
             raise ValueError("标准证据重复或缺失。")
+        groups = q.get("sufficient_evidence_sets")
+        if groups is not None and (any(not isinstance(group, list) or not group for group in groups)
+                                   or {x for group in groups for x in group} != set(q["gold_chunk_ids"])):
+            raise ValueError("充分证据组与 gold 不一致。")
     depth, final_k = settings["candidate_depth"], settings["final_topk"]
     if not 3 == final_k <= depth <= len(corpus) or settings["rrf_constant"] != 60:
         raise ValueError("本入口要求最终 Top-3、候选深度不超过语料数，并沿用框架 RRF 常数 60。")
@@ -117,6 +123,12 @@ def main():
         model = dense_retriever.encoder.model
         model.max_seq_length = settings["max_seq_length"]
         model.to(args.device)
+        document_lengths = [len(model.tokenizer(record["contents"], truncation=False, add_special_tokens=True)["input_ids"])
+                            for record in corpus]
+        query_lengths = [len(model.tokenizer(q["query"], truncation=False, add_special_tokens=True)["input_ids"])
+                         for q in questions]
+        if max(document_lengths + query_lengths) > settings["max_seq_length"]:
+            raise ValueError("文档或问题超过模型编码上限，拒绝静默截断；请先调整分块或编码配置。")
         vectors = model.encode([record["contents"] for record in corpus], batch_size=8,
                                normalize_embeddings=True, convert_to_numpy=True, show_progress_bar=False)
         if vectors.shape != (len(corpus), settings["dimension"]):
@@ -150,7 +162,7 @@ def main():
                 if len({r["id"] for r in candidates}) != len(candidates):
                     raise ValueError("候选中出现重复片段 ID。")
                 row["methods"][name] = {"candidates": candidates, "top_k": candidates[:final_k],
-                                         "metrics": measure(gold, candidates, final_k) if gold else None}
+                                         "metrics": measure(gold, candidates, final_k, question.get("sufficient_evidence_sets")) if gold else None}
             union = {record["id"] for record in bm25_docs[i] + dense_docs[i]}
             row["union_candidate_recall"] = len(gold & union) / len(gold) if gold else None
             (rows if gold else excluded).append(row)
@@ -159,7 +171,7 @@ def main():
                    "scored": len(rows), "excluded": len(excluded), "methods": {}}
         for name in ["BM25", "Dense", "RRF"]:
             summary["methods"][name] = {key: sum(row["methods"][name]["metrics"][key] for row in rows) / len(rows)
-                                        for key in ["recall_1", "recall_3", "mrr_3", "candidate_recall"]}
+                                        for key in ["recall_1", "recall_3", "mrr_3", "candidate_recall", "evidence_set_hit_3"]}
         summary["union_candidate_recall"] = sum(row["union_candidate_recall"] for row in rows) / len(rows)
         write_json(staged / "config.json", {"model_path": settings["model_path"], "dimension": settings["dimension"],
                    "count": len(corpus), "normalize_embeddings": True, "max_seq_length": settings["max_seq_length"],
@@ -180,19 +192,25 @@ def main():
             "index_sha256": {str(path.relative_to(index_dir)): hashlib.sha256(path.read_bytes()).hexdigest()
                               for path in index_dir.rglob("*") if path.is_file()},
             "model_weight_hash": "not_computed", "rrf_tie_policy": "framework stable insertion order, BM25 candidates first",
+            "token_lengths": {"max_document": max(document_lengths), "max_query": max(query_lengths),
+                              "encoding_limit": settings["max_seq_length"], "over_limit": 0},
             "retrieval": "FlashRAG BM25Retriever and DenseRetriever, then MultiRetrieverRouter.rrf_merge",
         })
-        lines = ["# 新版检索开发对照 v1", "", "日期：2026-11-10。助手审核标注；没有独立测试集，不能作为泛化效果结论。", "",
+        lines = [f"# 新版检索开发对照 {settings.get('run_id', 'v1')}", "", "日期：2026-11-10。助手审核标注；没有独立测试集，不能作为泛化效果结论。", "",
                  f"语料 {len(corpus)} 条；问题 {len(questions)} 道；计分 {len(rows)} 道；证据不足排除 {len(excluded)} 道。",
                  f"两路各取 {depth} 条；最终 Top-{final_k}；RRF 常数 60；同一模型和语料顺序。", "",
-                 "| 方法 | Recall@1 | Recall@3 | MRR@3 | 候选召回率 |", "| --- | ---: | ---: | ---: | ---: |"]
+                 "| 方法 | Recall@1 | Recall@3 | MRR@3 | 候选召回率 | 完整证据命中@3 |", "| --- | ---: | ---: | ---: | ---: | ---: |"]
         for name, metrics in summary["methods"].items():
-            lines.append(f"| {name} | {metrics['recall_1']:.3f} | {metrics['recall_3']:.3f} | {metrics['mrr_3']:.3f} | {metrics['candidate_recall']:.3f} |")
+            lines.append(f"| {name} | {metrics['recall_1']:.3f} | {metrics['recall_3']:.3f} | {metrics['mrr_3']:.3f} | {metrics['candidate_recall']:.3f} | {metrics['evidence_set_hit_3']:.3f} |")
         lines += ["", "候选召回率：BM25/Dense 基于各自 Top-5；RRF 基于两路候选并集，并非相同候选数量。", "",
                   "MRR@3：第一条标准证据在前三名的名次倒数，未进前三为 0，再按题平均。", "",
-                  "## 首位未命中的题目", "", "只记录现象，不将相关性当作错误原因的证明。"]
+                  "完整证据命中@3：前三条包含至少一个完整 sufficient_evidence_set。组内片段需共同出现，组间是可替代方案；它与召回所有相关片段的 Recall 不同。", "",
+                  f"长度检查：文档最长 {max(document_lengths)} tokens，问题最长 {max(query_lengths)} tokens，编码上限 {settings['max_seq_length']}，没有超限输入。", "",
+                  "## 需要分析的题目", "", "首位相关与前三条证据完整是不同条件；只记录现象，不将相关性当作错误原因的证明。"]
         for row in rows:
-            failures = [name for name in ["BM25", "Dense", "RRF"] if row["methods"][name]["metrics"]["recall_1"] < 1]
+            failures = [name for name in ["BM25", "Dense", "RRF"]
+                        if row["methods"][name]["metrics"]["mrr_3"] < 1
+                        or row["methods"][name]["metrics"]["evidence_set_hit_3"] < 1]
             if not failures:
                 continue
             lines += ["", f"### {row['question']['id']}", "", row["question"]["query"], "",
@@ -200,7 +218,10 @@ def main():
             for name in ["BM25", "Dense", "RRF"]:
                 ids = " → ".join(r["id"] for r in row["methods"][name]["top_k"])
                 metrics = row["methods"][name]["metrics"]
-                stage = "首位命中" if metrics["recall_1"] == 1 else ("候选缺失" if metrics["candidate_recall"] == 0 else "候选包含证据，但排名靠后")
+                if metrics["mrr_3"] == 1:
+                    stage = "首位相关；完整证据组已齐" if metrics["evidence_set_hit_3"] else "首位相关，但前三条证据组未齐"
+                else:
+                    stage = "候选缺失" if metrics["candidate_recall"] == 0 else "候选包含部分或全部证据，但首位不相关"
                 lines.append(f"- {name}: {ids}（{stage}）")
         lines += ["", "## 不计分问题", ""]
         for row in excluded:
@@ -208,7 +229,7 @@ def main():
         lines += ["", "## 使用边界", "", "- 同源问题和证据、相关主题重复仍然存在；按来源组/主题规划后续测试集。",
                   "- 历史软件版本未核实的状态保持不变，相关性审核不代表故障复现或跨版本验证。",
                   "- 不足证据的问题仍可能返回高分相似片段；当前检索流程尚无自动拒答判定。",
-                  "- 旧实验只有 5 条语料且问题组成不同，不能用两轮平均分直接宣称改进。",
+                  "- 旧实验的语料、标准证据或问题组成不同，不能用两轮平均分直接宣称改进。",
                   "- topk.jsonl 保存每路候选和最终前三；excluded.jsonl 保留无充分证据问题的返回结果。"]
         report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         print(json.dumps(summary, ensure_ascii=False, indent=2))

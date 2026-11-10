@@ -1,0 +1,136 @@
+{
+  "status": "complete",
+  "requested_pages": 22,
+  "successful_pages": 22,
+  "failed_pages": 0,
+  "chunk_count": 235,
+  "duplicates_removed": 0,
+  "duplicates": [],
+  "fetch_counts": {
+    "network": 22
+  },
+  "failures": [],
+  "chunk_words": {
+    "min": 10,
+    "max": 180,
+    "mean": 116.7
+  }, 
+  "chunks_with_code": 96,
+  "chunks_with_split_blocks": 14,
+  "config": {
+    "version": "2.14",
+    "body_max_words": 180,
+    "overlap_words": 30,
+    "request_timeout_seconds": 40,
+    "request_interval_seconds": 0.5,
+    "max_page_bytes": 6000000,
+    "cache_dir": "data/raw/pytorch_docs_v1",
+    "output_corpus": "data/corpus/pytorch_docs_v1.jsonl",
+    "output_sources": "data/sources/pytorch_docs_v1_sources.jsonl",
+    "output_report": "reports/ingestion_pytorch_v1.json",
+    "pages": [
+      {
+        "source_id": "pt214-doc-cuda-semantics",
+        "path": "notes/cuda.html"
+      },
+      {
+        "source_id": "pt214-doc-faq",
+        "path": "notes/faq.html"
+      },
+      {
+        "source_id": "pt214-doc-cuda-memory",
+        "path": "torch_cuda_memory.html"
+      },
+      {
+        "source_id": "pt214-doc-autograd",
+        "path": "notes/autograd.html"
+      },
+      {
+        "source_id": "pt214-doc-amp-examples",
+        "path": "notes/amp_examples.html"
+      },
+      {
+        "source_id": "pt214-doc-multiprocessing",
+        "path": "notes/multiprocessing.html"
+      },
+      {
+        "source_id": "pt214-doc-windows",
+        "path": "notes/windows.html"
+      },
+      {
+        "source_id": "pt214-doc-cuda-env",
+        "path": "cuda_environment_variables.html"
+      },
+      {
+        "source_id": "pt214-doc-checkpoint",
+        "path": "checkpoint.html"
+      },
+      {
+        "source_id": "pt214-api-memory-summary",
+        "path": "generated/torch.cuda.memory.memory_summary.html"
+      },
+      {
+        "source_id": "pt214-api-memory-stats",
+        "path": "generated/torch.cuda.memory.memory_stats.html"
+      },
+      {
+        "source_id": "pt214-api-memory-allocated",
+        "path": "generated/torch.cuda.memory.memory_allocated.html"
+      },
+      {
+        "source_id": "pt214-api-memory-reserved",
+        "path": "generated/torch.cuda.memory.memory_reserved.html"
+      },
+      {
+        "source_id": "pt214-api-max-memory-allocated",
+        "path": "generated/torch.cuda.memory.max_memory_allocated.html"
+      },
+      {
+        "source_id": "pt214-api-reset-peak-memory",
+        "path": "generated/torch.cuda.memory.reset_peak_memory_stats.html"
+      },
+      {
+        "source_id": "pt214-api-empty-cache",
+        "path": "generated/torch.cuda.memory.empty_cache.html"
+      },
+      {
+        "source_id": "pt214-api-mem-get-info",
+        "path": "generated/torch.cuda.memory.mem_get_info.html"
+      },
+      {
+        "source_id": "pt214-api-no-grad",
+        "path": "generated/torch.no_grad.html"
+      },
+      {
+        "source_id": "pt214-api-inference-mode",
+        "path": "generated/torch.autograd.grad_mode.inference_mode.html"
+      },
+      {
+        "source_id": "pt214-api-detach",
+        "path": "generated/torch.Tensor.detach.html"
+      },
+      {
+        "source_id": "pt214-api-item",
+        "path": "generated/torch.Tensor.item.html"
+      },
+      {
+        "source_id": "pt214-api-zero-grad",
+        "path": "generated/torch.optim.Optimizer.zero_grad.html"
+      }
+    ]
+  },
+  "offline": false,
+  "config_sha256": "2f56cf7b264ee211779a5135ae7b61ef6a81fcb334e4c12302337479eda992d9",
+  "script_sha256": "37aa49b3614a96190cd1edf8749b2c4c2b9a65e3cfb84303acd69006c76f8814",
+  "output_sha256": {
+    "data\\corpus\\pytorch_docs_v1.jsonl": "2ac2a90df6123918a34a66c13a3f6d0c578f7ee9ed8f751a0f8233635850ea05",
+    "data\\sources\\pytorch_docs_v1_sources.jsonl": "59952faeeccd449157c149c6f4129e0f4c780bfb3cddae0b03ff908be2c21e3c"
+  },
+  "review_status": "machine_checks_passed_not_query_evidence_annotation",
+  "notes": [
+    "word counts are whitespace words, not model tokens",
+    "raw and extracted full text remains local",
+    "exact body deduplication only; no semantic deduplication",
+    "old corpora, indexes and evaluation files are unchanged"
+  ]
+}

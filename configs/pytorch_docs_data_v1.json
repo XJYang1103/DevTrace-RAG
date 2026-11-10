@@ -1,0 +1,9 @@
+{
+  "status": "development_assistant_reviewed_official_document_corpus",
+  "corpus_files": ["data/corpus/pytorch_docs_v1.jsonl"],
+  "source_files": ["data/sources/pytorch_docs_v1_sources.jsonl"],
+  "evaluation_files": ["data/eval/pytorch_docs_eval_dev_v1.jsonl"],
+  "expected_counts": {"corpus": 235, "sources": 22, "questions": 18},
+  "split_policy": "Development only, reusing existing question texts and bounded assistant judgments; not a held-out test.",
+  "evidence_policy": "Gold is the union of reviewed relevant evidence units. sufficient_evidence_sets enumerates alternative minimal sufficient sets; all IDs within one set are jointly required."
+}

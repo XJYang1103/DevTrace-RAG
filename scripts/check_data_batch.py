@@ -57,6 +57,12 @@ def main():
             raise ValueError(f"{question['id']} 的 gold_chunk_ids 必须是字符串列表")
         if len(gold) != len(set(gold)) or not set(gold) <= corpus_ids:
             raise ValueError(f"{question['id']} 的证据重复或不在 Corpus 中")
+        evidence_sets = question.get("sufficient_evidence_sets")
+        if evidence_sets is not None:
+            if not isinstance(evidence_sets, list) or any(not isinstance(group, list) or not group for group in evidence_sets):
+                raise ValueError(f"{question['id']} 的充分证据组格式错误")
+            if set(item for group in evidence_sets for item in group) != set(gold):
+                raise ValueError(f"{question['id']} 的证据组与 gold 不一致")
         for field in ["query", "query_source_url", "annotation_status"]:
             if not isinstance(question.get(field), str) or not question[field].strip():
                 raise ValueError(f"{question['id']} 缺少 {field}")

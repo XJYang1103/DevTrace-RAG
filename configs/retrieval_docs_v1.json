@@ -1,0 +1,14 @@
+{
+  "run_id": "docs_v1",
+  "data_config": "configs/pytorch_docs_data_v1.json",
+  "model_path": "D:/embedding_models/bge-m3",
+  "max_seq_length": 1024,
+  "dimension": 1024,
+  "candidate_depth": 5,
+  "final_topk": 3,
+  "rrf_constant": 60,
+  "bm25": {"method": "lucene", "k1": 1.5, "b": 0.75, "delta": 0.5},
+  "index_dir": "indexes/pytorch_docs_v1",
+  "output_dir": "results/retrieval_docs_v1",
+  "report": "reports/retrieval_docs_v1.md"
+}
