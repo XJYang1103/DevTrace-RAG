@@ -18,7 +18,7 @@ def read_jsonl(path):
             if line.strip()]
 
 #  RRF重点
-def reciprocal_rank_fusion(rankings, rank_constant=60):  # 60是混合因子
+def reciprocal_rank_fusion(rankings, rank_constant=60):  # 60是平滑因子
     """输入 list[list[str]]；用BM25和Dence返回的按融合分数降序排列的下标
 
     rankings = [

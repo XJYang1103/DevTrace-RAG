@@ -1,0 +1,18 @@
+# m3 是本项目给 BGE-M3 使用的别名，避免 fork 自动添加旧 BGE 的查询指令。
+# 真正的模型目录从已保存索引的 config.json 读取，不改变使用的模型。
+retrieval_method: m3
+use_sentence_transformer: true
+instruction: null
+retrieval_topk: 3
+retrieval_batch_size: 8
+retrieval_query_max_length: 512
+retrieval_use_fp16: false
+faiss_gpu: false
+use_multi_retriever: false  # 没有开启多路检索
+use_reranker: false       # 没有开启重排序
+save_retrieval_cache: false
+use_retrieval_cache: false
+silent_retrieval: true
+disable_save: true
+# 不让框架修改 CUDA_VISIBLE_DEVICES；编码设备由运行脚本显式选择。
+gpu_id: null

@@ -1,0 +1,14 @@
+# 继承 Dense 配置中的公共参数；脚本补充本地路径。
+use_multi_retriever: true  # 开启多路检索。
+multi_retriever_setting:
+  merge_method: rrf   #使用 RRF 融合
+  topk: 3   #融合后最终取3个（融合后最多可能有3+3=6个数据）
+  retriever_list:
+    - retrieval_method: bm25  # 两个路，一个bm25，一个用m3模型的Dence
+      retrieval_topk: 3  # bm25这条路取3个
+      bm25_backend: bm25s
+
+    - retrieval_method: m3 
+      retrieval_topk: 3
+      use_sentence_transformer: true
+      instruction: null
