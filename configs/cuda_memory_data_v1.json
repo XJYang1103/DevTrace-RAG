@@ -1,0 +1,22 @@
+{
+  "status": "development_assistant_reviewed_not_independent_test",
+  "corpus_files": [
+    "data/corpus/cuda_memory_pytorch_2_14.jsonl",
+    "data/corpus/cuda_memory_expansion_v1.jsonl"
+  ],
+  "source_files": [
+    "data/sources/cuda_memory_sources.jsonl",
+    "data/sources/cuda_memory_expansion_sources_v1.jsonl"
+  ],
+  "evaluation_files": [
+    "data/eval/cuda_memory_eval_dev_v1.jsonl"
+  ],
+  "candidate_snapshot_files": [
+    "data/eval/cuda_memory_issue_candidates.jsonl",
+    "data/eval/cuda_memory_new_probes.jsonl",
+    "data/eval/cuda_memory_expansion_candidates_v1.jsonl"
+  ],
+  "excluded_from_this_batch": ["data/eval/cuda_memory_eval_toy.jsonl"],
+  "expected_counts": {"corpus": 20, "sources": 13, "questions": 18},
+  "split_policy": "Development only. Keep source threads together; related topic families need joint review before any held-out split."
+}

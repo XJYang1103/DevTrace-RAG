@@ -1,0 +1,221 @@
+"""读取数据批次，建立新版索引，用 FlashRAG 比较 BM25、Dense 与 RRF。"""
+
+import argparse
+from contextlib import ExitStack
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import tempfile
+
+from check_data_batch import read_records, unique_ids
+from run_flashrag_dense import write_json
+
+
+def jsonl_text(records):
+    return "".join(json.dumps(record, ensure_ascii=False) + "\n" for record in records)
+
+
+def measure(gold, candidates, final_k):
+    ids = [record["id"] for record in candidates]
+    first_relevant = next((rank for rank, chunk_id in enumerate(ids[:final_k], 1) if chunk_id in gold), None)
+    return {
+        "recall_1": len(gold & set(ids[:1])) / len(gold),
+        "recall_3": len(gold & set(ids[:final_k])) / len(gold),
+        "mrr_3": 1 / first_relevant if first_relevant else 0.0,
+        "candidate_recall": len(gold & set(ids)) / len(gold),
+    }
+
+
+def ranked_records(records, scores):
+    return [{"rank": rank, "id": record["id"], "score": float(score)}
+            for rank, (record, score) in enumerate(zip(records, scores), 1)]
+
+
+def main():
+    root = Path(__file__).resolve().parents[1]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", default="configs/retrieval_dev_v1.json")
+    parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
+    args = parser.parse_args()
+    settings = json.loads((root / args.config).read_text(encoding="utf-8"))
+    data = json.loads((root / settings["data_config"]).read_text(encoding="utf-8"))
+    index_dir, output_dir, report_path = (root / settings[key] for key in ["index_dir", "output_dir", "report"])
+    if any(path.exists() for path in [index_dir, output_dir, report_path]):
+        parser.error("本轮目标已存在，请阅读已有结果；新实验应使用新的配置和输出路径。")
+    corpus = read_records(root, data["corpus_files"])
+    sources = read_records(root, data["source_files"])
+    questions = read_records(root, data["evaluation_files"])
+    corpus_ids = unique_ids(corpus, "id")
+    source_ids = unique_ids(sources, "source_id")
+    unique_ids(questions, "id")
+    if {"corpus": len(corpus), "sources": len(sources), "questions": len(questions)} != data["expected_counts"]:
+        raise ValueError("数据数量不符合批次清单。")
+    for record in corpus:
+        if not record.get("contents", "").strip() or record["source_id"] not in source_ids:
+            raise ValueError("语料正文或来源关联无效。")
+        if not set(record.get("additional_source_ids", [])) <= source_ids:
+            raise ValueError("附加来源关联无效。")
+    for q in questions:
+        if q["annotation_status"] not in {"user_reviewed_relevance", "assistant_reviewed_relevance", "assistant_reviewed_no_sufficient_evidence"}:
+            raise ValueError(f"{q['id']} 尚未审核。")
+        if len(q["gold_chunk_ids"]) != len(set(q["gold_chunk_ids"])) or not set(q["gold_chunk_ids"]) <= corpus_ids:
+            raise ValueError("标准证据重复或缺失。")
+    depth, final_k = settings["candidate_depth"], settings["final_topk"]
+    if not 3 == final_k <= depth <= len(corpus) or settings["rrf_constant"] != 60:
+        raise ValueError("本入口要求最终 Top-3、候选深度不超过语料数，并沿用框架 RRF 常数 60。")
+
+    with tempfile.TemporaryDirectory(prefix="devtrace_v1_") as temp, ExitStack() as resources:
+        temp_dir = Path(temp)
+        os.environ["HF_DATASETS_CACHE"] = str(temp_dir / "datasets")
+        os.environ["HF_HUB_OFFLINE"] = "1"
+        os.environ["TRANSFORMERS_OFFLINE"] = "1"
+        import bm25s
+        import faiss
+        import numpy as np
+        import Stemmer
+        import flashrag
+        from flashrag.config import Config
+        from flashrag.utils import get_retriever
+        from flashrag.retriever.utils import parse_query
+
+        staged = temp_dir / "indexes"
+        staged.mkdir()
+        corpus_path = staged / "corpus.jsonl"
+        corpus_path.write_text(jsonl_text(corpus), encoding="utf-8")
+        tokenizer = bm25s.tokenization.Tokenizer(stopwords="en", stemmer=Stemmer.Stemmer("english"))
+        tokens = tokenizer.tokenize([record["contents"] for record in corpus], return_as="tuple", show_progress=False)
+        bm25 = bm25s.BM25(**settings["bm25"])
+        bm25.index(tokens, show_progress=False)
+        bm25_path = staged / "bm25"
+        bm25.save(bm25_path)
+        tokenizer.save_vocab(bm25_path)
+        tokenizer.save_stopwords(bm25_path)
+        dense_path = staged / "dense.faiss"
+        # 先创建空索引，让框架加载一次模型，随后复用这个模型编码文档与问题。
+        faiss.write_index(faiss.IndexFlatIP(settings["dimension"]), str(dense_path))
+        common = {"corpus_path": str(corpus_path), "retrieval_topk": depth, "silent_retrieval": True}
+        entries = [
+            {**common, "retrieval_method": "bm25", "index_path": str(bm25_path), "bm25_backend": "bm25s"},
+            {**common, "retrieval_method": "m3", "index_path": str(dense_path),
+             "retrieval_model_path": settings["model_path"], "use_sentence_transformer": True, "instruction": None},
+        ]
+        config = Config(str(root / "configs/flashrag_dense_dev_v0.yaml"), config_dict={
+            "retrieval_model_path": settings["model_path"], "index_path": str(dense_path),
+            "retrieval_query_max_length": settings["max_seq_length"], "use_multi_retriever": True,
+            "retrieval_use_fp16": False, "faiss_gpu": False,
+            "multi_retriever_setting": {"merge_method": "rrf", "topk": final_k, "retriever_list": entries},
+        })
+        router = get_retriever(config)
+        bm25_retriever, dense_retriever = router.retriever_list
+        for array in bm25_retriever.searcher.scores.values():
+            mapping = getattr(array, "_mmap", None)
+            if mapping is not None:
+                resources.callback(mapping.close)
+        bm25_retriever.searcher.backend = "numpy"
+        model = dense_retriever.encoder.model
+        model.max_seq_length = settings["max_seq_length"]
+        model.to(args.device)
+        vectors = model.encode([record["contents"] for record in corpus], batch_size=8,
+                               normalize_embeddings=True, convert_to_numpy=True, show_progress_bar=False)
+        if vectors.shape != (len(corpus), settings["dimension"]):
+            raise ValueError("文档向量形状错误。")
+        dense_retriever.index.add(np.ascontiguousarray(vectors, dtype=np.float32))
+        dense_path.write_bytes(faiss.serialize_index(dense_retriever.index).tobytes())
+        queries = [q["query"] for q in questions]
+        if parse_query("m3", queries, instruction=None) != queries:
+            raise ValueError("查询不应被添加指令前缀。")
+
+        # 每路只查询一次，保留候选排名，再调用框架自身的融合方法。
+        bm25_docs, bm25_scores = bm25_retriever.batch_search(queries, return_score=True)
+        dense_docs, dense_scores = dense_retriever.batch_search(queries, return_score=True)
+        if len(bm25_docs) != len(questions) or len(dense_docs) != len(questions):
+            raise ValueError("检索结果与问题数量不匹配。")
+        router.add_source(bm25_docs, bm25_retriever)
+        router.add_source(dense_docs, dense_retriever)
+        merged = [left + right for left, right in zip(bm25_docs, dense_docs)]
+        # 保留完整候选并集的融合排名，评价时才截取最终 Top-3。
+        fused_docs, fused_scores = router.rrf_merge(merged, topk=2 * depth, k=60)
+        rows, excluded = [], []
+        for i, question in enumerate(questions):
+            methods = {
+                "BM25": ranked_records(bm25_docs[i], bm25_scores[i]),
+                "Dense": ranked_records(dense_docs[i], dense_scores[i]),
+                "RRF": ranked_records(fused_docs[i], fused_scores[i]),
+            }
+            gold = set(question["gold_chunk_ids"])
+            row = {"question": question, "methods": {}}
+            for name, candidates in methods.items():
+                if len({r["id"] for r in candidates}) != len(candidates):
+                    raise ValueError("候选中出现重复片段 ID。")
+                row["methods"][name] = {"candidates": candidates, "top_k": candidates[:final_k],
+                                         "metrics": measure(gold, candidates, final_k) if gold else None}
+            union = {record["id"] for record in bm25_docs[i] + dense_docs[i]}
+            row["union_candidate_recall"] = len(gold & union) / len(gold) if gold else None
+            (rows if gold else excluded).append(row)
+
+        summary = {"corpus_count": len(corpus), "question_count": len(questions),
+                   "scored": len(rows), "excluded": len(excluded), "methods": {}}
+        for name in ["BM25", "Dense", "RRF"]:
+            summary["methods"][name] = {key: sum(row["methods"][name]["metrics"][key] for row in rows) / len(rows)
+                                        for key in ["recall_1", "recall_3", "mrr_3", "candidate_recall"]}
+        summary["union_candidate_recall"] = sum(row["union_candidate_recall"] for row in rows) / len(rows)
+        write_json(staged / "config.json", {"model_path": settings["model_path"], "dimension": settings["dimension"],
+                   "count": len(corpus), "normalize_embeddings": True, "max_seq_length": settings["max_seq_length"],
+                   "corpus_sha256": hashlib.sha256(corpus_path.read_bytes()).hexdigest()})
+        # 这些是可复用的项目索引与结果，只有加载缓存属于临时文件。
+        shutil.copytree(staged, index_dir)
+        output_dir.mkdir(parents=True)
+        (output_dir / "topk.jsonl").write_text(jsonl_text(rows), encoding="utf-8")
+        (output_dir / "excluded.jsonl").write_text(jsonl_text(excluded), encoding="utf-8")
+        write_json(output_dir / "summary.json", summary)
+        inputs = [args.config, settings["data_config"], "configs/flashrag_dense_dev_v0.yaml", "scripts/run_retrieval_comparison.py"]
+        inputs += data["corpus_files"] + data["source_files"] + data["evaluation_files"]
+        write_json(output_dir / "manifest.json", {
+            "status": "development_only_assistant_reviewed_not_independent_test",
+            "settings": settings, "device": args.device, "flashrag_source": flashrag.__file__,
+            "flashrag_retriever_sha256": hashlib.sha256((Path(flashrag.__file__).parent / "retriever/retriever.py").read_bytes()).hexdigest(),
+            "inputs_sha256": {path: hashlib.sha256((root / path).read_bytes()).hexdigest() for path in inputs},
+            "index_sha256": {str(path.relative_to(index_dir)): hashlib.sha256(path.read_bytes()).hexdigest()
+                              for path in index_dir.rglob("*") if path.is_file()},
+            "model_weight_hash": "not_computed", "rrf_tie_policy": "framework stable insertion order, BM25 candidates first",
+            "retrieval": "FlashRAG BM25Retriever and DenseRetriever, then MultiRetrieverRouter.rrf_merge",
+        })
+        lines = ["# 新版检索开发对照 v1", "", "日期：2026-11-10。助手审核标注；没有独立测试集，不能作为泛化效果结论。", "",
+                 f"语料 {len(corpus)} 条；问题 {len(questions)} 道；计分 {len(rows)} 道；证据不足排除 {len(excluded)} 道。",
+                 f"两路各取 {depth} 条；最终 Top-{final_k}；RRF 常数 60；同一模型和语料顺序。", "",
+                 "| 方法 | Recall@1 | Recall@3 | MRR@3 | 候选召回率 |", "| --- | ---: | ---: | ---: | ---: |"]
+        for name, metrics in summary["methods"].items():
+            lines.append(f"| {name} | {metrics['recall_1']:.3f} | {metrics['recall_3']:.3f} | {metrics['mrr_3']:.3f} | {metrics['candidate_recall']:.3f} |")
+        lines += ["", "候选召回率：BM25/Dense 基于各自 Top-5；RRF 基于两路候选并集，并非相同候选数量。", "",
+                  "MRR@3：第一条标准证据在前三名的名次倒数，未进前三为 0，再按题平均。", "",
+                  "## 首位未命中的题目", "", "只记录现象，不将相关性当作错误原因的证明。"]
+        for row in rows:
+            failures = [name for name in ["BM25", "Dense", "RRF"] if row["methods"][name]["metrics"]["recall_1"] < 1]
+            if not failures:
+                continue
+            lines += ["", f"### {row['question']['id']}", "", row["question"]["query"], "",
+                      "标准证据：" + ", ".join(row["question"]["gold_chunk_ids"])]
+            for name in ["BM25", "Dense", "RRF"]:
+                ids = " → ".join(r["id"] for r in row["methods"][name]["top_k"])
+                metrics = row["methods"][name]["metrics"]
+                stage = "首位命中" if metrics["recall_1"] == 1 else ("候选缺失" if metrics["candidate_recall"] == 0 else "候选包含证据，但排名靠后")
+                lines.append(f"- {name}: {ids}（{stage}）")
+        lines += ["", "## 不计分问题", ""]
+        for row in excluded:
+            lines += [f"- {row['question']['id']}: {row['question']['rationale']}"]
+        lines += ["", "## 使用边界", "", "- 同源问题和证据、相关主题重复仍然存在；按来源组/主题规划后续测试集。",
+                  "- 历史软件版本未核实的状态保持不变，相关性审核不代表故障复现或跨版本验证。",
+                  "- 不足证据的问题仍可能返回高分相似片段；当前检索流程尚无自动拒答判定。",
+                  "- 旧实验只有 5 条语料且问题组成不同，不能用两轮平均分直接宣称改进。",
+                  "- topk.jsonl 保存每路候选和最终前三；excluded.jsonl 保留无充分证据问题的返回结果。"]
+        report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+    print("Saved indexes:", index_dir)
+    print("Saved results:", output_dir)
+    print("Report:", report_path)
+
+
+if __name__ == "__main__":
+    main()
