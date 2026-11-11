@@ -1,0 +1,3 @@
+# Generation only; FlashRAG and the existing embedding environment stay separate.
+langchain-core==1.7.0
+langchain-openai==1.7.3

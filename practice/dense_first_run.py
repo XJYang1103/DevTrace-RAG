@@ -47,7 +47,7 @@ except ImportError as error:
     raise SystemExit("当前环境缺少 Sentence Transformers；请完成 Dense 环境配置后运行。") from error
 
 
-# 加载Embedding 模型：BGE-M3
+# 1.加载Embedding 模型：BGE-M3
 model = SentenceTransformer(
     args.model_path,   #已下载的 BGE-M3 模型目录
     device=args.device,
@@ -57,6 +57,7 @@ model = SentenceTransformer(
 # 模型支持更长输入；当前短片段先使用512 个 tokens。超过长度的内容会被截断。
 model.max_seq_length = 512
 
+# 2.建立向量vectors
 document_vectors = model.encode(
     [record["contents"] for record in corpus], #5条
     batch_size=8,      # 每批最多处理 8 条文本
@@ -73,7 +74,7 @@ query_vectors = model.encode(
 
 
 
-#余弦相似度。
+#3.计算余弦相似度排序（换成下面的faiss精确检索了）
 """
 假设有 2 个问题、5 条语料：
 similarities = np.array([
@@ -97,7 +98,7 @@ print("每个问题的top3文档的下标top_indices:\n",top_indices,"\n") # 8*3
 
 
 
-# FAISS 精确检索
+# 3. FAISS 精确检索  排序
 if args.check_faiss:
     import faiss
 
@@ -106,7 +107,9 @@ if args.check_faiss:
     queries = np.ascontiguousarray(query_vectors, dtype=np.float32)
 
     #2.创建索引，把corpus加入文档向量
-    index = faiss.IndexFlatIP(documents.shape[1])  #Flat：检索时逐个比较全部文档向量，IP：用内积计算相似度；你的向量已归一化，因此等于余弦相似度，documents.shape[1]是向量维度
+    index = faiss.IndexFlatIP(documents.shape[1]) 
+    # Flat：检索时逐个比较全部文档向量documents(vectors)
+    # IP：用内积计算相似度；你的向量在建立向量vectors时已归一化，因此等于余弦相似度，documents.shape[1]是向量维度
     index.add(documents)  # 按 Corpus 顺序加入 5 条向量，位置编号为 0~4。
 
     #3. 每个问题检索前三名的文档

@@ -1,0 +1,154 @@
+"""读取检索上下文，通过用户配置的 Chat Completions API 生成回答。"""
+
+import argparse
+import json
+import os
+from pathlib import Path
+
+"""
+1.启动：
+python -B -X utf8 scripts/pytorch_docs_generate.py 
+
+--context results/pytorch_docs_query_v1/memory_difference_context.json 
+
+--output results/pytorch_docs_query_v1/memory_difference_answer_v2.json
+
+从context里面取出来pytorch_docs_query.py生成的message和检索出来的文档。把llm的回答放到output里面
+
+2.流程：
+命令行参数
+    ↓
+读取 memory_difference_context.json
+    ↓
+取出 messages：回答规则 + 问题 + 检索证据
+    ↓
+读取 .env 中的 API 配置
+    ↓
+generate_answer()
+    ├─ 创建 Prompt
+    ├─ 创建 ChatOpenAI 客户端
+    ├─ 调用模型，得到 AIMessage
+    └─ 提取回答和用量，返回 dict
+    ↓
+answer + 原始 context + message
+    ↓
+保存 memory_difference_answer_v2.json
+
+"""
+
+
+def generate_answer(messages, settings, max_tokens=1024, trace=False):
+    """list[dict] → dict；只发送问题、提示词和已选证据，不发送整个语料库。"""
+    try:
+        from langchain_core.output_parsers import StrOutputParser
+        from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+        from langchain_openai import ChatOpenAI
+        from langsmith import tracing_context
+        import openai
+    except ImportError:
+        raise RuntimeError("缺少 LangChain 生成依赖，请在 devtrace-rag_312 中执行 python -m pip install -r requirements-generation.txt。") from None
+
+    # 消息作为变量传入，证据里的代码花括号不会被误当作 Prompt 模板变量。
+    prompt = ChatPromptTemplate.from_messages([MessagesPlaceholder("evidence_messages")])  
+    # MessagesPlaceholder 的意思是：在这个位置放入一组完整的消息，而不是只填入一个字符串。
+    llm = ChatOpenAI(
+        model=settings["PARATERA_CHAT_MODEL"],
+        api_key=settings["PARATERA_API_KEY"], base_url=settings["PARATERA_BASE_URL"].rstrip("/"),
+        temperature=0, timeout=90, max_retries=0, max_tokens=max_tokens,
+        use_responses_api=False, extra_body={"enable_thinking": False},
+    )
+    chain = prompt | llm
+
+    """为什么不直接写 prompt | llm | StrOutputParser()？
+    因为可以先用response接住chain = prompt | llm，不止保存了answer，还保存了调用信息。response是一个完整的 AIMessage
+    """
+    try:
+        # 默认强制关闭追踪，即使其他项目的环境变量打开了 LangSmith。
+        with tracing_context(enabled=trace):
+            response = chain.invoke({"evidence_messages": messages})
+            answer = StrOutputParser().invoke(response)
+
+
+    except openai.APIStatusError as error:
+        raise RuntimeError(f"生成 API 返回 HTTP {error.status_code}；请检查密钥、模型名与接口参数。") from None
+    except openai.APIConnectionError:
+        raise RuntimeError("生成 API 连接失败或超时，请检查网络和 BASE_URL。") from None
+    if not answer.strip():
+        raise RuntimeError("生成 API 返回空回答，请检查模型兼容性或生成长度。")
+    metadata = response.response_metadata
+    return {"model": metadata.get("model_name", settings["PARATERA_CHAT_MODEL"]),
+            "answer": answer, "finish_reason": metadata.get("finish_reason"),
+            "usage": response.usage_metadata or metadata.get("token_usage"),
+            "request_id": response.id, "backend": "langchain_openai.ChatOpenAI",
+            "langsmith_tracing": trace}
+
+
+
+
+def load_api_settings(root):
+    # 只读取这三个配置；支持 KEY=value 和外层引号，不展开变量或执行命令。
+    names = ("PARATERA_API_KEY", "PARATERA_BASE_URL", "PARATERA_CHAT_MODEL")
+    values = {}
+    path = root / ".env"
+    if path.exists():
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            name, separator, value = line.strip().partition("=")
+            if separator and name.strip() in names:
+                values[name.strip()] = value.strip().strip("\"'")
+    for name in names:
+        if name in os.environ:
+            values[name] = os.environ[name]
+    if any(not values.get(name, "").strip() for name in names):
+        raise ValueError("请在项目 .env 或环境变量中填写 PARATERA_API_KEY、PARATERA_BASE_URL、PARATERA_CHAT_MODEL。")
+    if set(values["PARATERA_API_KEY"]) <= {"*"}:
+        raise ValueError("API Key 仍为占位符，请在本机填写真实值。")
+    return values
+
+
+
+def main():
+    root = Path(__file__).resolve().parents[1]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--context", required=True, help="pytorch_docs_query.py 保存的 JSON")
+    parser.add_argument("--output", required=True, help="保存回答和证据的新 JSON 路径")
+    parser.add_argument("--max-tokens", type=int, default=1024, help="生成长度上限，不是 Embedding 长度")
+    parser.add_argument("--trace", action="store_true", help="仅在学习数据流或排错时显式启用 LangSmith")
+    args = parser.parse_args()
+
+    output = root / args.output
+    if output.exists() or args.max_tokens < 1:
+        parser.error("输出必须是新文件，max-tokens 必须大于 0。")
+    context = json.loads((root / args.context).read_text(encoding="utf-8"))
+    messages = context.get("messages")
+    if not isinstance(messages, list) or not messages or any(
+        not isinstance(message, dict) or not isinstance(message.get("content"), str)
+        or message.get("role") not in {"system", "user", "assistant"} for message in messages
+    ):
+        parser.error("上下文缺少有效的 messages。")
+    settings = load_api_settings(root)
+    if args.trace:
+        # 可选追踪配置独立加载；普通运行不会读取或启用 LangSmith 密钥。
+        path = root / ".env"
+        allowed = {"LANGSMITH_API_KEY", "LANGSMITH_ENDPOINT", "LANGSMITH_PROJECT",
+                    "LANGCHAIN_API_KEY", "LANGCHAIN_ENDPOINT", "LANGCHAIN_PROJECT"}
+        if path.exists():
+            for line in path.read_text(encoding="utf-8-sig").splitlines():
+                name, separator, value = line.strip().partition("=")
+                if separator and name.strip() in allowed:
+                    os.environ.setdefault(name.strip(), value.strip().strip("\"'"))
+        if not (os.getenv("LANGSMITH_API_KEY") or os.getenv("LANGCHAIN_API_KEY")):
+            parser.error("--trace 需要在本机配置新生成的 LangSmith 密钥。")
+        os.environ.setdefault("LANGSMITH_PROJECT", "DevTrace-RAG")
+    generated = generate_answer(messages, settings, args.max_tokens, trace=args.trace)
+    payload = {**context, "status": "generated_not_citation_or_factuality_verified", "generation": generated}
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("x", encoding="utf-8") as file:
+        json.dump(payload, file, ensure_ascii=False, indent=2)
+    print(generated["answer"])
+    print("\n生成结束原因：", generated["finish_reason"])
+    print("回答与证据已保存：", output)
+    print("引用编号和结论是否得到证据支持，仍需核验。")
+
+
+if __name__ == "__main__":
+    main()

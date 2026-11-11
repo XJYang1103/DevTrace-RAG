@@ -23,7 +23,7 @@ parser.add_argument("--index-dir", type=Path,
                     default=project_root / "indexes/cuda_memory_bge_m3_flat") # 把建好的corpus向量库，保存的位置。
 args = parser.parse_args()
 
-
+# 0.加载分词模型
 def load_model(model_path, max_length):
     model = SentenceTransformer(
         model_path, device=args.device,
@@ -59,6 +59,7 @@ if args.mode == "build":
         batch_size=8, normalize_embeddings=True,
         convert_to_numpy=True, show_progress_bar=False,
     )
+
     documents = np.ascontiguousarray(documents, dtype=np.float32)
     index = faiss.IndexFlatIP(documents.shape[1])
     index.add(documents)
@@ -95,6 +96,7 @@ else:
     index = faiss.deserialize_index(index_bytes)
     if index.ntotal != len(records) or index.d != config["dimension"]:
         raise ValueError("索引数量或维度与保存的信息不匹配。")
+
 
 
     # 查询仍然需要相同的 Embedding 模型，但只编码新问题，不再编码文档。

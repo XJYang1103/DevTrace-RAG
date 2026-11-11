@@ -70,7 +70,7 @@ retriever.save(index_dir, corpus=corpus)
 loaded = bm25s.BM25.load(index_dir, load_corpus=True)  
 # results, scores = retriever.retrieve(query_tokens, corpus=corpus, k=3)
 results, scores = loaded.retrieve(query_tokens, k=3) 
-#因为save一起把corpus也保存 ，所以loaded也把语料库也下载了，就不用再指定了
+#因为save一起把corpus也保存 ，所以loaded也把语料库也下载了，就不用再指定corpus=corpus
 # 但是corpus保存之后就不能动了，否则save的索引也失效
 
 # results, scores都是列表，需要用的时候需要先提取处一行
