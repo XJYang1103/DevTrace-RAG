@@ -33,7 +33,23 @@ python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --generate --query
 
 调用路线：`pytorch_docs_query.py` 检索 → `pytorch_docs_generate.complete_context()` → `pytorch_docs_answer_schema.py` 规则与字段校验 → `pytorch_docs_check_citations.check_citations()` → 保存完整记录。例：`generation.structured_output.status=answered` 时展示正文；`insufficient_evidence` 时展示缺失资料。
 
-不加 `--generate` 仍只检索。`--trace` 可选，仅追踪生成链，不包含之前的检索。默认关闭追踪。API 失败时指定输出路径可保留已检索证据，供单独生成脚本继续使用。编号和格式检查不能代替事实或证据审核；环境版本判断和多轮交互尚待实现。
+不加 `--generate` 仍只检索。`--trace` 可选，仅追踪生成链，不包含之前的检索。默认关闭追踪。API 失败时指定输出路径可保留已检索证据，供单独生成脚本继续使用。编号和格式检查不能代替事实或证据审核；自动环境提取、兼容性判定与多轮交互尚待实现。
+
+### 用户环境与文档版本提示
+
+可在原命令中追加 `--pytorch-version`、`--cuda-version`、`--target-os`、`--target-gpu`，描述用户待排查的环境。以下 2.5.1 / 12.1 / Linux 只是命令示例，应替换为真实环境：
+
+```powershell
+python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --rerank --generate --pytorch-version "2.5.1" --cuda-version "12.1" --target-os "Linux" --query "What is the difference between memory_allocated() and memory_reserved() in PyTorch?" --output results/devtrace_queries/memory_difference_with_environment.json
+```
+
+输入：问题、显式环境字段、现有索引和模型。输出仍为同一份运行 JSON，新增 `user_environment` 和 `version_check`。未提供的字段为 unknown，程序不会将本机 GPU 或 PyTorch 当作故障环境。`--device cuda` 只选择本助手的计算设备；`--target-gpu` 描述故障发生的 GPU。
+
+调用路线：CLI 环境 → 混合检索与可选重排 → `assess_environment()` 对照文档版本 → `build_messages()` 将环境及提示放入消息 → 原有生成和检查 → 保存记录。
+
+例：用户 2.5.1、文档 2.14，标记 version_mismatch 并打印版本提醒；用户 2.14.0、文档 2.14，只标记同一文档系列，不证明兼容。这里只比较 PyTorch 的主次版本，不验证 CUDA、驱动、操作系统或实际 API 兼容性，也没有过滤或重排文档。Prompt 要求模型说明版本边界，其实际遵守情况仍需审核。一般概念问题不会仅因版本未知就被程序强制拒答。
+
+阅读重点：`pytorch_docs_query.py` 的 `assess_environment()`、环境参数与 `build_messages()` 新增的上下文。
 
 ### 可选 Reranker
 
