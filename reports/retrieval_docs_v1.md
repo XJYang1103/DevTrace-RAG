@@ -108,3 +108,4 @@ Do model.eval() and torch.no_grad() do the same thing during validation, or shou
 - 复用经过缩窄的问题，但语料、gold ID 和编码上限已改变；新旧平均分不能直接作为受控的效果改进对照。
 - 这些是证据单元的检索指标，不是生成答案正确率，也没有验证自动拒答性能。
 - results/retrieval_docs_v1 中的候选排名、原始分数及指标保持不变；只澄清多证据问题的报告显示。
+
