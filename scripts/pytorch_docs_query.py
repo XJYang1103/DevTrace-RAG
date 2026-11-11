@@ -2,7 +2,29 @@
 加载已有 FlashRAG 混合索引，为实际问题准备带引用编号的生成输入。
 BM25、Dense 各取 5 条，RRF 融合后取 3 条。
 
+不加 --generate：
 问题 → 加载已有索引 → BM25 + Dense + RRF → 保存 context.json
+
+加 --generate：
+问题 → 混合检索 → 结构化生成 → 字段与引用编号检查
+    → 保存证据、回答、用量和检查结果
+
+检查通过不代表回答结论一定有证据支持。
+
+"""
+"""
+统一接口调用，把“检索”和“生成检查”接起来：
+
+pytorch_docs_query.py
+检索得到 payload：问题、证据、messages
+    |
+    ↓ if args.generate 开关
+pytorch_docs_generate.complete_context(payload, ...)
+    ├─ generate_answer()：调用模型、校验结构
+    ├─ check_citations()：检查引用编号
+    └─ 返回新增了生成结果和检查结果的 payload
+    ↓
+pytorch_docs_query.py 保存 JSON
 
 """
 
@@ -14,6 +36,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import sys
 import tempfile
 
 from flashrag.config import Config
@@ -103,6 +126,8 @@ def build_messages(query, documents):
 
     --output results/pytorch_docs_query_v1/memory_difference_context.json
 
+-generate 模式还保存结构化回答、用量和引用编号检查。已有文件不覆盖，重新运行时使用新文件名。
+
 -B -X utf8：不写字节码缓存、启用 UTF-8 模式
 把要传给llm的message，检索到的top-k文档对象，放到output里面
 
@@ -115,22 +140,35 @@ def main():
     parser.add_argument("--index-dir", default="indexes/pytorch_docs_v1")
     parser.add_argument("--candidate-depth", type=int, default=5)
     parser.add_argument("--topk", type=int, default=3)
+    parser.add_argument("--reranker-path", help="可选的本地 Reranker 目录；先召回候选并集，再重排选 topk")
     parser.add_argument("--output", help="可选：保存证据与 messages 的 JSON 路径，不覆盖已有文件")
+    parser.add_argument("--trace", action="store_true", help="启用生成时，追踪 LangChain 生成链；不含此前的检索")
+    parser.add_argument("--max-tokens", type=int, default=1024, help="启用生成时的输出长度上限")
+
+    parser.add_argument("--generate", action="store_true", help="直接生成结构化回答并检查引用，形成完整 RAG 入口")
+    
+    
     args = parser.parse_args()
 
 
     if not args.query.strip():
         parser.error("问题不能为空。")
+    if args.max_tokens < 1 or (args.trace and not args.generate):
+        parser.error("max-tokens 必须大于 0；--trace 需同时指定 --generate。")
     index_dir = root / args.index_dir
     output = root / args.output if args.output else None
     if output and output.exists():
         parser.error("输出文件已存在，请使用新路径。")
+    reranker_path = (root / args.reranker_path).resolve() if args.reranker_path else None
+    if reranker_path and not reranker_path.is_dir():
+        parser.error("Reranker 本地目录不存在，请先下载模型；不会自动下载。")
     settings = json.loads((index_dir / "config.json").read_text(encoding="utf-8"))
     corpus_bytes = (index_dir / "corpus.jsonl").read_bytes()
     if hashlib.sha256(corpus_bytes).hexdigest() != settings["corpus_sha256"]:
         raise ValueError("索引语料副本指纹不匹配。")
     if not 1 <= args.topk <= args.candidate_depth <= settings["count"]:
         parser.error("要求 1 ≤ topk ≤ candidate-depth ≤ 语料条数。")
+    merge_topk = min(2 * args.candidate_depth, settings["count"]) if reranker_path else args.topk
 
     # 临时副本处理 Windows 中文路径；只加载索引，不重新建索引或编码文档。
     with tempfile.TemporaryDirectory(prefix="devtrace_query_") as temp, ExitStack() as resources:
@@ -155,10 +193,10 @@ def main():
         config = Config(str(root / "configs/flashrag_dense_dev_v0.yaml"), config_dict={
             "use_multi_retriever": True, "retrieval_query_max_length": settings["max_seq_length"],
             "retrieval_model_path": settings["model_path"],
-            "multi_retriever_setting": {"merge_method": "rrf", "topk": args.topk, "retriever_list": entries},
+            "multi_retriever_setting": {"merge_method": "rrf", "topk": merge_topk, "retriever_list": entries},
         })
 
-
+# 调用Flashrag
         retriever = get_retriever(config)
 
 
@@ -186,26 +224,71 @@ def main():
         """
         results, scores = retriever.batch_search([args.query], return_score=True)
         documents = results[0] #传入第一个问题检索出来的相关文本
+        selected_rrf_scores = [float(score) for score in scores[0]]
+        reranking = None
+        if reranker_path:
+            sys.path.insert(0, str(root / "src"))
+            from devtrace.retrieval.reranker import rerank_documents
+            documents, selected_rrf_scores, reranking = rerank_documents(
+                args.query, documents, selected_rrf_scores, reranker_path, args.device, args.topk,
+            )
         messages = build_messages(args.query, documents)
+
+        # 去掉框架临时运行路径，保存可在后续使用的语料位置。
+        documents = [dict(document, corpus_path=str((index_dir / "corpus.jsonl").resolve()))
+                    for document in documents]
 
 
         payload = {"status": "retrieved_context_only_not_generated_or_support_verified",
                     "query": args.query, "index_dir": args.index_dir,
                     "corpus_sha256": settings["corpus_sha256"],
                     "candidate_depth": args.candidate_depth, "topk": args.topk,
-                    "documents": documents, "rrf_scores": [float(score) for score in scores[0]],
+                    "documents": documents, "rrf_scores": selected_rrf_scores,
                     "messages": messages}
+        if reranking:
+            payload["reranking"] = reranking
+            print(f"Reranker：{reranking['candidate_count']} 条候选 → {len(documents)} 条最终证据。")
         print(f"检索完成：{settings['count']} 条语料，两路各取 {args.candidate_depth}，融合后取 {len(documents)} 条。")
         for number, document in enumerate(documents, 1):
             print(f"[{number}] {document['id']}\n    {document.get('url', 'unknown')}")
-        print("\n已准备生成输入；尚未调用生成模型，也未自动确认这些证据足够回答。")
+
+
+
+# 命令带 --generate 才进入这里
+# 刚才已经调用Flashrag得到了RRF融合之后的检索出来的文档docs
+# 调用pytorch_docs_generate.py，调用llm生成回答
+#
+        if args.generate:
+            from pytorch_docs_generate import complete_context
+            try:
+                payload = complete_context(payload, root, args.max_tokens, trace=args.trace)
+            except (RuntimeError, ValueError) as error:
+                # API 或配置出错仍保留已检索的证据，可用单独生成入口继续。
+                payload.update({"status": "generation_failed", "generation_error": str(error)})
+            if "generation" in payload:
+                generated = payload["generation"]
+                if generated.get("schema_valid"):
+                    decision = generated["structured_output"]
+                    print("\n回答状态：", decision["status"])
+                    if decision["status"] == "answered":
+                        print(decision["answer"])
+                    else:
+                        print("证据不足，需要补充：")
+                        for item in decision["missing_information"]:
+                            print("-", item)
+                print("引用编号检查：", payload["status"])
+                print("结论的证据支持度仍需审核。")
+        else:
+            print("\n已准备生成输入；尚未调用生成模型，也未自动确认这些证据足够回答。")
         if output:
             output.parent.mkdir(parents=True, exist_ok=True)
             with output.open("x", encoding="utf-8") as file:
                 json.dump(payload, file, ensure_ascii=False, indent=2)
-            print("证据与 messages：", output)
-        else:
+            print("运行记录：", output)
+        elif not args.generate:
             print("\n" + messages[1]["content"])
+        if payload["status"] in {"generation_failed", "schema_validation_failed", "citation_validation_failed"}:
+            raise SystemExit(payload.get("generation_error", "生成结果校验失败；请查看运行记录。"))
 
 
 if __name__ == "__main__":

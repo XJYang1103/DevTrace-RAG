@@ -137,6 +137,54 @@ def load_api_settings(root):
         raise ValueError("API Key 仍为占位符，请在本机填写真实值。")
     return values
 
+# 组织生成和检查
+# 被 pytorch_docs_query.py调用
+
+def complete_context(context, root, max_tokens=1024, trace=False, structured=True):
+    """检索记录 dict → 包含生成结果与编号检查的 dict，供统一入口复用。"""
+    messages = context.get("messages")
+    if not isinstance(messages, list) or not messages or any(
+        not isinstance(message, dict) or not isinstance(message.get("content"), str)
+        or message.get("role") not in {"system", "user", "assistant"} for message in messages
+    ):
+        raise ValueError("上下文缺少有效的 messages。")
+    settings = load_api_settings(root)
+    if trace:
+        # 可选追踪配置独立加载；普通运行不会读取或启用 LangSmith 密钥。
+        path = root / ".env"
+        allowed = {"LANGSMITH_API_KEY", "LANGSMITH_ENDPOINT", "LANGSMITH_PROJECT",
+                    "LANGCHAIN_API_KEY", "LANGCHAIN_ENDPOINT", "LANGCHAIN_PROJECT"}
+        if path.exists():
+            for line in path.read_text(encoding="utf-8-sig").splitlines():
+                name, separator, value = line.strip().partition("=")
+                if separator and name.strip() in allowed:
+                    os.environ.setdefault(name.strip(), value.strip().strip("\"'"))
+        if not (os.getenv("LANGSMITH_API_KEY") or os.getenv("LANGCHAIN_API_KEY")):
+            raise ValueError("--trace 需要在本机配置新生成的 LangSmith 密钥。")
+        os.environ.setdefault("LANGSMITH_PROJECT", "DevTrace-RAG")
+    documents = context.get("documents")
+    if structured and not isinstance(documents, list):
+        raise ValueError("结构化模式需要上下文中的 documents 列表。")
+
+
+
+# 调用生成组件
+    generated = generate_answer(messages, settings, max_tokens, trace=trace,
+                                structured=structured, document_count=len(documents) if isinstance(documents, list) else None)
+# 把检索出来的结果，合并进入返回值
+# 传递给query文件
+    payload = {**context, "status": "generated_not_citation_or_factuality_verified", "generation": generated}
+# 检查
+    from pytorch_docs_check_citations import check_citations
+    checks = check_citations(payload)
+    payload["citation_check"] = checks
+    if checks["schema_failed"]:
+        payload["status"] = "schema_validation_failed"
+    elif checks["invalid_numbers"] or (checks["numeric_citation_required"] and not checks["has_numeric_citations"]):
+        payload["status"] = "citation_validation_failed"
+    else:
+        payload["status"] = "generated_numbering_checked_not_semantically_verified"
+    return payload
 
 
 def main():
@@ -159,26 +207,12 @@ def main():
         or message.get("role") not in {"system", "user", "assistant"} for message in messages
     ):
         parser.error("上下文缺少有效的 messages。")
-    settings = load_api_settings(root)
-    if args.trace:
-        # 可选追踪配置独立加载；普通运行不会读取或启用 LangSmith 密钥。
-        path = root / ".env"
-        allowed = {"LANGSMITH_API_KEY", "LANGSMITH_ENDPOINT", "LANGSMITH_PROJECT",
-                    "LANGCHAIN_API_KEY", "LANGCHAIN_ENDPOINT", "LANGCHAIN_PROJECT"}
-        if path.exists():
-            for line in path.read_text(encoding="utf-8-sig").splitlines():
-                name, separator, value = line.strip().partition("=")
-                if separator and name.strip() in allowed:
-                    os.environ.setdefault(name.strip(), value.strip().strip("\"'"))
-        if not (os.getenv("LANGSMITH_API_KEY") or os.getenv("LANGCHAIN_API_KEY")):
-            parser.error("--trace 需要在本机配置新生成的 LangSmith 密钥。")
-        os.environ.setdefault("LANGSMITH_PROJECT", "DevTrace-RAG")
-    documents = context.get("documents")
-    if args.structured and not isinstance(documents, list):
-        parser.error("结构化模式需要上下文中的 documents 列表。")
-    generated = generate_answer(messages, settings, args.max_tokens, trace=args.trace,
-                                structured=args.structured, document_count=len(documents) if isinstance(documents, list) else None)
-    payload = {**context, "status": "generated_not_citation_or_factuality_verified", "generation": generated}
+
+
+    payload = complete_context(context, root, args.max_tokens, trace=args.trace, structured=args.structured)
+
+
+    generated = payload["generation"]
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("x", encoding="utf-8") as file:
         json.dump(payload, file, ensure_ascii=False, indent=2)
@@ -199,6 +233,8 @@ def main():
     print("引用编号和结论是否得到证据支持，仍需核验。")
     if args.structured and not generated["schema_valid"]:
         raise SystemExit("结构化输出校验失败；原始返回和错误已保存在输出文件中。")
+    if payload["status"] == "citation_validation_failed":
+        raise SystemExit("引用编号校验失败；结果已保存。")
 
 
 if __name__ == "__main__":
