@@ -20,7 +20,13 @@ def check_citations(record):
     groups = re.findall(r"\[(\d+(?:\s*[,，]\s*\d+)*)\]", answer)
     cited = sorted({int(number) for group in groups for number in re.findall(r"\d+", group)})
     invalid = [number for number in cited if not 1 <= number <= len(documents)]
+    generation = record["generation"]
+    decision = generation.get("structured_output", {})
+    is_insufficient = generation.get("schema_valid") is True and decision.get("status") == "insufficient_evidence"
     return {
+        "answer_status": decision.get("status", "unstructured"),
+        "numeric_citation_required": not is_insufficient,
+        "schema_failed": generation.get("schema_valid") is False,
         "document_count": len(documents), "cited_numbers": cited,
         "invalid_numbers": invalid, "has_numeric_citations": bool(cited),
         "cited_documents": [
@@ -44,10 +50,13 @@ def main():
     print(f"已引用编号：{result['cited_numbers']}")
     print(f"越界编号：{result['invalid_numbers']}")
     print(f"未引用证据：{result['uncited_numbers']}（未引用本身不代表错误）")
+    if not result["numeric_citation_required"]:
+        print("本条是经过字段校验的证据不足状态，不要求生成答案引用。状态是否合理仍需语义审核。")
     for document in result["cited_documents"]:
         print(f"[{document['number']}] {document['id']}\n    {document['url']}")
     print("此检查只验证编号映射，不能证明结论得到证据支持或每条结论都附了引用。")
-    if result["invalid_numbers"] or not result["has_numeric_citations"]:
+    if (result["schema_failed"] or result["invalid_numbers"]
+            or (result["numeric_citation_required"] and not result["has_numeric_citations"])):
         raise SystemExit(1)
 
 

@@ -5,17 +5,25 @@ import json
 import os
 from pathlib import Path
 
+from pytorch_docs_answer_schema import prepare_messages 
+
 """
-1.启动：
+1.无结构化，启动：
 python -B -X utf8 scripts/pytorch_docs_generate.py 
-
 --context results/pytorch_docs_query_v1/memory_difference_context.json 
-
 --output results/pytorch_docs_query_v1/memory_difference_answer_v2.json
 
 从context里面取出来pytorch_docs_query.py生成的message和检索出来的文档。把llm的回答放到output里面
 
-2.流程：
+2.结构化，且用完整[1][2][3]条证据，启动LangSmith追踪
+python -B -X utf8 scripts/pytorch_docs_generate.py 
+--context results/pytorch_docs_query_v1/memory_difference_context.json 
+--output results/pytorch_docs_structured_v1/complete_answer_traced.json 
+--structured 
+--trace
+
+
+
 命令行参数
     ↓
 读取 memory_difference_context.json
@@ -37,7 +45,9 @@ answer + 原始 context + message
 """
 
 
-def generate_answer(messages, settings, max_tokens=1024, trace=False):
+
+
+def generate_answer(messages, settings, max_tokens=1024, trace=False, structured=False, document_count=None):
     """list[dict] → dict；只发送问题、提示词和已选证据，不发送整个语料库。"""
     try:
         from langchain_core.output_parsers import StrOutputParser
@@ -47,6 +57,15 @@ def generate_answer(messages, settings, max_tokens=1024, trace=False):
         import openai
     except ImportError:
         raise RuntimeError("缺少 LangChain 生成依赖，请在 devtrace-rag_312 中执行 python -m pip install -r requirements-generation.txt。") from None
+
+    effective_messages = messages
+    if structured:
+        from pytorch_docs_answer_schema import prepare_messages
+        if not isinstance(document_count, int) or document_count < 0:
+            raise ValueError("结构化模式需要本次证据条数 document_count。")
+        
+        effective_messages = prepare_messages(messages)
+
 
     # 消息作为变量传入，证据里的代码花括号不会被误当作 Prompt 模板变量。
     prompt = ChatPromptTemplate.from_messages([MessagesPlaceholder("evidence_messages")])  
@@ -65,7 +84,7 @@ def generate_answer(messages, settings, max_tokens=1024, trace=False):
     try:
         # 默认强制关闭追踪，即使其他项目的环境变量打开了 LangSmith。
         with tracing_context(enabled=trace):
-            response = chain.invoke({"evidence_messages": messages})
+            response = chain.invoke({"evidence_messages": effective_messages})
             answer = StrOutputParser().invoke(response)
 
 
@@ -76,11 +95,25 @@ def generate_answer(messages, settings, max_tokens=1024, trace=False):
     if not answer.strip():
         raise RuntimeError("生成 API 返回空回答，请检查模型兼容性或生成长度。")
     metadata = response.response_metadata
-    return {"model": metadata.get("model_name", settings["PARATERA_CHAT_MODEL"]),
+    result = {"model": metadata.get("model_name", settings["PARATERA_CHAT_MODEL"]),
             "answer": answer, "finish_reason": metadata.get("finish_reason"),
             "usage": response.usage_metadata or metadata.get("token_usage"),
             "request_id": response.id, "backend": "langchain_openai.ChatOpenAI",
             "langsmith_tracing": trace}
+
+# 不加 --structured，就沿用普通消息；加了才追加结构化要求   
+    if structured:
+        from pytorch_docs_answer_schema import parse_decision
+        result.update({"raw_output": answer, "effective_messages": effective_messages})
+        try:
+            if metadata.get("finish_reason") == "length":
+                raise ValueError("生成达到长度上限，不能将截断结果标记为通过。")
+            decision = parse_decision(answer, document_count)
+            result.update({"structured_output": decision, "schema_valid": True, "answer": decision["answer"]})
+        except ValueError as error:
+            # 保留原始输出用于排错，但不把格式错误或矛盾状态当作有效回答。
+            result.update({"schema_valid": False, "answer": "", "validation_error": str(error)})
+    return result
 
 
 
@@ -113,6 +146,7 @@ def main():
     parser.add_argument("--output", required=True, help="保存回答和证据的新 JSON 路径")
     parser.add_argument("--max-tokens", type=int, default=1024, help="生成长度上限，不是 Embedding 长度")
     parser.add_argument("--trace", action="store_true", help="仅在学习数据流或排错时显式启用 LangSmith")
+    parser.add_argument("--structured", action="store_true", help="输出回答状态、正文、引用与缺失资料，并校验字段")
     args = parser.parse_args()
 
     output = root / args.output
@@ -139,15 +173,32 @@ def main():
         if not (os.getenv("LANGSMITH_API_KEY") or os.getenv("LANGCHAIN_API_KEY")):
             parser.error("--trace 需要在本机配置新生成的 LangSmith 密钥。")
         os.environ.setdefault("LANGSMITH_PROJECT", "DevTrace-RAG")
-    generated = generate_answer(messages, settings, args.max_tokens, trace=args.trace)
+    documents = context.get("documents")
+    if args.structured and not isinstance(documents, list):
+        parser.error("结构化模式需要上下文中的 documents 列表。")
+    generated = generate_answer(messages, settings, args.max_tokens, trace=args.trace,
+                                structured=args.structured, document_count=len(documents) if isinstance(documents, list) else None)
     payload = {**context, "status": "generated_not_citation_or_factuality_verified", "generation": generated}
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("x", encoding="utf-8") as file:
         json.dump(payload, file, ensure_ascii=False, indent=2)
     print(generated["answer"])
+    if args.structured:
+        print("字段校验通过：", generated["schema_valid"])
+        if generated["schema_valid"]:
+
+
+            decision = generated["structured_output"]
+
+            
+            print("回答状态：", decision["status"])
+            if decision["missing_information"]:
+                print("需要补充：", "; ".join(decision["missing_information"]))
     print("\n生成结束原因：", generated["finish_reason"])
     print("回答与证据已保存：", output)
     print("引用编号和结论是否得到证据支持，仍需核验。")
+    if args.structured and not generated["schema_valid"]:
+        raise SystemExit("结构化输出校验失败；原始返回和错误已保存在输出文件中。")
 
 
 if __name__ == "__main__":

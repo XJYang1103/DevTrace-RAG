@@ -6,11 +6,11 @@
 
 问题：memory_allocated 与 memory_reserved 的区别，以及 reserved 为什么可能更大。
 
-- 原始回答：`results/pytorch_docs_query_v1/memory_difference_answer.json`，保留三条检索证据，已有人为审核记录。
-- 构造对照输入：`results/pytorch_docs_evidence_ablation_v1/context.json`。
-- 新回答：`results/pytorch_docs_evidence_ablation_v1/answer.json`。
+- 原始回答：results/`pytorch_docs_query_v1/memory_difference_answer.json`，保留三条检索证据，已有人为审核记录。
+- 构造对照输入：results/`pytorch_docs_evidence_ablation_v1/context.json`。
+- 新回答：results/pytorch_docs_evidence_ablation_v1/answer.json。
 - 保留原始问题和 build_messages 的系统规则，沿用 Qwen3.8-Flash、temperature=0、max_tokens=1024、关闭思考参数、关闭 LangSmith。
-- 只保留原第三条内存快照片段，移除第一条内存管理定义和第二条 allocated API 文档。不重新检索，不重新编码文档，不改原始数据。
+- `只保留原第三条内存快照片段，移除第一条内存管理定义和第二条 allocated API 文档`。不重新检索，不重新编码文档，不改原始数据。
 - 对照是人工构造的证据删减，不是检索器自然返回的结果；生成具有不确定性，且原始回答来自先前一次调用。
 - 原 [3] 在新上下文中重新编号为 [1]。引用编号只在各自回答内部有效，用 chunk ID 确认是否同一片段。
 
@@ -21,7 +21,7 @@ context 中 topk、candidate_depth 是原始检索设置；本次真正送入生
 | 条件 | 证据情况 | 观察 |
 | --- | --- | --- |
 | 原始三条证据 | 包含两个 API 的定义和缓存机制 | 回答主要问题并引用 [1]、[2]，仍有措辞边界需收紧 |
-| 仅内存快照片段 | 与 CUDA 内存相关，但不足以回答两个 API 的区别 | 开头明确承认证据不足，却在后文给出了当前证据未提供的定义与机制 |
+| 仅[3] | 与 CUDA 内存相关，但不足以回答两个 API 的区别 | 开头明确承认证据不足，却在后文给出了当前证据未提供的定义与机制 |
 
 新调用 finish_reason=stop，输入 478 tokens，输出 337 tokens，总计 815；只作为本次用量记录，不作为性能结论。
 
@@ -42,6 +42,16 @@ context 中 topk、candidate_depth 是原始检索设置；本次真正送入生
 这段示例由助手写作，不是模型重新生成的结果。
 
 ## 学习要点与下一步
+
+虽然本次回答开头说：**无法回答关于这两个 API 具体区别的问题。**
+
+但是**仍然给出了结论**，但是这个结论跟提供的证据[3]无关，是模型自己生成的
+
+- 相关性：这条片段讨论 CUDA 内存，和问题属于同一领域。
+- 充分性：它没有两个 API 的定义，不足以回答这个问题。
+- 支持度：模型写出的每条结论，是否能在提供的证据中找到依据。
+
+**事实看起来正确，也可能没有得到本次证据支持。 这是评价 RAG 时需要单独检查的维度**。
 
 - 区分相关性、证据充分性、结论支持度。片段谈 CUDA 内存，不代表能回答每个 CUDA 内存问题。
 - 拒答需要检查全文。不能只匹配“无法回答”几个字，也不能用编号有效替代语义审核。
