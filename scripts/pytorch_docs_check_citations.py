@@ -20,7 +20,7 @@ def check_citations(record):
         "invalid_numbers": invalid, "has_numeric_citations": bool(cited),
         "cited_documents": [
             {"number": number, "id": documents[number - 1]["id"],
-             "url": documents[number - 1].get("url")}
+            "url": documents[number - 1].get("url")}
             for number in cited if 1 <= number <= len(documents)
         ],
         "uncited_numbers": [number for number in range(1, len(documents) + 1) if number not in cited],

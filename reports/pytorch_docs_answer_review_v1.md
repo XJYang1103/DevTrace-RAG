@@ -6,7 +6,7 @@
 
 ## 运行事实
 
-- 回答模型：Qwen3.8-Flash，LangChain ChatOpenAI。
+- 回答模型： Qwen3.8-Flash，LangChain ChatOpenAI。
 - finish_reason：stop；输入 959 tokens，输出 433 tokens，总计 1392。
 - LangSmith 未开启。成功返回与正常结束不代表事实或引用正确。
 
