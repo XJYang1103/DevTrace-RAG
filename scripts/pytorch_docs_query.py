@@ -140,12 +140,15 @@ def main():
     parser.add_argument("--index-dir", default="indexes/pytorch_docs_v1")
     parser.add_argument("--candidate-depth", type=int, default=5)
     parser.add_argument("--topk", type=int, default=3)
+    parser.add_argument("--model-path", help="可选：覆盖本地 Embedding 模型目录，仅用于相同模型的路径迁移")
     parser.add_argument("--reranker-path", help="可选的本地 Reranker 目录；先召回候选并集，再重排选 topk")
     parser.add_argument("--output", help="可选：保存证据与 messages 的 JSON 路径，不覆盖已有文件")
     parser.add_argument("--trace", action="store_true", help="启用生成时，追踪 LangChain 生成链；不含此前的检索")
     parser.add_argument("--max-tokens", type=int, default=1024, help="启用生成时的输出长度上限")
 
     parser.add_argument("--generate", action="store_true", help="直接生成结构化回答并检查引用，形成完整 RAG 入口")
+    
+    parser.add_argument("--rerank", action="store_true", help="使用 configs/local_models.json 中的本地模型进行重排")
     
     
     args = parser.parse_args()
@@ -159,10 +162,20 @@ def main():
     output = root / args.output if args.output else None
     if output and output.exists():
         parser.error("输出文件已存在，请使用新路径。")
-    reranker_path = (root / args.reranker_path).resolve() if args.reranker_path else None
+    local_config = root / "configs/local_models.json"
+    local_models = json.loads(local_config.read_text(encoding="utf-8")) if local_config.exists() else {}
+    reranker_location = args.reranker_path or (local_models.get("reranker_model_path") if args.rerank else None)
+    if args.rerank and not reranker_location:
+        parser.error("请配置本地 Reranker 路径，或通过 --reranker-path 指定。")
+    reranker_path = (root / reranker_location).resolve() if reranker_location else None
     if reranker_path and not reranker_path.is_dir():
         parser.error("Reranker 本地目录不存在，请先下载模型；不会自动下载。")
     settings = json.loads((index_dir / "config.json").read_text(encoding="utf-8"))
+    # 运行路径与历史建索引记录分开；移动同一模型目录不修改旧索引元数据。
+    embedding_location = args.model_path or local_models.get("embedding_model_path") or settings["model_path"]
+    embedding_path = (root / embedding_location).resolve()
+    if not embedding_path.is_dir():
+        parser.error("Embedding 目录不存在，请修改 configs/local_models.json 或使用 --model-path。")
     corpus_bytes = (index_dir / "corpus.jsonl").read_bytes()
     if hashlib.sha256(corpus_bytes).hexdigest() != settings["corpus_sha256"]:
         raise ValueError("索引语料副本指纹不匹配。")
@@ -187,12 +200,12 @@ def main():
         entries = [
             {**common, "retrieval_method": "bm25", "index_path": str(staged / "bm25"), "bm25_backend": "bm25s"},
             {**common, "retrieval_method": "m3", "index_path": str(staged / "dense.faiss"),
-                "retrieval_model_path": settings["model_path"], "use_sentence_transformer": True, "instruction": None},
+                "retrieval_model_path": str(embedding_path), "use_sentence_transformer": True, "instruction": None},
         ]
         # 告诉 FlashRAG 要创建哪两路检索器：
         config = Config(str(root / "configs/flashrag_dense_dev_v0.yaml"), config_dict={
             "use_multi_retriever": True, "retrieval_query_max_length": settings["max_seq_length"],
-            "retrieval_model_path": settings["model_path"],
+            "retrieval_model_path": str(embedding_path),
             "multi_retriever_setting": {"merge_method": "rrf", "topk": merge_topk, "retriever_list": entries},
         })
 
@@ -242,6 +255,7 @@ def main():
         payload = {"status": "retrieved_context_only_not_generated_or_support_verified",
                     "query": args.query, "index_dir": args.index_dir,
                     "corpus_sha256": settings["corpus_sha256"],
+                    "embedding_model_path": str(embedding_path),
                     "candidate_depth": args.candidate_depth, "topk": args.topk,
                     "documents": documents, "rrf_scores": selected_rrf_scores,
                     "messages": messages}

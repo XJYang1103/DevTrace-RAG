@@ -1,4 +1,4 @@
-"""对混合检索候选进行本地 CrossEncoder 重排，不改变现有索引。"""
+"""对 混合检索候选 进行本地 CrossEncoder 重排，不改变现有索引。"""
 
 from pathlib import Path
 from time import perf_counter
@@ -16,19 +16,32 @@ def rerank_documents(query, documents, rrf_scores, model_path, device, topk, max
     if not path.is_dir():
         raise ValueError("请先下载 Reranker，并提供本地目录；入口不会自动下载模型。")
     started = perf_counter()
-    model = CrossEncoder(str(path), device=device, max_length=max_length,
-                         activation_fn=torch.nn.Identity(), trust_remote_code=False,
-                         local_files_only=True)
+    # 0.另一个模型，用来重新计算相关性
+    model = CrossEncoder(str(path), device=device, 
+                    max_length=max_length,
+                    activation_fn=torch.nn.Identity(), trust_remote_code=False,
+                    local_files_only=True)
+
+    # 1.把输入的docs(已经检索到的文档)，每个都加上同一个问题query
     pairs = [(query, document["contents"]) for document in documents]
+
     lengths = [len(model.tokenizer(question, passage, truncation=False, add_special_tokens=True)["input_ids"])
-               for question, passage in pairs]
+                for question, passage in pairs]
     if max(lengths) > max_length:
         raise ValueError(f"问题与片段合并后最长 {max(lengths)} tokens，超过重排上限 {max_length}，拒绝静默截断。")
+
+    # 2.每对文本得到一个分数
+    # 用另一个模型重新计算分数，排序
     scores = np.asarray(model.predict(pairs, batch_size=4, show_progress_bar=False,
-                                      convert_to_numpy=True), dtype=float)
+    convert_to_numpy=True), 
+    dtype=float)
+
     if scores.shape != (len(documents),) or not np.isfinite(scores).all():
         raise ValueError("Reranker 应为每条候选返回一个有效分数。")
+    
+    # 3.按分数降序得到下标
     order = np.argsort(-scores, kind="stable").tolist()
+
     selected = order[:topk]
     metadata = {
         "model_path": str(path), "device": device, "max_length": max_length,
@@ -37,8 +50,8 @@ def rerank_documents(query, documents, rrf_scores, model_path, device, topk, max
         "tie_policy": "preserve_rrf_order", "seconds_including_model_load": perf_counter() - started,
         "candidates": [
             {"id": documents[index]["id"], "rrf_rank": index + 1,
-             "rrf_score": float(rrf_scores[index]), "rerank_rank": rank,
-             "rerank_score": float(scores[index])}
+            "rrf_score": float(rrf_scores[index]), "rerank_rank": rank,
+            "rerank_score": float(scores[index])}
             for rank, index in enumerate(order, 1)
         ],
         "final_scores": [float(scores[index]) for index in selected],
