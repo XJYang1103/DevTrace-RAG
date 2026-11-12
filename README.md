@@ -21,6 +21,31 @@ FlashRAG
 
 ## 当前可用入口
 
+### 常驻聊天页面与 API
+
+```powershell
+conda activate devtrace-rag_312
+python -B -X utf8 scripts/serve_devtrace.py --device cuda --port 8000
+```
+
+等待终端出现 `Application startup complete`，打开 `http://127.0.0.1:8000`。检索索引、BGE-M3 和已下载的 Reranker 在服务启动时加载一次；连续请求复用。默认单进程串行处理、仅监听本机。终端 Ctrl+C 停止服务并清理临时索引副本。当前开发环境已安装服务依赖；新环境使用 `python -m pip install -r requirements-service.txt`。
+
+输入：网页问题、可选环境字段、重排/环境提取选项。接口为 `POST /api/query`；`GET /health` 查看就绪状态；`/docs` 提供接口文档。示例请求：
+
+```json
+{"query":"memory_allocated() 与 memory_reserved() 有什么区别？","session_id":"my-issue","rerank":false,"extract_environment":true,"generate":true,"trace":false}
+```
+
+输出：`results/devtrace_service/runs/<run_id>.json` 保存每轮完整结果；`results/devtrace_service/sessions/<session_id>.json` 保存有限历史和环境。相同 session_id 继续追问，新 ID 开新会话；前端自动维护 ID，刷新后恢复最近会话摘录。页面展示回答、可展开的本轮正文与来源、版本差异和运行记录下载。重排默认关闭，LangSmith 默认关闭；环境提取和多轮改写会增加 API 分析调用。
+
+调用路线：`serve_devtrace.py` → `server.py` → 常驻 `ResidentRetriever` → 复用 `pytorch_docs_query.main(argv, resident)` → 原有改写/检索/重排/生成/检查 → 保存记录并返回页面。不是在网页端启动新的 Python 子进程。[FastAPI lifespan](https://fastapi.tiangolo.com/advanced/events/) 管理启动加载与退出释放。
+
+阅读重点：`src/devtrace/server.py` 的 `lifespan()`、`query()`；`src/devtrace/retrieval/runtime.py` 的模型加载和 `prepare()`。原命令行入口仍可用，每次独立启动仍需加载模型。
+
+2026-11-12 验证：HTTP 两轮流程、真实本地检索/重排模型复用、环境继承、字段与引用检查、会话恢复及记录下载已通过；网页 JavaScript 语法已检查。最初真实生成接口返回 HTTP 401，HTTP 两轮联调因此使用模拟外部响应。用户更换密钥后，已通过一次最小真实生成请求确认认证恢复（Qwen3.8-Flash，finish_reason=stop）；这不等同完整网页两轮真实回答验收。密钥会在调用时重新读取，无需为修改密钥重载本地模型。模型路径或权重改变则应重启服务。
+
+暂时没有有效生成密钥时，页面先“开始新问题”，关闭“从原话提取环境”和“生成回答”，可只查看本地检索证据；已有历史的追问仍需要改写 API。当前没有对外部署或多用户鉴权，运行地址仅为本机。
+
 在 `devtrace-rag_312` 环境运行，`.env` 配置 Paratera Chat API，复用本地 BGE-M3 与现有混合索引：
 
 本地模型位置统一配置在 `configs/local_models.json`：当前 BGE-M3 为 `D:/devtrace_RAG_model/embedding_models/bge-m3`，Reranker 为 `D:/devtrace_RAG_model/bge-reranker-v2-m3`。移动相同模型目录后修改此配置即可，不必重建索引。命令行 `--model-path` 可覆盖 Embedding 路径，`--reranker-path` 可覆盖重排路径。历史索引元数据和实验配置保留当时的路径，不用于覆盖当前入口的本地配置；换用不同 Embedding 模型时应重建索引，不能仅修改路径。
@@ -33,7 +58,7 @@ python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --generate --query
 
 调用路线：`pytorch_docs_query.py` 检索 → `pytorch_docs_generate.complete_context()` → `pytorch_docs_answer_schema.py` 规则与字段校验 → `pytorch_docs_check_citations.check_citations()` → 保存完整记录。例：`generation.structured_output.status=answered` 时展示正文；`insufficient_evidence` 时展示缺失资料。
 
-不加 `--generate` 不生成最终回答；有会话历史或加 `--extract-environment` 时，上下文分析仍需 API。`--trace` 可选，仅追踪最终回答的生成链，不包含之前的检索或上下文分析。默认关闭追踪。API 失败时指定输出路径可保留已检索证据，供单独生成脚本继续使用。编号和格式检查不能代替事实或证据审核；兼容性判定与交互式常驻服务尚待实现。
+不加 `--generate` 不生成最终回答；有会话历史或加 `--extract-environment` 时，上下文分析仍需 API。`--trace` 可选，仅追踪最终回答的生成链，不包含之前的检索或上下文分析。默认关闭追踪。API 失败时指定输出路径可保留已检索证据，供单独生成脚本继续使用。编号和格式检查不能代替事实或证据审核；真实兼容性判定、独立测试集和生产部署仍待完善。
 
 ### 多轮会话
 
@@ -99,6 +124,16 @@ python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --rerank --generat
 输入示例：`[(问题, 片段A正文), (问题, 片段B正文), ...]`；CrossEncoder 对每对文本返回一个分数，不生成文档向量。输出仍为同一份运行 JSON，`reranking.candidates` 保存前后名次与各自分数，`documents` 是最终证据。RRF 分数、重排分数均独立保存，不相加，也不作为证据充分性的自动阈值。合并输入超过 1024 tokens 时明确报错，不静默截断。不开该参数时保留原有 RRF Top-3 路线。
 
 阅读重点：入口中的 `if reranker_path` 和 `rerank_documents()` 的 `pairs`、`model.predict()`、`order`。模型尚未下载时，只代表重排路径已实现，不代表已完成真实模型验收或证明效果提升。
+
+### 重排开发集回归
+
+已有结果优先阅读 `reports/pytorch_docs_rerank_eval_v1.md`，不必重复运行。重现入口：
+
+```powershell
+python -B -X utf8 scripts/run_retrieval_comparison.py --config configs/pytorch_docs_rerank_eval_v1.json --device cuda
+```
+
+输入：`results/retrieval_docs_v1/topk.jsonl` 和 `excluded.jsonl` 的已保存候选、`indexes/pytorch_docs_v1/corpus.jsonl`、本地重排模型。路线：现有比较入口 → 复用 RRF 候选 → 同一模型逐题重排 → 原有指标函数 → `results/pytorch_docs_rerank_eval_v1/` 与报告。不重建索引、不调用 API、不改原标签；新结果不覆盖。这里只是开发集回归，不能等同独立测试集质量。
 
 | 目录 | 用途 |
 | --- | --- |

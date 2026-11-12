@@ -30,7 +30,7 @@ pytorch_docs_query.py 保存 JSON
 
 
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, nullcontext
 import hashlib
 import json
 import os
@@ -195,7 +195,7 @@ def build_messages(query, documents, environment=None, version_check=None):
 把要传给llm的message，检索到的top-k文档对象，放到output里面
 
 """
-def main():
+def main(argv=None, resident=None):
     root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--query", required=True)
@@ -221,7 +221,7 @@ def main():
     parser.add_argument("--rerank", action="store_true", help="使用 configs/local_models.json 中的本地模型进行重排")
     
     
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     environment = {"pytorch_version": (args.pytorch_version or "").strip() or "unknown",
                     "cuda_version": (args.cuda_version or "").strip() or "unknown",
                     "os": (args.target_os or "").strip() or "unknown",
@@ -305,18 +305,20 @@ def main():
                             rewrite["clarification"], output, args.history_turns)
             print("需要澄清：", rewrite["clarification"])
             print("运行记录：", output)
-            return
+            return payload
     # retrieval_query经过把代词补充成历史上下文或用户提供信息后的问题
         retrieval_query = rewrite["standalone_query"]
         print("独立检索问题：", retrieval_query)
 
     # 临时副本处理 Windows 中文路径；只加载索引，不重新建索引或编码文档。
-    with tempfile.TemporaryDirectory(prefix="devtrace_query_") as temp, ExitStack() as resources:
+    temporary = nullcontext(resident.temp_dir) if resident is not None else tempfile.TemporaryDirectory(prefix="devtrace_query_")
+    with temporary as temp, ExitStack() as resources:
         staged = Path(temp) / "index"
-        shutil.copytree(index_dir, staged)
-        os.environ["HF_DATASETS_CACHE"] = str(Path(temp) / "datasets")
-        os.environ["HF_HUB_OFFLINE"] = "1"
-        os.environ["TRANSFORMERS_OFFLINE"] = "1"
+        if resident is None:
+            shutil.copytree(index_dir, staged)
+            os.environ["HF_DATASETS_CACHE"] = str(Path(temp) / "datasets")
+            os.environ["HF_HUB_OFFLINE"] = "1"
+            os.environ["TRANSFORMERS_OFFLINE"] = "1"
         from flashrag.config import Config
         from flashrag.utils import get_retriever
 
@@ -336,18 +338,20 @@ def main():
         })
 
 # 1.调用Flashrag组件构建索引，bm25,dense，rrf
-        retriever = get_retriever(config)
+        retriever = resident.prepare(args.candidate_depth, merge_topk) if resident is not None else get_retriever(config)
 
         bm25, dense = retriever.retriever_list
-        for array in bm25.searcher.scores.values():
-            mapping = getattr(array, "_mmap", None)
-            if mapping is not None:
-                resources.callback(mapping.close)
+        if resident is None:
+            for array in bm25.searcher.scores.values():
+                mapping = getattr(array, "_mmap", None)
+                if mapping is not None:
+                    resources.callback(mapping.close)
         bm25.searcher.backend = "numpy"
         if dense.index.ntotal != settings["count"] or dense.index.d != settings["dimension"]:
             raise ValueError("FAISS 数量或维度不匹配。")
         dense.encoder.model.max_seq_length = settings["max_seq_length"]
-        dense.encoder.model.to(args.device)
+        if resident is None:
+            dense.encoder.model.to(args.device)
         query_length = len(dense.encoder.model.tokenizer(retrieval_query, truncation=False)["input_ids"])
         if query_length > settings["max_seq_length"]:
             raise ValueError("问题超过编码上限，请缩短问题；当前入口不静默截断。")
@@ -366,6 +370,7 @@ def main():
             
             documents, selected_rrf_scores, reranking = rerank_documents(
                 retrieval_query, documents, selected_rrf_scores, reranker_path, args.device, args.topk,
+                model=resident.reranker if resident is not None else None,
             )
         version_check = assess_environment(documents, environment)
         messages = build_messages(args.query, documents, environment, version_check)
@@ -387,6 +392,9 @@ def main():
                     "candidate_depth": args.candidate_depth, "topk": args.topk,
                     "documents": documents, "rrf_scores": selected_rrf_scores,
                     "messages": messages}
+        if resident is not None:
+            payload["runtime"] = {"models_reused": True, "model_load_count": resident.model_load_count,
+                                  "startup_load_seconds": resident.load_seconds}
         if session_path or rewrite:
             payload["conversation"] = {"session_path": str(session_path) if session_path else None,
                 "history_turns_used": len(session["turns"]) if session else 0, "query_rewrite": rewrite}
@@ -437,12 +445,15 @@ def main():
         elif not args.generate:
             print("\n" + messages[1]["content"])
         if payload["status"] in {"generation_failed", "schema_validation_failed", "citation_validation_failed"}:
+            if resident is not None:
+                return payload
             raise SystemExit(payload.get("generation_error", "生成结果校验失败；请查看运行记录。"))
         if session_path:
             decision = payload.get("generation", {}).get("structured_output", {})
             assistant = decision.get("answer") or "; ".join(decision.get("missing_information", []))
             save_session(session_path, session, environment, args.query, assistant, output, args.history_turns)
             print("会话已更新：", session_path)
+        return payload
 
 
 if __name__ == "__main__":

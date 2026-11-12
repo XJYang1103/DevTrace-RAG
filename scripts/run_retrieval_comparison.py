@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import sys
 import tempfile
 
 from check_data_batch import read_records, unique_ids
@@ -35,6 +36,126 @@ def ranked_records(records, scores):
             for rank, (record, score) in enumerate(zip(records, scores), 1)]
 
 
+def evaluate_saved_reranker(root, settings, device, config_path):
+    """复用开发集候选，模型只加载一次；不重建索引、不修改原标注。"""
+    base = root / settings["base_results"]
+    index_dir = root / settings["index_dir"]
+    output_dir, report = root / settings["output_dir"], root / settings["report"]
+    if output_dir.exists() or report.exists():
+        raise ValueError("回归结果已存在；请阅读已有结果或使用新的输出配置。")
+    baseline_manifest = json.loads((base / "manifest.json").read_text(encoding="utf-8"))
+    corpus_path = index_dir / "corpus.jsonl"
+    expected = baseline_manifest["index_sha256"]["corpus.jsonl"]
+    if hashlib.sha256(corpus_path.read_bytes()).hexdigest() != expected:
+        raise ValueError("保存语料与基线指纹不一致，不能直接对照。")
+    for name, digest in baseline_manifest["inputs_sha256"].items():
+        if name.startswith("data/") and hashlib.sha256((root / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"基线数据已改变：{name}。请先重新固定基线。")
+    corpus = read_records(root, [str(corpus_path)])
+    unique_ids(corpus, "id")
+    by_id = {record["id"]: record for record in corpus}
+    scored = read_records(root, [str(base / "topk.jsonl")])
+    excluded = read_records(root, [str(base / "excluded.jsonl")])
+    unique_ids([row["question"] for row in scored + excluded], "id")
+    if not scored or settings["final_topk"] != 3:
+        raise ValueError("需要非空计分题及最终 Top-3。")
+    local = json.loads((root / settings["local_models_config"]).read_text(encoding="utf-8"))
+    model_path = root / local["reranker_model_path"]
+    if not model_path.is_dir():
+        raise ValueError("本地 Reranker 不存在，请检查模型路径配置。")
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    os.environ["TRANSFORMERS_OFFLINE"] = "1"
+    import torch
+    from sentence_transformers import CrossEncoder
+    sys.path.insert(0, str(root / "src"))
+    from devtrace.retrieval.reranker import rerank_documents
+    model = CrossEncoder(str(model_path), device=device, max_length=settings["max_length"],
+                         activation_fn=torch.nn.Identity(), trust_remote_code=False, local_files_only=True)
+    rows, omitted, failures = [], [], []
+    for original in scored + excluded:
+        question = original["question"]
+        gold = set(question["gold_chunk_ids"])
+        candidates = original["methods"]["RRF"]["candidates"]
+        ids = [item["id"] for item in candidates]
+        if len(set(ids)) != len(ids) or not set(ids) <= by_id.keys() or not gold <= by_id.keys():
+            raise ValueError("候选或标准证据 ID 重复/缺失。")
+        sufficient = question.get("sufficient_evidence_sets")
+        _, _, ranking = rerank_documents(question["query"], [by_id[i] for i in ids],
+            [item["score"] for item in candidates], model_path, device, 3,
+            max_length=settings["max_length"], model=model)
+        ordered = [{"rank": item["rerank_rank"], "id": item["id"], "score": item["rerank_score"]}
+                   for item in ranking["candidates"]]
+        methods = dict(original["methods"])
+        old_metrics = measure(gold, candidates, 3, sufficient) if gold else None
+        new_metrics = measure(gold, ordered, 3, sufficient) if gold else None
+        if gold and old_metrics["candidate_recall"] != new_metrics["candidate_recall"]:
+            raise ValueError("重排改变了候选集合，不能按相同召回对照。")
+        methods["RRF"] = {**methods["RRF"], "metrics": old_metrics}
+        methods["RRF+Reranker"] = {"candidates": ordered, "top_k": ordered[:3], "metrics": new_metrics}
+        row = {**original, "methods": methods, "reranking": ranking}
+        (rows if gold else omitted).append(row)
+        if gold and (new_metrics["mrr_3"] < 1 or new_metrics["evidence_set_hit_3"] < 1):
+            groups = sufficient if sufficient is not None else [[chunk_id] for chunk_id in gold]
+            complete_in_candidates = any(set(group) <= set(ids) for group in groups)
+            stage = "候选缺少完整证据组" if not complete_in_candidates else (
+                "候选证据已齐，但最终前三未保留完整证据组" if not new_metrics["evidence_set_hit_3"]
+                else "完整证据已在前三，但首位非标准证据")
+            failures.append({"question_id": question["id"], "query": question["query"], "stage": stage,
+                "gold_chunk_ids": sorted(gold), "sufficient_evidence_sets": groups,
+                "rrf_top3": ids[:3], "reranked_top3": [item["id"] for item in ordered[:3]],
+                "before": old_metrics, "after": new_metrics})
+        print(f"{question['id']}: reranked {len(ids)} candidates")
+    keys = ["recall_1", "recall_3", "mrr_3", "candidate_recall", "evidence_set_hit_3"]
+    summary = {"corpus_count": len(corpus), "scored": len(rows), "excluded": len(omitted), "methods": {}}
+    for name in ["RRF", "RRF+Reranker"]:
+        summary["methods"][name] = {key: sum(r["methods"][name]["metrics"][key] for r in rows) / len(rows)
+                                     for key in keys}
+    summary["paired_changes"] = {key: {
+        "improved": sum(r["methods"]["RRF+Reranker"]["metrics"][key] > r["methods"]["RRF"]["metrics"][key] for r in rows),
+        "regressed": sum(r["methods"]["RRF+Reranker"]["metrics"][key] < r["methods"]["RRF"]["metrics"][key] for r in rows),
+    } for key in keys}
+    output_dir.mkdir(parents=True)
+    (output_dir / "topk.jsonl").write_text(jsonl_text(rows), encoding="utf-8")
+    (output_dir / "excluded.jsonl").write_text(jsonl_text(omitted), encoding="utf-8")
+    (output_dir / "failures.jsonl").write_text(jsonl_text(failures), encoding="utf-8")
+    write_json(output_dir / "summary.json", summary)
+    inputs = [root / config_path, root / settings["local_models_config"], corpus_path,
+              base / "manifest.json", base / "topk.jsonl", base / "excluded.jsonl",
+              root / "scripts/run_retrieval_comparison.py", root / "src/devtrace/retrieval/reranker.py"]
+    write_json(output_dir / "manifest.json", {"status": "development_only_assistant_labels_not_independent_test",
+        "settings": settings, "device": device, "model_path": str(model_path.resolve()),
+        "inputs_sha256": {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs},
+        "model_weight_hash": "not_computed", "retrieval": "reuse_saved_rrf_candidate_union",
+        "generation_api_calls": 0, "index_rebuilt": False})
+    lines = ["# PyTorch 文档重排开发集回归", "", "日期：2026-11-12。助手审核标签；不是独立测试集。", "",
+        f"语料 {len(corpus)} 条；计分 {len(rows)} 题；证据不足 {len(omitted)} 题保留结果、不计分。",
+        "复用原基线每题的 RRF 完整候选并集；两路各 Top-5，重排前后最终均取 3 条。没有重建索引或调用回答 API。", "",
+        "| 方法 | Recall@1 | Recall@3 | MRR@3 | 候选召回 | 完整证据命中@3 |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |"]
+    for name, values in summary["methods"].items():
+        lines.append(f"| {name} | " + " | ".join(f"{values[key]:.3f}" for key in keys) + " |")
+    lines += ["", "候选召回率必须保持不变；重排只改变顺序，不补充缺失候选。完整证据命中按 sufficient_evidence_sets 判断，组内 AND、组间 OR。", "",
+              "## 逐题变化", "", "| 指标 | 改善题数 | 下降题数 | 不变题数 |", "| --- | ---: | ---: | ---: |"]
+    for key in ["recall_3", "mrr_3", "evidence_set_hit_3"]:
+        change = summary["paired_changes"][key]
+        lines.append(f"| {key} | {change['improved']} | {change['regressed']} | {len(rows)-change['improved']-change['regressed']} |")
+    lines += ["", "## 重排后仍需处理的问题", ""]
+    for failure in failures:
+        lines += [f"- **{failure['question_id']}**：{failure['stage']}。",
+                  "  问题：" + failure["query"], "  重排前：" + " → ".join(failure["rrf_top3"]),
+                  "  重排后：" + " → ".join(failure["reranked_top3"])]
+    lines += ["", "## 输入、输出与调用路线", "", f"- 输入：`{settings['base_results']}/topk.jsonl`、`excluded.jsonl`、`{settings['index_dir']}/corpus.jsonl` 及本地 Reranker。",
+              f"- 输出：`{settings['output_dir']}/summary.json`（汇总）、`topk.jsonl`（逐题排名）、`failures.jsonl`（失败阶段）、`excluded.jsonl`、`manifest.json`。",
+              "- 调用：run_retrieval_comparison.py → evaluate_saved_reranker() → rerank_documents() → measure() → 保存结果。模型只加载一次。", "",
+              "## 结论边界", "", "- 仅说明当前小规模开发集上的变化；不能据此宣称泛化提升或生成答案更正确。",
+              "- 标签中的可替代证据并未穷尽；失败分类依据现有标签，不是模型错误原因的最终证明。",
+              "- 不足证据题即使获得高分，也不表示可回答；本轮不做相似度阈值拒答。",
+              "- 候选缺失应改进召回；候选有完整证据但 Top-3 不完整，应检查排序或上下文预算。"]
+    report.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    print("Report:", report)
+
+
 def main():
     root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
@@ -42,6 +163,9 @@ def main():
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     args = parser.parse_args()
     settings = json.loads((root / args.config).read_text(encoding="utf-8"))
+    if settings.get("mode") == "rerank_saved":
+        evaluate_saved_reranker(root, settings, args.device, args.config)
+        return
     data = json.loads((root / settings["data_config"]).read_text(encoding="utf-8"))
     index_dir, output_dir, report_path = (root / settings[key] for key in ["index_dir", "output_dir", "report"])
     if any(path.exists() for path in [index_dir, output_dir, report_path]):

@@ -4,7 +4,7 @@ from pathlib import Path
 from time import perf_counter
 
 
-def rerank_documents(query, documents, rrf_scores, model_path, device, topk, max_length=1024):
+def rerank_documents(query, documents, rrf_scores, model_path, device, topk, max_length=1024, model=None):
     """str + list[dict] + 分数 → 最终文档、对应 RRF 分数、重排记录。"""
     import numpy as np
     import torch
@@ -16,11 +16,13 @@ def rerank_documents(query, documents, rrf_scores, model_path, device, topk, max
     if not path.is_dir():
         raise ValueError("请先下载 Reranker，并提供本地目录；入口不会自动下载模型。")
     started = perf_counter()
+    loaded_here = model is None
     # 0.另一个模型，用来重新计算相关性
-    model = CrossEncoder(str(path), device=device, 
-                    max_length=max_length,
-                    activation_fn=torch.nn.Identity(), trust_remote_code=False,
-                    local_files_only=True)
+    if loaded_here:
+        model = CrossEncoder(str(path), device=device,
+                        max_length=max_length,
+                        activation_fn=torch.nn.Identity(), trust_remote_code=False,
+                        local_files_only=True)
 
     # 1.把输入的docs(已经检索到的文档)，每个都加上同一个问题query
     pairs = [(query, document["contents"]) for document in documents]
@@ -47,7 +49,9 @@ def rerank_documents(query, documents, rrf_scores, model_path, device, topk, max
         "model_path": str(path), "device": device, "max_length": max_length,
         "max_pair_tokens": max(lengths), "candidate_count": len(documents),
         "score_type": "raw_relevance_logit_not_probability",
-        "tie_policy": "preserve_rrf_order", "seconds_including_model_load": perf_counter() - started,
+        "tie_policy": "preserve_rrf_order", "model_reused": not loaded_here,
+        "seconds_for_call": perf_counter() - started,
+        "seconds_including_model_load": perf_counter() - started if loaded_here else None,
         "candidates": [
             {"id": documents[index]["id"], "rrf_rank": index + 1,
             "rrf_score": float(rrf_scores[index]), "rerank_rank": rank,

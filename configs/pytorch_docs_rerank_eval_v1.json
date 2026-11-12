@@ -1,0 +1,10 @@
+{
+  "mode": "rerank_saved",
+  "base_results": "results/retrieval_docs_v1",
+  "index_dir": "indexes/pytorch_docs_v1",
+  "local_models_config": "configs/local_models.json",
+  "max_length": 1024,
+  "final_topk": 3,
+  "output_dir": "results/pytorch_docs_rerank_eval_v1",
+  "report": "reports/pytorch_docs_rerank_eval_v1.md"
+}
