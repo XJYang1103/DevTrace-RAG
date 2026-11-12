@@ -17,6 +17,7 @@ def main():
     import uvicorn
     from devtrace.server import create_app
     print(f"模型加载完成后打开：http://127.0.0.1:{args.port}")
+    
     uvicorn.run(create_app(root, device=args.device), host="127.0.0.1", port=args.port, workers=1)
 
 

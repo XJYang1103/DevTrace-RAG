@@ -1,0 +1,64 @@
+{
+  "created_at": "2026-11-12T07:51:08.144921+00:00",
+  "status": "reserved_not_evaluated",
+  "test_retrieval_runs": 0,
+  "test_file": "data/eval/pytorch_docs_eval_test_v2.jsonl",
+  "test_sha256": "1d59accd3aa9a42a4934432ff96b1d0f6ec881ca1f99a2b6a49a4a4a0cb79c8b",
+  "corpus_file": "data/corpus/pytorch_docs_corpus_v2.jsonl",
+  "corpus_sha256": "b73d39465540dfeec84b5f4af50a7db9466239077a13fbcb3b503b48306c89c0",
+  "source_groups": [
+    "pytorch/pytorch#118092",
+    "pytorch/pytorch#155121",
+    "pytorch/pytorch#19840",
+    "pytorch/pytorch#22049",
+    "pytorch/pytorch#43259",
+    "pytorch/pytorch#52181",
+    "pytorch/pytorch#52586"
+  ],
+  "topic_families": [
+    "ddp-unused-parameters",
+    "serialization",
+    "tensor-device-transfer"
+  ],
+  "evaluation_contract": {
+    "candidate_depth_per_retriever": 5,
+    "final_topk": 3,
+    "methods": [
+      "BM25",
+      "Dense",
+      "RRF",
+      "RRF+Reranker"
+    ],
+    "retrieval_metrics": [
+      "Recall@3",
+      "MRR@3",
+      "complete_evidence_hit@3"
+    ],
+    "insufficient_evidence_policy": "report separately; do not divide retrieval recall by zero",
+    "consumption_policy": "Record every test run. After examining results, this snapshot becomes consumed; further tuning requires a new untouched test batch."
+  },
+  "inputs_sha256": {
+    "configs/pytorch_docs_dataset_build_config_v2.json": "2c7ea3eee173a3da8852b71c5e96184de0bf9d593fbd7b8ab36c2c52dcc828b8",
+    "data/eval/pytorch_docs_annotations_v2.jsonl": "f9a641bdcaa53465fe421e890e5890ea8ee5c74cd076c0a2c76ba007716fc066",
+    "data/eval/pytorch_docs_eval_dev_v1.jsonl": "cb2c3197e5824a5d7ee6d375a01e598f7b0a008a12c001ca840bdc78c86b9810",
+    "data/corpus/pytorch_docs_v1.jsonl": "2ac2a90df6123918a34a66c13a3f6d0c578f7ee9ed8f751a0f8233635850ea05",
+    "data/corpus/pytorch_docs_corpus_expansion_v2.jsonl": "5af1b9de3354abf918c7c3a3a96060acfb99f25754670d0aa91e8c28c4a90d12",
+    "data/sources/pytorch_docs_v1_sources.jsonl": "59952faeeccd449157c149c6f4129e0f4c780bfb3cddae0b03ff908be2c21e3c",
+    "data/sources/pytorch_docs_sources_expansion_v2.jsonl": "c9af49abbf67b1b66791b48e7c8cfc23719283117fe8a23bc831e1f8768db800",
+    "data/raw/pytorch_docs_v2/issues/activation-checkpointing.json": "57b2bab1d1dc0ccca294b2b0a71fee5294e4105d41d56e538cb9711d7c4fdf09",
+    "data/raw/pytorch_docs_v2/issues/amp-clipping.json": "96da8d73b580145d54822cf8e34a00a66011d4c318582ef105b78d92947ea20b",
+    "data/raw/pytorch_docs_v2/issues/autograd-inplace.json": "39f9495f76d1442cdd235f9b5cbabfc8e64ab92704fbcd2814d7e1e6fa31772f",
+    "data/raw/pytorch_docs_v2/issues/autograd-second-backward.json": "90290302b7a6bb7768a30627a676a94de64850ccad8eefc87cf3a51ea44e6878",
+    "data/raw/pytorch_docs_v2/issues/cuda-fork.json": "36bde5092bef0473e8d256a1c706de6a914be4a2fcd261965341f55225271bf0",
+    "data/raw/pytorch_docs_v2/issues/ddp-unused-parameters.json": "907db3f5ac0b392d5c81c7b5e8fa05668a12899cc96cdccac57a82c28f8ca76d",
+    "data/raw/pytorch_docs_v2/issues/pinned-memory.json": "5babb67eaf88031baf31294a28fc1e6ae1c4cfd966d143038680485e0c87975f",
+    "data/raw/pytorch_docs_v2/issues/reproducibility.json": "f6f0727cab515dc4313924e60db155200f6d2e3dc19d8ca9ae8f863ea3b67d04",
+    "data/raw/pytorch_docs_v2/issues/serialization.json": "3ce4352bbabd464e15ca6a36cd80e0172449e8263f7be7d409840f1b9bb28a3a",
+    "data/raw/pytorch_docs_v2/issues/tensor-device-transfer.json": "e255798f6614ae9d12e1563f9b5d547c67e5118faedd9dc5fc8e8ddceaa4c3f8"
+  },
+  "limitations": [
+    "Labels and bounded query paraphrases are assistant-generated and reviewed, not independently human-reviewed.",
+    "Public sources may appear in model pretraining; source splitting does not prove absence of pretraining contamination.",
+    "Evidence documents are shared retrieval knowledge, not held-out questions; this is not a document-disjoint evaluation."
+  ]
+}

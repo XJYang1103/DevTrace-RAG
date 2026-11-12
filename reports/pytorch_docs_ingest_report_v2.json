@@ -1,0 +1,121 @@
+{
+  "status": "complete",
+  "requested_pages": 15,
+  "successful_pages": 15,
+  "failed_pages": 0,
+  "chunk_count": 212,
+  "duplicates_removed": 1,
+  "duplicates": [
+    {
+      "kept_id": "pt214-doc-amp-9c7f058268facb6f",
+      "source_id": "pt214-doc-amp",
+      "url": "https://docs.pytorch.org/docs/2.14/amp.html#xpu-op-specific-behavior-experimental",
+      "heading_path": [
+        "Automatic Mixed Precision package - torch.amp",
+        "Autocast Op Reference",
+        "XPU Op-Specific Behavior (Experimental)"
+      ],
+      "section_chunk_index": 0
+    }
+  ],
+  "fetch_counts": {
+    "cache": 14,
+    "network": 1
+  },
+  "failures": [],
+  "chunk_words": {
+    "min": 7,
+    "max": 180,
+    "mean": 131.9
+  },
+  "chunks_with_code": 70,
+  "chunks_with_split_blocks": 8,
+  "config": {
+    "version": "2.14",
+    "body_max_words": 180,
+    "overlap_words": 30,
+    "request_timeout_seconds": 40,
+    "request_interval_seconds": 0.5,
+    "max_page_bytes": 6000000,
+    "cache_dir": "data/raw/pytorch_docs_v2",
+    "output_corpus": "data/corpus/pytorch_docs_corpus_expansion_v2.jsonl",
+    "output_sources": "data/sources/pytorch_docs_sources_expansion_v2.jsonl",
+    "output_report": "reports/pytorch_docs_ingest_report_v2.json",
+    "pages": [
+      {
+        "source_id": "pt214-doc-data",
+        "path": "data.html"
+      },
+      {
+        "source_id": "pt214-doc-amp",
+        "path": "amp.html"
+      },
+      {
+        "source_id": "pt214-doc-randomness",
+        "path": "notes/randomness.html"
+      },
+      {
+        "source_id": "pt214-doc-serialization",
+        "path": "notes/serialization.html"
+      },
+      {
+        "source_id": "pt214-doc-ddp",
+        "path": "notes/ddp.html"
+      },
+      {
+        "source_id": "pt214-doc-numerical-accuracy",
+        "path": "notes/numerical_accuracy.html"
+      },
+      {
+        "source_id": "pt214-api-tensor-backward",
+        "path": "generated/torch.Tensor.backward.html"
+      },
+      {
+        "source_id": "pt214-api-autograd-grad",
+        "path": "generated/torch.autograd.grad.html"
+      },
+      {
+        "source_id": "pt214-api-tensor-to",
+        "path": "generated/torch.Tensor.to.html"
+      },
+      {
+        "source_id": "pt214-api-tensor-pin-memory",
+        "path": "generated/torch.Tensor.pin_memory.html"
+      },
+      {
+        "source_id": "pt214-api-module",
+        "path": "generated/torch.nn.Module.html"
+      },
+      {
+        "source_id": "pt214-api-ddp",
+        "path": "generated/torch.nn.parallel.DistributedDataParallel.html"
+      },
+      {
+        "source_id": "pt214-api-cuda-synchronize",
+        "path": "generated/torch.cuda.synchronize.html"
+      },
+      {
+        "source_id": "pt214-api-cuda-stream",
+        "path": "generated/torch.cuda.Stream_class.html"
+      },
+      {
+        "source_id": "pt214-api-cuda-event",
+        "path": "generated/torch.cuda.Event.html"
+      }
+    ]
+  },
+  "offline": false,
+  "config_sha256": "0ae123905e50e3a1199f087aa49bec5e743cc6018320f91d37b03a8d0940105c",
+  "script_sha256": "b37c302f189a5fc224f6e882876393f84af5797f3d97340458b2a3f17c1bd220",
+  "output_sha256": {
+    "data\\corpus\\pytorch_docs_corpus_expansion_v2.jsonl": "5af1b9de3354abf918c7c3a3a96060acfb99f25754670d0aa91e8c28c4a90d12",
+    "data\\sources\\pytorch_docs_sources_expansion_v2.jsonl": "c9af49abbf67b1b66791b48e7c8cfc23719283117fe8a23bc831e1f8768db800"
+  },
+  "review_status": "machine_checks_passed_not_query_evidence_annotation",
+  "notes": [
+    "word counts are whitespace words, not model tokens",
+    "raw and extracted full text remains local",
+    "exact body deduplication only; no semantic deduplication",
+    "old corpora, indexes and evaluation files are unchanged"
+  ]
+}

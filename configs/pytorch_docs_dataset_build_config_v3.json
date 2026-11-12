@@ -1,0 +1,20 @@
+{
+  "reuse_knowledge_files": true,
+  "corpus_inputs": ["data/corpus/pytorch_docs_corpus_v2.jsonl"],
+  "source_inputs": ["data/sources/pytorch_docs_sources_v2.jsonl"],
+  "previous_development": "data/eval/pytorch_docs_eval_dev_v2.jsonl",
+  "previous_test": "data/eval/pytorch_docs_eval_test_v2.jsonl",
+  "previous_test_manifest": "data/eval/pytorch_docs_test_freeze_v2.json",
+  "previous_question_sources": "data/sources/pytorch_docs_question_sources_v2.jsonl",
+  "annotations": "data/eval/pytorch_docs_annotations_v3.jsonl",
+  "issue_cache_dir": "data/raw/pytorch_docs_v3/issues",
+  "held_out_topic_families": ["ddp-unused-parameters", "serialization", "tensor-device-transfer", "cuda-stream-synchronization", "dataloader-iterable-sharding"],
+  "output_corpus": "data/corpus/pytorch_docs_corpus_v2.jsonl",
+  "output_sources": "data/sources/pytorch_docs_sources_v2.jsonl",
+  "output_question_sources": "data/sources/pytorch_docs_question_sources_v3.jsonl",
+  "output_development": "data/eval/pytorch_docs_eval_dev_v3.jsonl",
+  "output_test": "data/eval/pytorch_docs_eval_test_v3.jsonl",
+  "output_data_config": "configs/pytorch_docs_data_v3.json",
+  "output_report": "reports/pytorch_docs_dataset_report_v3.json",
+  "output_freeze_manifest": "data/eval/pytorch_docs_test_freeze_v3.json"
+}

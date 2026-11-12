@@ -1,0 +1,195 @@
+{
+  "version": "2.14",
+  "body_max_words": 180,
+  "overlap_words": 30,
+  "request_timeout_seconds": 25,
+  "request_interval_seconds": 0.25,
+  "max_page_bytes": 12000000,
+  "cache_dir": "data/raw/pytorch_docs_v4",
+  "output_corpus": "data/corpus/pytorch_docs_corpus_compiler_guide_v4.jsonl",
+  "output_sources": "data/sources/pytorch_docs_sources_compiler_guide_v4.jsonl",
+  "output_report": "reports/pytorch_docs_ingest_compiler_guide_v4.json",
+  "discovery_policy": "Selected from links in cached official versioned documentation; exclude already collected pages. Diagnostic notes and distributed/CUDA/autograd/optimizer references prioritized.",
+  "pages": [
+    {
+      "source_id": "pt214-guide-advanced-a3edde",
+      "path": "user_guide/torch_compiler/advanced.html"
+    },
+    {
+      "source_id": "pt214-guide-api-reference-ceae77",
+      "path": "user_guide/torch_compiler/api_reference.html"
+    },
+    {
+      "source_id": "pt214-guide-compile-dynamic-shapes-advanced-control-options-b0bb82",
+      "path": "user_guide/torch_compiler/compile/dynamic_shapes_advanced_control_options.html"
+    },
+    {
+      "source_id": "pt214-guide-compile-dynamic-shapes-backed-unbacked-53d2f6",
+      "path": "user_guide/torch_compiler/compile/dynamic_shapes_backed_unbacked.html"
+    },
+    {
+      "source_id": "pt214-guide-compile-dynamic-shapes-beyond-the-basics-87b100",
+      "path": "user_guide/torch_compiler/compile/dynamic_shapes_beyond_the_basics.html"
+    },
+    {
+      "source_id": "pt214-guide-compile-dynamic-shapes-core-concepts-05750e",
+      "path": "user_guide/torch_compiler/compile/dynamic_shapes_core_concepts.html"
+    },
+    {
+      "source_id": "pt214-guide-compile-dynamic-shapes-debugging-tlparse-torch-logs-520238",
+      "path": "user_guide/torch_compiler/compile/dynamic_shapes_debugging_tlparse_torch_logs.html"
+    },
+    {
+      "source_id": "pt214-guide-compile-dynamic-shapes-troubleshooting-a29798",
+      "path": "user_guide/torch_compiler/compile/dynamic_shapes_troubleshooting.html"
+    },
+    {
+      "source_id": "pt214-guide-compile-dynamic-shapes-troubleshooting-guardon-errors-f86df4",
+      "path": "user_guide/torch_compiler/compile/dynamic_shapes_troubleshooting_guardon_errors.html"
+    },
+    {
+      "source_id": "pt214-guide-compile-dynamic-shapes-zero-one-specialization-ca8793",
+      "path": "user_guide/torch_compiler/compile/dynamic_shapes_zero_one_specialization.html"
+    },
+    {
+      "source_id": "pt214-guide-compile-programming-model-dynamo-core-concepts-d4b54f",
+      "path": "user_guide/torch_compiler/compile/programming_model.dynamo_core_concepts.html"
+    },
+    {
+      "source_id": "pt214-guide-compile-programming-model-graph-breaks-index-ada687",
+      "path": "user_guide/torch_compiler/compile/programming_model.graph_breaks_index.html"
+    },
+    {
+      "source_id": "pt214-guide-compile-programming-model-b00f6d",
+      "path": "user_guide/torch_compiler/compile/programming_model.html"
+    },
+    {
+      "source_id": "pt214-guide-compile-programming-model-non-strict-tracing-model-edaad2",
+      "path": "user_guide/torch_compiler/compile/programming_model.non_strict_tracing_model.html"
+    },
+    {
+      "source_id": "pt214-guide-compile-programming-model-observability-deb9fb",
+      "path": "user_guide/torch_compiler/compile/programming_model.observability.html"
+    },
+    {
+      "source_id": "pt214-guide-compile-programming-model-recompilation-ce2637",
+      "path": "user_guide/torch_compiler/compile/programming_model.recompilation.html"
+    },
+    {
+      "source_id": "pt214-guide-compile-programming-model-reducing-compile-time-39d78c",
+      "path": "user_guide/torch_compiler/compile/programming_model.reducing_compile_time.html"
+    },
+    {
+      "source_id": "pt214-guide-compile-programming-model-reducing-guard-overhead-be272a",
+      "path": "user_guide/torch_compiler/compile/programming_model.reducing_guard_overhead.html"
+    },
+    {
+      "source_id": "pt214-guide-compile-programming-model-reporting-issues-91f697",
+      "path": "user_guide/torch_compiler/compile/programming_model.reporting_issues.html"
+    },
+    {
+      "source_id": "pt214-guide-core-concepts-06e545",
+      "path": "user_guide/torch_compiler/core_concepts.html"
+    },
+    {
+      "source_id": "pt214-guide-export-0f4bbc",
+      "path": "user_guide/torch_compiler/export.html"
+    },
+    {
+      "source_id": "pt214-guide-export-api-reference-f8344e",
+      "path": "user_guide/torch_compiler/export/api_reference.html"
+    },
+    {
+      "source_id": "pt214-guide-export-draft-export-ae6c0a",
+      "path": "user_guide/torch_compiler/export/draft_export.html"
+    },
+    {
+      "source_id": "pt214-guide-export-ir-spec-f67bbe",
+      "path": "user_guide/torch_compiler/export/ir_spec.html"
+    },
+    {
+      "source_id": "pt214-guide-export-joint-with-descriptors-85b9a3",
+      "path": "user_guide/torch_compiler/export/joint_with_descriptors.html"
+    },
+    {
+      "source_id": "pt214-guide-export-programming-model-de6774",
+      "path": "user_guide/torch_compiler/export/programming_model.html"
+    },
+    {
+      "source_id": "pt214-guide-export-pt2-archive-d98f50",
+      "path": "user_guide/torch_compiler/export/pt2_archive.html"
+    },
+    {
+      "source_id": "pt214-guide-performance-287a1c",
+      "path": "user_guide/torch_compiler/performance.html"
+    },
+    {
+      "source_id": "pt214-guide-torch-compiler-config-bb9125",
+      "path": "user_guide/torch_compiler/torch.compiler.config.html"
+    },
+    {
+      "source_id": "pt214-guide-torch-compiler-df5e46",
+      "path": "user_guide/torch_compiler/torch.compiler.html"
+    },
+    {
+      "source_id": "pt214-guide-torch-compiler-aot-compile-f8e6d4",
+      "path": "user_guide/torch_compiler/torch.compiler_aot_compile.html"
+    },
+    {
+      "source_id": "pt214-guide-torch-compiler-aot-inductor-7c7803",
+      "path": "user_guide/torch_compiler/torch.compiler_aot_inductor.html"
+    },
+    {
+      "source_id": "pt214-guide-torch-compiler-aot-inductor-debugging-guide-33f3e2",
+      "path": "user_guide/torch_compiler/torch.compiler_aot_inductor_debugging_guide.html"
+    },
+    {
+      "source_id": "pt214-guide-torch-compiler-aot-inductor-minifier-2ad5ba",
+      "path": "user_guide/torch_compiler/torch.compiler_aot_inductor_minifier.html"
+    },
+    {
+      "source_id": "pt214-guide-torch-compiler-backward-c5e7b3",
+      "path": "user_guide/torch_compiler/torch.compiler_backward.html"
+    },
+    {
+      "source_id": "pt214-guide-torch-compiler-complex-number-support-92a3cf",
+      "path": "user_guide/torch_compiler/torch.compiler_complex_number_support.html"
+    },
+    {
+      "source_id": "pt214-guide-torch-compiler-cudagraph-trees-843295",
+      "path": "user_guide/torch_compiler/torch.compiler_cudagraph_trees.html"
+    },
+    {
+      "source_id": "pt214-guide-torch-compiler-custom-backends-f9f723",
+      "path": "user_guide/torch_compiler/torch.compiler_custom_backends.html"
+    },
+    {
+      "source_id": "pt214-guide-torch-compiler-dynamic-shapes-5a6c8a",
+      "path": "user_guide/torch_compiler/torch.compiler_dynamic_shapes.html"
+    },
+    {
+      "source_id": "pt214-guide-torch-compiler-dynamo-deepdive-24041d",
+      "path": "user_guide/torch_compiler/torch.compiler_dynamo_deepdive.html"
+    },
+    {
+      "source_id": "pt214-guide-torch-compiler-dynamo-overview-596712",
+      "path": "user_guide/torch_compiler/torch.compiler_dynamo_overview.html"
+    },
+    {
+      "source_id": "pt214-guide-torch-compiler-faq-162749",
+      "path": "user_guide/torch_compiler/torch.compiler_faq.html"
+    },
+    {
+      "source_id": "pt214-guide-torch-compiler-performance-dashboard-5e3279",
+      "path": "user_guide/torch_compiler/torch.compiler_performance_dashboard.html"
+    },
+    {
+      "source_id": "pt214-guide-torch-compiler-troubleshooting-7365ff",
+      "path": "user_guide/torch_compiler/torch.compiler_troubleshooting.html"
+    },
+    {
+      "source_id": "pt214-guide-troubleshooting-faqs-e1288f",
+      "path": "user_guide/torch_compiler/troubleshooting_faqs.html"
+    }
+  ]
+}

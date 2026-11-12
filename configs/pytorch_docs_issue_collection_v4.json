@@ -1,0 +1,20 @@
+{
+  "cache_dir": "data/raw/pytorch_docs_v4/issues",
+  "per_page": 40,
+  "request_interval_seconds": 7,
+  "created_before": "2026-11-13",
+  "topics": {
+    "cuda-memory": "CUDA memory in:title",
+    "cuda-installation": "CUDA unavailable in:title",
+    "cuda-runtime": "CUDA error in:title",
+    "cuda-streams": "stream in:title label:\"module: cuda\"",
+    "autograd": "backward gradient in:title",
+    "amp": "autocast in:title",
+    "dataloader": "DataLoader in:title",
+    "multiprocessing": "multiprocessing in:title",
+    "distributed": "DistributedDataParallel in:title",
+    "checkpointing": "checkpoint in:title",
+    "reproducibility": "deterministic in:title",
+    "serialization": "torch.load in:title"
+  }
+}

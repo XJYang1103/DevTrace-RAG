@@ -1,0 +1,17 @@
+{
+  "base_corpus": "data/corpus/pytorch_docs_corpus_v2.jsonl",
+  "corpus_inputs": ["data/corpus/pytorch_docs_corpus_expansion_v4.jsonl", "data/corpus/pytorch_docs_corpus_supplement_v4.jsonl", "data/corpus/pytorch_docs_corpus_compiler_v4.jsonl", "data/corpus/pytorch_docs_corpus_compiler_guide_v4.jsonl"],
+  "source_inputs": ["data/sources/pytorch_docs_sources_v2.jsonl", "data/sources/pytorch_docs_sources_expansion_v4.jsonl", "data/sources/pytorch_docs_sources_supplement_v4.jsonl", "data/sources/pytorch_docs_sources_compiler_v4.jsonl", "data/sources/pytorch_docs_sources_compiler_guide_v4.jsonl"],
+  "ingestion_reports": ["reports/pytorch_docs_ingest_report_v4.json", "reports/pytorch_docs_ingest_supplement_v4.json", "reports/pytorch_docs_ingest_compiler_v4.json", "reports/pytorch_docs_ingest_compiler_guide_v4.json"],
+  "issue_cache_dir": "data/raw/pytorch_docs_v4/issues",
+  "existing_evaluation_files": ["data/eval/pytorch_docs_eval_dev_v3.jsonl", "data/eval/pytorch_docs_eval_test_v3.jsonl"],
+  "local_models_config": "configs/local_models.json",
+  "max_tokens": 1024,
+  "excluded_url_fragments": ["/notes/get_start_xpu", "/notes/hip", "/notes/mps"],
+  "output_corpus": "data/corpus/pytorch_docs_corpus_v4.jsonl",
+  "output_sources": "data/sources/pytorch_docs_sources_v4.jsonl",
+  "output_quarantine": "data/quarantine/pytorch_docs_chunks_v4.jsonl",
+  "output_candidates": "data/eval/pytorch_docs_issue_candidates_v4.jsonl",
+  "output_issue_sources": "data/sources/pytorch_docs_issue_sources_v4.jsonl",
+  "output_report": "reports/pytorch_docs_collection_report_v4.json"
+}

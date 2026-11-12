@@ -21,6 +21,20 @@ FlashRAG
 
 ## 当前可用入口
 
+### 数据与独立评价
+
+最新批量采集为 v4：2,451 条机器检查通过的官方片段、388 个原始 Issue 候选；已从该池审核采用84个来源，另外304个尚未晋升为评价题。尚未建立 v4 索引；来源、输入输出与审核门槛见 [v4 批量采集说明](reports/pytorch_docs_collection_report_v4.md)。
+
+最新审核后的评价数据为 v4：100 道开发题、50 道保留测试题，绑定2,451条语料。开发集78道可计检索指标、22道需追问或缺证据；测试集尚未运行。标注修订、输入输出和样例见 [v4 评价说明](reports/pytorch_docs_dataset_report_v4.md)。旧测试题包含在新测试快照中，不能视作多套独立测试。尚未建立v4索引或重跑效果分数。
+
+最近完成检索对照的仍是 v2 批次：447 条官方片段、35 道开发题，结果见 [v2 检索报告](reports/pytorch_docs_retrieval_report_v2.md)。当前数据及标签说明统一看 [v4 评价说明](reports/pytorch_docs_dataset_report_v4.md)；问题记录见 [Bad case.md](<Bad case.md>)。网页服务目前仍使用 v1 索引。
+
+```powershell
+python -B -X utf8 scripts/run_retrieval_comparison.py --config configs/pytorch_docs_retrieval_config_v2.json --device cpu
+```
+
+该命令仅用于首次建立新版索引和开发对照；产物已存在时拒绝覆盖，直接查看 `results/pytorch_docs_retrieval_dev_v2/`。`configs/pytorch_docs_data_v2.json` 仅将开发题列入评价输入，保留测试另存，不能拿来调参。
+
 ### 常驻聊天页面与 API
 
 ```powershell

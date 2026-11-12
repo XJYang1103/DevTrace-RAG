@@ -1,0 +1,20 @@
+{
+  "status": "assistant_reviewed_development_with_reserved_source_and_topic_test",
+  "corpus_files": [
+    "data/corpus/pytorch_docs_corpus_v2.jsonl"
+  ],
+  "source_files": [
+    "data/sources/pytorch_docs_sources_v2.jsonl"
+  ],
+  "evaluation_files": [
+    "data/eval/pytorch_docs_eval_dev_v2.jsonl"
+  ],
+  "reserved_test_file": "data/eval/pytorch_docs_eval_test_v2.jsonl",
+  "expected_counts": {
+    "corpus": 447,
+    "sources": 37,
+    "questions": 35
+  },
+  "split_policy": "All old questions stay development. New test uses disjoint issue threads and topic-family labels. Never use test to tune retrieval, prompts, chunking or model choices.",
+  "evidence_policy": "gold is union of bounded relevant units; sufficient_evidence_sets are OR between groups and AND within a group; empty gold is excluded from retrieval recall, retained for abstention evaluation."
+}

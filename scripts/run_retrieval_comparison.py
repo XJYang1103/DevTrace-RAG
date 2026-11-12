@@ -1,6 +1,7 @@
 """读取数据批次，建立新版索引，用 FlashRAG 比较 BM25、Dense 与 RRF。"""
 
 import argparse
+from datetime import date
 from contextlib import ExitStack
 import hashlib
 import json
@@ -184,7 +185,7 @@ def main():
         if not set(record.get("additional_source_ids", [])) <= source_ids:
             raise ValueError("附加来源关联无效。")
     for q in questions:
-        if q["annotation_status"] not in {"user_reviewed_relevance", "assistant_reviewed_relevance", "assistant_reviewed_no_sufficient_evidence"}:
+        if q["annotation_status"] not in {"user_reviewed_relevance", "assistant_reviewed_relevance", "assistant_reviewed_no_sufficient_evidence", "assistant_reviewed_not_human_confirmed"}:
             raise ValueError(f"{q['id']} 尚未审核。")
         if len(q["gold_chunk_ids"]) != len(set(q["gold_chunk_ids"])) or not set(q["gold_chunk_ids"]) <= corpus_ids:
             raise ValueError("标准证据重复或缺失。")
@@ -193,6 +194,8 @@ def main():
                                    or {x for group in groups for x in group} != set(q["gold_chunk_ids"])):
             raise ValueError("充分证据组与 gold 不一致。")
     depth, final_k = settings["candidate_depth"], settings["final_topk"]
+    if any(q.get("split") == "test" for q in questions):
+        raise ValueError("开发对照入口不允许读取保留测试题；正式测试须使用独立验收流程并记录消耗状态。")
     if not 3 == final_k <= depth <= len(corpus) or settings["rrf_constant"] != 60:
         raise ValueError("本入口要求最终 Top-3、候选深度不超过语料数，并沿用框架 RRF 常数 60。")
 
@@ -297,6 +300,17 @@ def main():
             summary["methods"][name] = {key: sum(row["methods"][name]["metrics"][key] for row in rows) / len(rows)
                                         for key in ["recall_1", "recall_3", "mrr_3", "candidate_recall", "evidence_set_hit_3"]}
         summary["union_candidate_recall"] = sum(row["union_candidate_recall"] for row in rows) / len(rows)
+        for field in ["language", "topic_family"]:
+            groups = {}
+            for row in rows:
+                groups.setdefault(row["question"].get(field, "en" if field == "language" else "unknown"), []).append(row)
+            summary["by_" + field] = {
+                group: {"scored": len(selected), "methods": {
+                    name: {key: sum(row["methods"][name]["metrics"][key] for row in selected) / len(selected)
+                           for key in ["recall_3", "mrr_3", "evidence_set_hit_3"]}
+                    for name in ["BM25", "Dense", "RRF"]}}
+                for group, selected in groups.items()
+            }
         write_json(staged / "config.json", {"model_path": settings["model_path"], "dimension": settings["dimension"],
                    "count": len(corpus), "normalize_embeddings": True, "max_seq_length": settings["max_seq_length"],
                    "corpus_sha256": hashlib.sha256(corpus_path.read_bytes()).hexdigest()})
@@ -320,7 +334,7 @@ def main():
                               "encoding_limit": settings["max_seq_length"], "over_limit": 0},
             "retrieval": "FlashRAG BM25Retriever and DenseRetriever, then MultiRetrieverRouter.rrf_merge",
         })
-        lines = [f"# 新版检索开发对照 {settings.get('run_id', 'v1')}", "", "日期：2026-11-10。助手审核标注；没有独立测试集，不能作为泛化效果结论。", "",
+        lines = [f"# 新版检索开发对照 {settings.get('run_id', 'v1')}", "", f"日期：{date.today().isoformat()}。助手审核标注；本报告仅运行开发集，不能作为独立测试或泛化效果结论。", "",
                  f"语料 {len(corpus)} 条；问题 {len(questions)} 道；计分 {len(rows)} 道；证据不足排除 {len(excluded)} 道。",
                  f"两路各取 {depth} 条；最终 Top-{final_k}；RRF 常数 60；同一模型和语料顺序。", "",
                  "| 方法 | Recall@1 | Recall@3 | MRR@3 | 候选召回率 | 完整证据命中@3 |", "| --- | ---: | ---: | ---: | ---: | ---: |"]
@@ -349,7 +363,7 @@ def main():
                 lines.append(f"- {name}: {ids}（{stage}）")
         lines += ["", "## 不计分问题", ""]
         for row in excluded:
-            lines += [f"- {row['question']['id']}: {row['question']['rationale']}"]
+            lines += [f"- {row['question']['id']}: {row['question'].get('rationale', row['question'].get('scope_note', '当前证据不足'))}"]
         lines += ["", "## 使用边界", "", "- 同源问题和证据、相关主题重复仍然存在；按来源组/主题规划后续测试集。",
                   "- 历史软件版本未核实的状态保持不变，相关性审核不代表故障复现或跨版本验证。",
                   "- 不足证据的问题仍可能返回高分相似片段；当前检索流程尚无自动拒答判定。",

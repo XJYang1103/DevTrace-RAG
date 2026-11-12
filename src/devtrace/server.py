@@ -16,7 +16,41 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from devtrace.retrieval.runtime import ResidentRetriever
 
+"""
+        scripts/serve_devtrace.py
+            → create_app() 创建 FastAPI 应用
+            → Uvicorn 启动服务
+            → lifespan() 执行启动逻辑
+            → ResidentRetriever.__init__()
+                    ├─ 加载 BM25 索引
+                    ├─ 加载 FAISS 索引和 BGE-M3
+                    └─ 加载本地 Reranker（模型存在时）
 
+#   网页发送 JSON
+#     → FastAPI 校验参数
+#     → 调用原来的 RAG 函数
+#     → 返回 JSON
+#     → 网页展示回答
+
+# 网页 → 发送 GET 或 POST 请求 → 服务器
+# 网页 ←       返回结果       ← 服务器
+
+都是网页发起请求，get是网页请求获得服务器的信息，post是网页带着body里面的数据向服务器提交数据获得回答
+
+
+完整线路：
+网页 POST /api/query
+    → server.py：query()
+    → pytorch_docs_query.py：main(argv, resident=...)
+    → 问题改写 / 环境信息处理
+    → BM25 + Dense → RRF → 可选 Reranker
+    → pytorch_docs_generate.py：生成、结构校验、引用检查
+    → 保存结果和会话
+    → FastAPI 返回 JSON
+    → 网页显示
+"""
+
+# FastAPI 校验参数。接收网页传来的消息
 class QueryRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     query: str = Field(min_length=1, max_length=8000)
@@ -38,6 +72,7 @@ class QueryRequest(BaseModel):
         return value.strip()
 
 
+
 def create_app(root=None, device="cpu", storage_dir=None):
     root = Path(root) if root is not None else Path(__file__).resolve().parents[2]
     storage = Path(storage_dir) if storage_dir is not None else root / "results/devtrace_service"
@@ -45,17 +80,9 @@ def create_app(root=None, device="cpu", storage_dir=None):
 
     @asynccontextmanager
     async def lifespan(app):
-        """
-        scripts/serve_devtrace.py
-            → create_app() 创建 FastAPI 应用
-            → Uvicorn 启动服务
-            → lifespan() 执行启动逻辑
-            → ResidentRetriever.__init__()
-                    ├─ 加载 BM25 索引
-                    ├─ 加载 FAISS 索引和 BGE-M3
-                    └─ 加载本地 Reranker（模型存在时）
-        """
-        # 模型在服务启动时，由 ResidentRetriever.__init__() 加载；之后每次提问复用，不重新加载
+        
+        # 模型在服务启动时，由 ResidentRetriever.__init__() 加载；
+        # 服务运行期间：模型保存在 app.state.runtime，供请求复用。
         app.state.runtime = ResidentRetriever(root, device)
         try:
             yield
@@ -96,6 +123,9 @@ def create_app(root=None, device="cpu", storage_dir=None):
         if not path.is_file():
             raise HTTPException(404, "记录不存在。")
         return FileResponse(path, media_type="application/json", filename=f"{run_id}.json")
+
+
+
 
     @app.post("/api/query")
     def query(request: QueryRequest):

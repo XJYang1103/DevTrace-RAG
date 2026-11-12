@@ -1,0 +1,17 @@
+{"id":"cuda-memory-probe-45334","evidence_keys":[],"answerability":"needs_clarification","review_note":"CPU RAM增长的具体诊断仍需复现、对象存活与数据加载信息；不因新增通用文档就确定原故障原因。"}
+{"id":"cuda-memory-dev-issue173049","evidence_keys":[],"answerability":"insufficient_evidence_in_current_corpus","review_note":"新增资料没有该误导性expandable_segments提示的已核验修复发布记录。"}
+{"id":"cuda-memory-dev-forum85389","evidence_keys":[["retain_graph"]],"answerability":"answerable_for_stated_documentation_scope","review_note":"复核发现Tensor.backward已明确retain_graph=True保留图、False释放图及默认值；原空标签漏标。仅修订新批次，不回写旧分数。"}
+{"id":"pytorch-docs-issue-32424-q01","evidence_keys":[],"answerability":"insufficient_evidence_in_current_corpus","review_note":"常规pinned memory或CUDA context文档仍不能确定1.3.1中特定多进程+cat组合的历史根因。"}
+{"id":"pytorch-docs-issue-21081-q01","evidence_keys":[],"answerability":"insufficient_evidence_in_current_corpus","review_note":"当前资料没有原报告要求的准确历史allocator修复实现和提交。"}
+{"id":"pytorch-docs-issue-66504-q01","evidence_keys":[],"answerability":"insufficient_evidence_in_current_corpus","review_note":"一般DDP buffer广播及版本计数说明不能核验原问题要求的历史修复补丁。"}
+{"id":"pytorch-docs-issue-121631-q01","evidence_keys":[],"answerability":"insufficient_evidence_in_current_corpus","review_note":"编译排错指南能辅助定位阶段，但不能给出此历史nested-autocast回归的已验证修复提交。"}
+{"id":"pytorch-docs-issue-4957-q01","evidence_keys":[],"answerability":"insufficient_evidence_in_current_corpus","review_note":"叶节点与优化器一般说明不足以核验旧版itertools参数展开故障的准确修复。"}
+{"id":"pytorch-docs-issue-25814-q01","evidence_keys":[],"answerability":"insufficient_evidence_in_current_corpus","review_note":"新增detach_说明有助于理解view限制，但不能证明直接替换整个旧优化器源码已正确；保留历史诊断边界。"}
+{"id":"pytorch-docs-issue-79828-q01","evidence_keys":[],"answerability":"insufficient_evidence_in_current_corpus","review_note":"当前DataLoader和分布式文档没有核验该nightly共享seed设备放置故障的修复补丁。"}
+{"id":"pytorch-docs-issue-105514-q01","evidence_keys":[],"answerability":"needs_clarification","review_note":"共享Value段错误需要核查创建context、平台和复现；一般spawn文档仍不能证明该具体故障已修复。"}
+{"id":"pytorch-docs-issue-118092-q01","evidence_keys":[],"answerability":"insufficient_evidence_in_current_corpus","review_note":"新torch.load和序列化文档没有pickle protocol 4操作码149历史支持修复的核验记录。"}
+{"id":"pytorch-docs-issue-155121-q01","evidence_keys":[],"answerability":"insufficient_evidence_in_current_corpus","review_note":"编译及传输通用指南不能确定此CPU传输同步回归的具体实现改动和修复提交。"}
+{"id":"pytorch-docs-issue-104925-q01","evidence_keys":[],"answerability":"insufficient_evidence_in_current_corpus","review_note":"当前cudaMallocAsync说明不提供2.0.1中特定警告的已验证抑制开关。"}
+{"id":"pytorch-docs-issue-54771-q01","evidence_keys":[],"answerability":"insufficient_evidence_in_current_corpus","review_note":"新分布式资料没有此TensorPipe/RRef历史同步缺陷的已核验实现补丁和修复发布版本。"}
+{"id":"pytorch-docs-issue-29804-q01","evidence_keys":[],"answerability":"needs_clarification","review_note":"DataLoader分片和worker机制不能单独定位旧性能倍数差异；仍需完整profile和复现，不能把一般建议当作确定实现回归。"}
+{"id":"pytorch-docs-issue-40907-q01","evidence_keys":[["clip_why"],["clip_order"]],"answerability":"answerable_for_stated_documentation_scope","review_note":"重新核对问题仅问裁剪前做什么及原因；两个片段分别足以支持这一定范围。改成替代证据组，避免无必要地强制同时命中两条。"}

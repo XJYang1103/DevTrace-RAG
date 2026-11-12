@@ -1,0 +1,415 @@
+{
+  "version": "2.14",
+  "body_max_words": 180,
+  "overlap_words": 30,
+  "request_timeout_seconds": 25,
+  "request_interval_seconds": 0.25,
+  "max_page_bytes": 12000000,
+  "cache_dir": "data/raw/pytorch_docs_v4",
+  "output_corpus": "data/corpus/pytorch_docs_corpus_supplement_v4.jsonl",
+  "output_sources": "data/sources/pytorch_docs_sources_supplement_v4.jsonl",
+  "output_report": "reports/pytorch_docs_ingest_supplement_v4.json",
+  "discovery_policy": "Selected from links in cached official versioned documentation; exclude already collected pages. Diagnostic notes and distributed/CUDA/autograd/optimizer references prioritized.",
+  "pages": [
+    {
+      "source_id": "pt214-bulk-accelerator-amp-1210df",
+      "path": "accelerator/amp.html"
+    },
+    {
+      "source_id": "pt214-bulk-accelerator-distributed-184521",
+      "path": "accelerator/distributed.html"
+    },
+    {
+      "source_id": "pt214-bulk-accelerator-profiler-a16aaa",
+      "path": "accelerator/profiler.html"
+    },
+    {
+      "source_id": "pt214-bulk-benchmark-utils-1efbde",
+      "path": "benchmark_utils.html"
+    },
+    {
+      "source_id": "pt214-bulk-distributed-algorithms-join-2a0d4e",
+      "path": "distributed.algorithms.join.html"
+    },
+    {
+      "source_id": "pt214-bulk-distributed-checkpoint-5e0f4b",
+      "path": "distributed.checkpoint.html"
+    },
+    {
+      "source_id": "pt214-bulk-distributed-elastic-c9aa64",
+      "path": "distributed.elastic.html"
+    },
+    {
+      "source_id": "pt214-bulk-distributed-fsdp-fully-shard-fe191c",
+      "path": "distributed.fsdp.fully_shard.html"
+    },
+    {
+      "source_id": "pt214-bulk-distributed-optim-be133e",
+      "path": "distributed.optim.html"
+    },
+    {
+      "source_id": "pt214-bulk-distributed-pipelining-3701dd",
+      "path": "distributed.pipelining.html"
+    },
+    {
+      "source_id": "pt214-bulk-distributed-tensor-parallel-29952a",
+      "path": "distributed.tensor.parallel.html"
+    },
+    {
+      "source_id": "pt214-bulk-elastic-examples-4d878b",
+      "path": "elastic/examples.html"
+    },
+    {
+      "source_id": "pt214-bulk-elastic-torch-distributed-run-config-from-args-77a5a5",
+      "path": "elastic/generated/torch.distributed.run.config_from_args.html"
+    },
+    {
+      "source_id": "pt214-bulk-elastic-torch-distributed-run-determine-local-world-size-e2abf9",
+      "path": "elastic/generated/torch.distributed.run.determine_local_world_size.html"
+    },
+    {
+      "source_id": "pt214-bulk-elastic-torch-distributed-run-main-3f7fff",
+      "path": "elastic/generated/torch.distributed.run.main.html"
+    },
+    {
+      "source_id": "pt214-bulk-elastic-torch-distributed-run-parse-args-2af457",
+      "path": "elastic/generated/torch.distributed.run.parse_args.html"
+    },
+    {
+      "source_id": "pt214-bulk-elastic-torch-distributed-run-parse-min-max-nnodes-072615",
+      "path": "elastic/generated/torch.distributed.run.parse_min_max_nnodes.html"
+    },
+    {
+      "source_id": "pt214-bulk-elastic-torch-distributed-run-run-cd2fff",
+      "path": "elastic/generated/torch.distributed.run.run.html"
+    },
+    {
+      "source_id": "pt214-bulk-elastic-torch-distributed-run-run-script-path-0d8957",
+      "path": "elastic/generated/torch.distributed.run.run_script_path.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-bfloat16-2d1129",
+      "path": "generated/torch.Tensor.bfloat16.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-cfloat-12f84c",
+      "path": "generated/torch.Tensor.cfloat.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-chalf-b8a7ca",
+      "path": "generated/torch.Tensor.chalf.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-contiguous-5ebd12",
+      "path": "generated/torch.Tensor.contiguous.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-copy-8d0b93",
+      "path": "generated/torch.Tensor.copy_.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-cpu-b7ffb4",
+      "path": "generated/torch.Tensor.cpu.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-cuda-d4a007",
+      "path": "generated/torch.Tensor.cuda.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-detach-087a52",
+      "path": "generated/torch.Tensor.detach_.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-float-833956",
+      "path": "generated/torch.Tensor.float.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-float-power-fb0105",
+      "path": "generated/torch.Tensor.float_power.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-float-power-ba8186",
+      "path": "generated/torch.Tensor.float_power_.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-half-c3ff30",
+      "path": "generated/torch.Tensor.half.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-index-copy-acfa66",
+      "path": "generated/torch.Tensor.index_copy_.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-is-contiguous-a73f21",
+      "path": "generated/torch.Tensor.is_contiguous.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-is-cuda-845c16",
+      "path": "generated/torch.Tensor.is_cuda.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-is-floating-point-b43731",
+      "path": "generated/torch.Tensor.is_floating_point.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-is-leaf-3064b5",
+      "path": "generated/torch.Tensor.is_leaf.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-long-8e72fe",
+      "path": "generated/torch.Tensor.long.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-numpy-be8129",
+      "path": "generated/torch.Tensor.numpy.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-record-stream-6dc74f",
+      "path": "generated/torch.Tensor.record_stream.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-register-hook-af84c0",
+      "path": "generated/torch.Tensor.register_hook.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-requires-grad-b326e6",
+      "path": "generated/torch.Tensor.requires_grad.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-requires-grad-237e29",
+      "path": "generated/torch.Tensor.requires_grad_.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-reshape-5e9259",
+      "path": "generated/torch.Tensor.reshape.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-reshape-as-50e8cf",
+      "path": "generated/torch.Tensor.reshape_as.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-retain-grad-e12a9d",
+      "path": "generated/torch.Tensor.retain_grad.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-take-along-dim-a8be13",
+      "path": "generated/torch.Tensor.take_along_dim.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-view-d208ad",
+      "path": "generated/torch.Tensor.view.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-tensor-view-as-e6c7c4",
+      "path": "generated/torch.Tensor.view_as.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-alphadropout-219295",
+      "path": "generated/torch.nn.AlphaDropout.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-batchnorm1d-452bc4",
+      "path": "generated/torch.nn.BatchNorm1d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-batchnorm2d-1225a0",
+      "path": "generated/torch.nn.BatchNorm2d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-batchnorm3d-750577",
+      "path": "generated/torch.nn.BatchNorm3d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-conv2d-309ad5",
+      "path": "generated/torch.nn.Conv2d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-cosineembeddingloss-6a6ca3",
+      "path": "generated/torch.nn.CosineEmbeddingLoss.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-crossentropyloss-0f4142",
+      "path": "generated/torch.nn.CrossEntropyLoss.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-dataparallel-f546e3",
+      "path": "generated/torch.nn.DataParallel.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-dropout-ee8c60",
+      "path": "generated/torch.nn.Dropout.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-dropout1d-a38877",
+      "path": "generated/torch.nn.Dropout1d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-dropout2d-bbb0ba",
+      "path": "generated/torch.nn.Dropout2d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-dropout3d-5696c5",
+      "path": "generated/torch.nn.Dropout3d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-embedding-22b8e5",
+      "path": "generated/torch.nn.Embedding.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-embeddingbag-178790",
+      "path": "generated/torch.nn.EmbeddingBag.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-featurealphadropout-634992",
+      "path": "generated/torch.nn.FeatureAlphaDropout.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-hingeembeddingloss-6a59e5",
+      "path": "generated/torch.nn.HingeEmbeddingLoss.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-layernorm-3b0a02",
+      "path": "generated/torch.nn.LayerNorm.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-lazybatchnorm1d-fd39fd",
+      "path": "generated/torch.nn.LazyBatchNorm1d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-lazybatchnorm2d-d85aec",
+      "path": "generated/torch.nn.LazyBatchNorm2d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-lazybatchnorm3d-6cd31f",
+      "path": "generated/torch.nn.LazyBatchNorm3d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-lazyconv2d-b1c8f3",
+      "path": "generated/torch.nn.LazyConv2d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-lazylinear-5fa44a",
+      "path": "generated/torch.nn.LazyLinear.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-linear-5de20f",
+      "path": "generated/torch.nn.Linear.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-linearcrossentropyloss-e2de30",
+      "path": "generated/torch.nn.LinearCrossEntropyLoss.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-linearcrossentropyoptions-f1dda2",
+      "path": "generated/torch.nn.LinearCrossEntropyOptions.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-multiheadattention-c7cea8",
+      "path": "generated/torch.nn.MultiheadAttention.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-syncbatchnorm-235420",
+      "path": "generated/torch.nn.SyncBatchNorm.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-activation-multiheadattention-c2eb2c",
+      "path": "generated/torch.nn.modules.activation.MultiheadAttention.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-batchnorm-batchnorm1d-e6d894",
+      "path": "generated/torch.nn.modules.batchnorm.BatchNorm1d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-batchnorm-batchnorm2d-aaeb16",
+      "path": "generated/torch.nn.modules.batchnorm.BatchNorm2d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-batchnorm-batchnorm3d-0d5c29",
+      "path": "generated/torch.nn.modules.batchnorm.BatchNorm3d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-batchnorm-lazybatchnorm1d-a7be7f",
+      "path": "generated/torch.nn.modules.batchnorm.LazyBatchNorm1d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-batchnorm-lazybatchnorm2d-bce9c2",
+      "path": "generated/torch.nn.modules.batchnorm.LazyBatchNorm2d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-batchnorm-lazybatchnorm3d-eac902",
+      "path": "generated/torch.nn.modules.batchnorm.LazyBatchNorm3d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-batchnorm-syncbatchnorm-1f5b70",
+      "path": "generated/torch.nn.modules.batchnorm.SyncBatchNorm.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-conv-conv2d-2b114c",
+      "path": "generated/torch.nn.modules.conv.Conv2d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-conv-lazyconv2d-6e86bc",
+      "path": "generated/torch.nn.modules.conv.LazyConv2d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-dropout-alphadropout-704369",
+      "path": "generated/torch.nn.modules.dropout.AlphaDropout.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-dropout-dropout-234380",
+      "path": "generated/torch.nn.modules.dropout.Dropout.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-dropout-dropout1d-f725ff",
+      "path": "generated/torch.nn.modules.dropout.Dropout1d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-dropout-dropout2d-bf92ac",
+      "path": "generated/torch.nn.modules.dropout.Dropout2d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-dropout-dropout3d-48698c",
+      "path": "generated/torch.nn.modules.dropout.Dropout3d.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-dropout-featurealphadropout-e93c45",
+      "path": "generated/torch.nn.modules.dropout.FeatureAlphaDropout.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-linear-lazylinear-bd60c0",
+      "path": "generated/torch.nn.modules.linear.LazyLinear.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-linear-linear-c320c2",
+      "path": "generated/torch.nn.modules.linear.Linear.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-loss-cosineembeddingloss-bf7bd1",
+      "path": "generated/torch.nn.modules.loss.CosineEmbeddingLoss.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-loss-crossentropyloss-701f60",
+      "path": "generated/torch.nn.modules.loss.CrossEntropyLoss.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-loss-hingeembeddingloss-eaa8f1",
+      "path": "generated/torch.nn.modules.loss.HingeEmbeddingLoss.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-normalization-layernorm-f9fc83",
+      "path": "generated/torch.nn.modules.normalization.LayerNorm.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-sparse-embedding-f994c1",
+      "path": "generated/torch.nn.modules.sparse.Embedding.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-nn-modules-sparse-embeddingbag-e93772",
+      "path": "generated/torch.nn.modules.sparse.EmbeddingBag.html"
+    },
+    {
+      "source_id": "pt214-bulk-onnx-export-d4e92a",
+      "path": "onnx_export.html"
+    }
+  ]
+}

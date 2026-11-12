@@ -1,0 +1,16 @@
+{
+  "corpus_inputs": ["data/corpus/pytorch_docs_v1.jsonl", "data/corpus/pytorch_docs_corpus_expansion_v2.jsonl"],
+  "source_inputs": ["data/sources/pytorch_docs_v1_sources.jsonl", "data/sources/pytorch_docs_sources_expansion_v2.jsonl"],
+  "previous_development": "data/eval/pytorch_docs_eval_dev_v1.jsonl",
+  "annotations": "data/eval/pytorch_docs_annotations_v2.jsonl",
+  "issue_cache_dir": "data/raw/pytorch_docs_v2/issues",
+  "held_out_topic_families": ["ddp-unused-parameters", "serialization", "tensor-device-transfer"],
+  "output_corpus": "data/corpus/pytorch_docs_corpus_v2.jsonl",
+  "output_sources": "data/sources/pytorch_docs_sources_v2.jsonl",
+  "output_question_sources": "data/sources/pytorch_docs_question_sources_v2.jsonl",
+  "output_development": "data/eval/pytorch_docs_eval_dev_v2.jsonl",
+  "output_test": "data/eval/pytorch_docs_eval_test_v2.jsonl",
+  "output_data_config": "configs/pytorch_docs_data_v2.json",
+  "output_report": "reports/pytorch_docs_dataset_report_v2.json",
+  "output_freeze_manifest": "data/eval/pytorch_docs_test_freeze_v2.json"
+}

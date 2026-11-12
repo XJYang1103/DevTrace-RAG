@@ -1,0 +1,349 @@
+{
+  "created_at_utc": "2026-11-12T09:01:56.830423+00:00",
+  "status": "machine_checked_collection_not_labelled_evaluation_or_deployed_index",
+  "official_pages_requested": 374,
+  "official_pages_successful": 374,
+  "sources_total": 411,
+  "sources_with_kept_chunks": 402,
+  "base_chunks_preserved": 447,
+  "raw_new_chunks": 2052,
+  "eligible_corpus_chunks": 2451,
+  "added_chunks": 2004,
+  "exact_body_duplicates_removed": 14,
+  "duplicates": [
+    {
+      "removed_id": "pt214-bulk-torch-cuda-streams-event-d096ad-96950a4b646b952a",
+      "kept_id": "pt214-api-cuda-event-96950a4b646b952a",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.cuda.streams.Event.html#event"
+    },
+    {
+      "removed_id": "pt214-bulk-torch-cuda-streams-event-d096ad-4c6489823f621ce2",
+      "kept_id": "pt214-api-cuda-event-4c6489823f621ce2",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.cuda.streams.Event.html#event"
+    },
+    {
+      "removed_id": "pt214-bulk-torch-cuda-streams-stream-ef4835-df81e39ce813c6ff",
+      "kept_id": "pt214-api-cuda-stream-df81e39ce813c6ff",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.cuda.streams.Stream.html#stream"
+    },
+    {
+      "removed_id": "pt214-bulk-torch-optim-swa-utils-averagedmodel-a5a3cf-7cfb3489906ad6de",
+      "kept_id": "pt214-api-module-6ac832a42bdea772",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.swa_utils.AveragedModel.html#averagedmodel"
+    },
+    {
+      "removed_id": "pt214-bulk-torch-optim-swa-utils-averagedmodel-a5a3cf-0a1580dbacfdfcf3",
+      "kept_id": "pt214-api-module-a8b82a98113429c1",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.swa_utils.AveragedModel.html#averagedmodel"
+    },
+    {
+      "removed_id": "pt214-bulk-torch-optim-swa-utils-averagedmodel-a5a3cf-273f7d3aafff759b",
+      "kept_id": "pt214-api-module-bc4e786d0964c49c",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.swa_utils.AveragedModel.html#averagedmodel"
+    },
+    {
+      "removed_id": "pt214-bulk-torch-optim-swa-utils-averagedmodel-a5a3cf-4b4526ff78a147b9",
+      "kept_id": "pt214-api-module-a523901325db307e",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.swa_utils.AveragedModel.html#averagedmodel"
+    },
+    {
+      "removed_id": "pt214-bulk-torch-optim-swa-utils-averagedmodel-a5a3cf-f7c381d321fa5b35",
+      "kept_id": "pt214-api-module-1698c62f02efcb54",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.swa_utils.AveragedModel.html#averagedmodel"
+    },
+    {
+      "removed_id": "pt214-bulk-torch-optim-swa-utils-averagedmodel-a5a3cf-27355e64aa016fe8",
+      "kept_id": "pt214-api-module-deeb2a9b15369be2",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.swa_utils.AveragedModel.html#averagedmodel"
+    },
+    {
+      "removed_id": "pt214-bulk-torch-optim-swa-utils-averagedmodel-a5a3cf-68d6c23f96640660",
+      "kept_id": "pt214-api-module-970e937af4628243",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.swa_utils.AveragedModel.html#averagedmodel"
+    },
+    {
+      "removed_id": "pt214-bulk-torch-optim-swa-utils-averagedmodel-a5a3cf-7720a660f15a8396",
+      "kept_id": "pt214-api-module-ef9f79538ada61e4",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.swa_utils.AveragedModel.html#averagedmodel"
+    },
+    {
+      "removed_id": "pt214-bulk-torch-optim-swa-utils-averagedmodel-a5a3cf-8b8a623fcbe40918",
+      "kept_id": "pt214-api-module-1402ef87cac582c0",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.swa_utils.AveragedModel.html#averagedmodel"
+    },
+    {
+      "removed_id": "pt214-bulk-torch-optim-swa-utils-averagedmodel-a5a3cf-57261c0c829464b6",
+      "kept_id": "pt214-api-module-08be35ff56bb771f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.swa_utils.AveragedModel.html#averagedmodel"
+    },
+    {
+      "removed_id": "pt214-bulk-torch-optim-swa-utils-averagedmodel-a5a3cf-8957728858da5563",
+      "kept_id": "pt214-api-module-43c2f5915e97f175",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.swa_utils.AveragedModel.html#averagedmodel"
+    }
+  ],
+  "quarantine": {
+    "outside_initial_pytorch_cuda_scope": 34
+  },
+  "tokens": {
+    "max": 961,
+    "limit": 1024,
+    "silent_truncation": false
+  },
+  "issue_threads_discovered": 435,
+  "raw_candidates_for_review": 388,
+  "candidate_omissions": [
+    {
+      "source_group_id": "pytorch/pytorch#55374",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#119154",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#136013",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#160507",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#160551",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#135963",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#135993",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#135655",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#135290",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#172091",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#160598",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#135351",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#79510",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#7617",
+      "reason": "already_in_development_or_reserved_test"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#97402",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#109983",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#139304",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#113936",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#145807",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#137771",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#107426",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#141292",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#104695",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#86735",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#77159",
+      "reason": "already_in_development_or_reserved_test"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#134746",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#122413",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#120318",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#181191",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#104925",
+      "reason": "already_in_development_or_reserved_test"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#178155",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#49440",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#105514",
+      "reason": "already_in_development_or_reserved_test"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#22049",
+      "reason": "already_in_development_or_reserved_test"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#19840",
+      "reason": "already_in_development_or_reserved_test"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#76428",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#37002",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#77317",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#32424",
+      "reason": "already_in_development_or_reserved_test"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#6351",
+      "reason": "already_in_development_or_reserved_test"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#78475",
+      "reason": "already_in_development_or_reserved_test"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#12207",
+      "reason": "already_in_development_or_reserved_test"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#133025",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#122697",
+      "reason": "already_in_development_or_reserved_test"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#132957",
+      "reason": "disabled_test_or_rfc_pending_separate_triage"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#52181",
+      "reason": "already_in_development_or_reserved_test"
+    },
+    {
+      "source_group_id": "pytorch/pytorch#118092",
+      "reason": "already_in_development_or_reserved_test"
+    }
+  ],
+  "candidate_topic_counts": {
+    "amp": 28,
+    "autograd": 40,
+    "checkpointing": 32,
+    "serialization": 38,
+    "distributed": 35,
+    "cuda-installation": 9,
+    "cuda-memory": 37,
+    "cuda-runtime": 38,
+    "multiprocessing": 38,
+    "dataloader": 38,
+    "cuda-streams": 34,
+    "reproducibility": 34
+  },
+  "reviewed_evaluation_questions_added": 0,
+  "reviewed_evaluation_questions_unchanged": 66,
+  "existing_evaluation_sha256": {
+    "data/eval/pytorch_docs_eval_dev_v3.jsonl": "42912af7397d34f9e779c150f6e647b3b98a469d2a1a5dac6d64f98b0537e4bb",
+    "data/eval/pytorch_docs_eval_test_v3.jsonl": "d4fa76a1a10c78dce60339722663ec913d93751ccc362cdb095fbb5365303fa9"
+  },
+  "inputs_sha256": {
+    "data/corpus/pytorch_docs_corpus_v2.jsonl": "b73d39465540dfeec84b5f4af50a7db9466239077a13fbcb3b503b48306c89c0",
+    "data/corpus/pytorch_docs_corpus_expansion_v4.jsonl": "96904cb047b1c2c6a1dbcb4669f96ebde9de1e38d25c6d7ca8774dee5720e72b",
+    "data/corpus/pytorch_docs_corpus_supplement_v4.jsonl": "25158444140afb182f65d06165ba676f44f2b6f4daa9947273cf76d2333fc029",
+    "data/corpus/pytorch_docs_corpus_compiler_v4.jsonl": "e7dcbb1ed766c99b8fb51cd12439c967c8ae2e0c185a618e3982e5096580b2db",
+    "data/corpus/pytorch_docs_corpus_compiler_guide_v4.jsonl": "0780025afec8bd494b0b2e6e8a3d8a70833157c8dde7386470004d21e127e2e3",
+    "data/sources/pytorch_docs_sources_v2.jsonl": "cac2bcc9d2ca9ef9f41eb87f4e1811590ec914cdd9231896c160f0e0b58e41c6",
+    "data/sources/pytorch_docs_sources_expansion_v4.jsonl": "847339d850110e4b7b1c45ba30450ee0d45a2f82fc8a21dbbda0ec56e58fc747",
+    "data/sources/pytorch_docs_sources_supplement_v4.jsonl": "4b12f296d728224cb6afd1c6243c1ffe5d08c8318eee8dbb7c0eddbcc41e1259",
+    "data/sources/pytorch_docs_sources_compiler_v4.jsonl": "f3055d31127de2a80c66a87c6351fcd8f84cdc81f94325bc7bcc9e3f3e7dfc3d",
+    "data/sources/pytorch_docs_sources_compiler_guide_v4.jsonl": "cb5502b780066a94c8a09b7a0f1c7769f63f812daf3db88acafec29d7d4fe7f1",
+    "data/eval/pytorch_docs_eval_dev_v3.jsonl": "42912af7397d34f9e779c150f6e647b3b98a469d2a1a5dac6d64f98b0537e4bb",
+    "data/eval/pytorch_docs_eval_test_v3.jsonl": "d4fa76a1a10c78dce60339722663ec913d93751ccc362cdb095fbb5365303fa9",
+    "reports/pytorch_docs_ingest_report_v4.json": "ae5f828d850bab251dd0261ed231d674b1bc20ba0c2b408c46f4f2acbeb11cf7",
+    "reports/pytorch_docs_ingest_supplement_v4.json": "16b0a750a2900c7502fcf5f1f8f1f5d8fbe2ccafee901d150c7c95f286fd5b90",
+    "reports/pytorch_docs_ingest_compiler_v4.json": "6d4c4aa149f9bb7a1c798f180c640ba12da3c68cda106c3544d3579369163bb6",
+    "reports/pytorch_docs_ingest_compiler_guide_v4.json": "1ad8b01a8cd6e5c63d5f5350f4ca433d31f9e0118a20a01eb3a2f3dbb6e3995d",
+    "configs/pytorch_docs_collection_prepare_v4.json": "1d3407949ebc5168de9d046afa7a051a21e182b9a24babb3ab4a3321319e8117",
+    "configs/local_models.json": "17243a21a7897127e3bd1699ec4cccce7ac3068b0bf9dfda45e01fb73f384870",
+    "scripts/pytorch_docs_prepare_collection.py": "1765eec40e1de6a5f3079677111b2208f78b2b52786097d36691f00b81ca1481",
+    "data/raw/pytorch_docs_v4/issues/amp.json": "7cf8d300b4971aa7dd5ccc39d41493888d32fcc4689fcf8fffc8b834a974eb5a",
+    "data/raw/pytorch_docs_v4/issues/autograd.json": "92a226e48f9d9f26db9aa11f3b82df53ae5eb185bfce0dcbbe20e756e3a70d46",
+    "data/raw/pytorch_docs_v4/issues/checkpointing.json": "44aa34718ad63fd64a212c6013a43dbfeaa0bac7a4876a3650234379ed78e35b",
+    "data/raw/pytorch_docs_v4/issues/cuda-installation.json": "c4281155090760dad636fa0d8ea0b5ea839cb25cec4b3ba6b5ef5a7b38fbaea6",
+    "data/raw/pytorch_docs_v4/issues/cuda-memory.json": "4759e7febb3ea64c5f299d463430388b91b8e27f6c889c19e0d0913d66f5224b",
+    "data/raw/pytorch_docs_v4/issues/cuda-runtime.json": "90142935f18866d985ee5f8bedacbab972338036e5b3d24ad26c3f7fb136d6b4",
+    "data/raw/pytorch_docs_v4/issues/cuda-streams.json": "ff7790bf338daca9ba2440672c80b288a16448cdad5a0c53df14f4fdb24781b4",
+    "data/raw/pytorch_docs_v4/issues/dataloader.json": "2fff2653eae12804e3ad1628daaf6c668a22cbd964422df5d55ce2bbf7eb7ac4",
+    "data/raw/pytorch_docs_v4/issues/distributed.json": "fc93a8f121cf11f2ebc43cb5993559dcf2e09063ab41ef712125434fccedfb24",
+    "data/raw/pytorch_docs_v4/issues/multiprocessing.json": "60f11710f9561d47ef11affe491d7e258ae151440dda55fbdc2631a8fc1e0aea",
+    "data/raw/pytorch_docs_v4/issues/reproducibility.json": "fb9f0cec80fc5c9d2f3341cfcdbfdbd059f424d498ab6f2dec0d5b514c3134d5",
+    "data/raw/pytorch_docs_v4/issues/serialization.json": "a9cf17b5835070e3acef164c0dc05ac33cd500427ad3a7eb643d582384dc6608"
+  },
+  "output_sha256": {
+    "data/corpus/pytorch_docs_corpus_v4.jsonl": "1871ed04f5dc49b15a11566e7b80ee6c8c1c3d68c6441cc12f5a598a369eb12c",
+    "data/sources/pytorch_docs_sources_v4.jsonl": "973ce66f918dbc3430cf696abf02a259f7b9a149d7473284f3faf370720df9ed",
+    "data/quarantine/pytorch_docs_chunks_v4.jsonl": "77162b301eec310dced746c58cc0129975398ebd40ff3123ac782333df5394c3",
+    "data/eval/pytorch_docs_issue_candidates_v4.jsonl": "b62bdbfcde298a46b77ce715dfa5d19451ba3b12215ffa7763898bcea67b7f4d",
+    "data/sources/pytorch_docs_issue_sources_v4.jsonl": "c84a20be0798e4d3d95c0266605f6ca9218631a8f300d6f04abdffb486965784"
+  },
+  "next_gate": "Review candidates and recheck evidence labels against the new corpus before indexing/evaluation. Null labels mean unreviewed, not insufficient evidence. Do not tune on reserved test questions.",
+  "index_rebuilt": false,
+  "generation_api_calls": 0,
+  "semantic_deduplication": "not_claimed"
+}

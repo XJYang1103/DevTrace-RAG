@@ -1,0 +1,3254 @@
+{
+  "status": "complete",
+  "requested_pages": 220,
+  "successful_pages": 220,
+  "failed_pages": 0,
+  "chunk_count": 1080,
+  "duplicates_removed": 258,
+  "duplicates": [
+    {
+      "kept_id": "pt214-bulk-distributed-072eb1-d450acc87e9875ac",
+      "source_id": "pt214-bulk-distributed-072eb1",
+      "url": "https://docs.pytorch.org/docs/2.14/distributed.html#point-to-point-communication",
+      "heading_path": [
+        "Distributed communication package - torch.distributed",
+        "Point-to-point communication"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-cuda-externalstream-baa1b7-d59cc171dd745545",
+      "source_id": "pt214-bulk-torch-cuda-streams-externalstream-37ce82",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.cuda.streams.ExternalStream.html#externalstream",
+      "heading_path": [
+        "ExternalStream"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-nn-utils-clip-grad-clip-grad-norm-b18209-c0913db5ea407ecd",
+      "source_id": "pt214-bulk-torch-nn-utils-clip-grad-norm-fa4a18",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.nn.utils.clip_grad_norm_.html#torch-nn-utils-clip-grad-norm",
+      "heading_path": [
+        "torch.nn.utils.clip_grad_norm_"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-nn-utils-convert-conv2d-weight-memory-format-36fe25-c72087188367e3b4",
+      "source_id": "pt214-bulk-torch-nn-utils-memory-format-convert-conv2d-weight-memory-format-6d4841",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.nn.utils.memory_format.convert_conv2d_weight_memory_format.html#torch-nn-utils-memory-format-convert-conv2d-weight-memory-format",
+      "heading_path": [
+        "torch.nn.utils.memory_format.convert_conv2d_weight_memory_format"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-nn-utils-convert-conv2d-weight-memory-format-36fe25-19bc4af8eda1b174",
+      "source_id": "pt214-bulk-torch-nn-utils-memory-format-convert-conv2d-weight-memory-format-6d4841",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.nn.utils.memory_format.convert_conv2d_weight_memory_format.html#torch-nn-utils-memory-format-convert-conv2d-weight-memory-format",
+      "heading_path": [
+        "torch.nn.utils.memory_format.convert_conv2d_weight_memory_format"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-nn-utils-convert-conv3d-weight-memory-format-92f27b-78cc40b754dc5967",
+      "source_id": "pt214-bulk-torch-nn-utils-memory-format-convert-conv3d-weight-memory-format-bd3439",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.nn.utils.memory_format.convert_conv3d_weight_memory_format.html#torch-nn-utils-memory-format-convert-conv3d-weight-memory-format",
+      "heading_path": [
+        "torch.nn.utils.memory_format.convert_conv3d_weight_memory_format"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-nn-utils-convert-conv3d-weight-memory-format-92f27b-b7b2579335fb8c5d",
+      "source_id": "pt214-bulk-torch-nn-utils-memory-format-convert-conv3d-weight-memory-format-bd3439",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.nn.utils.memory_format.convert_conv3d_weight_memory_format.html#torch-nn-utils-memory-format-convert-conv3d-weight-memory-format",
+      "heading_path": [
+        "torch.nn.utils.memory_format.convert_conv3d_weight_memory_format"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-nn-utils-prune-customfrommask-e7c242-634f5db0ebf00dbf",
+      "source_id": "pt214-bulk-torch-nn-utils-prune-identity-class-6250b7",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.nn.utils.prune.Identity_class.html#identity",
+      "heading_path": [
+        "Identity"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-nn-utils-prune-customfrommask-e7c242-634f5db0ebf00dbf",
+      "source_id": "pt214-bulk-torch-nn-utils-prune-l1unstructured-79b15e",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.nn.utils.prune.L1Unstructured.html#l1unstructured",
+      "heading_path": [
+        "L1Unstructured"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-nn-utils-prune-basepruningmethod-80ed97-3b05cbe328ef347a",
+      "source_id": "pt214-bulk-torch-nn-utils-prune-randomstructured-09ee9d",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.nn.utils.prune.RandomStructured.html#randomstructured",
+      "heading_path": [
+        "RandomStructured"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-nn-utils-prune-basepruningmethod-80ed97-3b05cbe328ef347a",
+      "source_id": "pt214-bulk-torch-nn-utils-prune-randomunstructured-6bf72e",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.nn.utils.prune.RandomUnstructured.html#randomunstructured",
+      "heading_path": [
+        "RandomUnstructured"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-nn-utils-init-skip-init-3d6f61-f4674b40141ae2e2",
+      "source_id": "pt214-bulk-torch-nn-utils-skip-init-1e0753",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.nn.utils.skip_init.html#torch-nn-utils-skip-init",
+      "heading_path": [
+        "torch.nn.utils.skip_init"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-nn-utils-spectral-norm-0c3647-f2a5bef0fa304d47",
+      "source_id": "pt214-bulk-torch-nn-utils-spectral-norm-spectral-norm-9f10f4",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.nn.utils.spectral_norm.spectral_norm.html#torch-nn-utils-spectral-norm-spectral-norm",
+      "heading_path": [
+        "torch.nn.utils.spectral_norm.spectral_norm"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-nn-utils-weight-norm-f99654-a0d7422acd7e9128",
+      "source_id": "pt214-bulk-torch-nn-utils-weight-norm-weight-norm-c9f44e",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.nn.utils.weight_norm.weight_norm.html#torch-nn-utils-weight-norm-weight-norm",
+      "heading_path": [
+        "torch.nn.utils.weight_norm.weight_norm"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-75dead03b5045490",
+      "source_id": "pt214-bulk-torch-optim-adadelta-9e9915",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adadelta.html#adadelta",
+      "heading_path": [
+        "Adadelta"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-adadelta-9e9915",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adadelta.html#adadelta",
+      "heading_path": [
+        "Adadelta"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-adadelta-9e9915",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adadelta.html#adadelta",
+      "heading_path": [
+        "Adadelta"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-adadelta-9e9915",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adadelta.html#adadelta",
+      "heading_path": [
+        "Adadelta"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-adadelta-9e9915",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adadelta.html#adadelta",
+      "heading_path": [
+        "Adadelta"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-adadelta-9e9915",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adadelta.html#adadelta",
+      "heading_path": [
+        "Adadelta"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-adadelta-9e9915",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adadelta.html#adadelta",
+      "heading_path": [
+        "Adadelta"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-adadelta-9e9915",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adadelta.html#adadelta",
+      "heading_path": [
+        "Adadelta"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-75dead03b5045490",
+      "source_id": "pt214-bulk-torch-optim-adafactor-c38f05",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adafactor.html#adafactor",
+      "heading_path": [
+        "Adafactor"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-adafactor-c38f05",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adafactor.html#adafactor",
+      "heading_path": [
+        "Adafactor"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-adafactor-c38f05",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adafactor.html#adafactor",
+      "heading_path": [
+        "Adafactor"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-adafactor-c38f05",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adafactor.html#adafactor",
+      "heading_path": [
+        "Adafactor"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-adafactor-c38f05",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adafactor.html#adafactor",
+      "heading_path": [
+        "Adafactor"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-adafactor-c38f05",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adafactor.html#adafactor",
+      "heading_path": [
+        "Adafactor"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-adafactor-c38f05",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adafactor.html#adafactor",
+      "heading_path": [
+        "Adafactor"
+      ],
+      "section_chunk_index": 11
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-adafactor-c38f05",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adafactor.html#adafactor",
+      "heading_path": [
+        "Adafactor"
+      ],
+      "section_chunk_index": 12
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-75dead03b5045490",
+      "source_id": "pt214-bulk-torch-optim-adagrad-f4ab36",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adagrad.html#adagrad",
+      "heading_path": [
+        "Adagrad"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-adagrad-f4ab36",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adagrad.html#adagrad",
+      "heading_path": [
+        "Adagrad"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-adagrad-f4ab36",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adagrad.html#adagrad",
+      "heading_path": [
+        "Adagrad"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-adagrad-f4ab36",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adagrad.html#adagrad",
+      "heading_path": [
+        "Adagrad"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-adagrad-f4ab36",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adagrad.html#adagrad",
+      "heading_path": [
+        "Adagrad"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-adagrad-f4ab36",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adagrad.html#adagrad",
+      "heading_path": [
+        "Adagrad"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-adagrad-f4ab36",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adagrad.html#adagrad",
+      "heading_path": [
+        "Adagrad"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-adam-56f27f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adam.html#adam",
+      "heading_path": [
+        "Adam"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-adam-56f27f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adam.html#adam",
+      "heading_path": [
+        "Adam"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-adam-56f27f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adam.html#adam",
+      "heading_path": [
+        "Adam"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-adam-56f27f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adam.html#adam",
+      "heading_path": [
+        "Adam"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-adam-56f27f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adam.html#adam",
+      "heading_path": [
+        "Adam"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-adam-56f27f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adam.html#adam",
+      "heading_path": [
+        "Adam"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-adam-56f27f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adam.html#adam",
+      "heading_path": [
+        "Adam"
+      ],
+      "section_chunk_index": 11
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adam-56f27f-42171afe5528baf3",
+      "source_id": "pt214-bulk-torch-optim-adamw-61698d",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.AdamW.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adam-56f27f-858b01a4177d6570",
+      "source_id": "pt214-bulk-torch-optim-adamw-61698d",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.AdamW.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-adamw-61698d",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.AdamW.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-adamw-61698d",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.AdamW.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-adamw-61698d",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.AdamW.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-adamw-61698d",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.AdamW.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-adamw-61698d",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.AdamW.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-adamw-61698d",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.AdamW.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-adamw-61698d",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.AdamW.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 11
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-859034a5fc27ba65",
+      "source_id": "pt214-bulk-torch-optim-adamax-cc2218",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adamax.html#adamax",
+      "heading_path": [
+        "Adamax"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-75dead03b5045490",
+      "source_id": "pt214-bulk-torch-optim-adamax-cc2218",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adamax.html#adamax",
+      "heading_path": [
+        "Adamax"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-adamax-cc2218",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adamax.html#adamax",
+      "heading_path": [
+        "Adamax"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-adamax-cc2218",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adamax.html#adamax",
+      "heading_path": [
+        "Adamax"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-adamax-cc2218",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adamax.html#adamax",
+      "heading_path": [
+        "Adamax"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-adamax-cc2218",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adamax.html#adamax",
+      "heading_path": [
+        "Adamax"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-adamax-cc2218",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Adamax.html#adamax",
+      "heading_path": [
+        "Adamax"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-75dead03b5045490",
+      "source_id": "pt214-bulk-torch-optim-lbfgs-820277",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.LBFGS.html#lbfgs",
+      "heading_path": [
+        "LBFGS"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-lbfgs-820277",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.LBFGS.html#lbfgs",
+      "heading_path": [
+        "LBFGS"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-lbfgs-820277",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.LBFGS.html#lbfgs",
+      "heading_path": [
+        "LBFGS"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-lbfgs-820277",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.LBFGS.html#lbfgs",
+      "heading_path": [
+        "LBFGS"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-lbfgs-820277",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.LBFGS.html#lbfgs",
+      "heading_path": [
+        "LBFGS"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-lbfgs-820277",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.LBFGS.html#lbfgs",
+      "heading_path": [
+        "LBFGS"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-75dead03b5045490",
+      "source_id": "pt214-bulk-torch-optim-muon-5dc8bf",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Muon.html#muon",
+      "heading_path": [
+        "Muon"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-muon-5dc8bf",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Muon.html#muon",
+      "heading_path": [
+        "Muon"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-muon-5dc8bf",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Muon.html#muon",
+      "heading_path": [
+        "Muon"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-muon-5dc8bf",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Muon.html#muon",
+      "heading_path": [
+        "Muon"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-muon-5dc8bf",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Muon.html#muon",
+      "heading_path": [
+        "Muon"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-muon-5dc8bf",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Muon.html#muon",
+      "heading_path": [
+        "Muon"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-75dead03b5045490",
+      "source_id": "pt214-bulk-torch-optim-nadam-1c8dd4",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.NAdam.html#nadam",
+      "heading_path": [
+        "NAdam"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-nadam-1c8dd4",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.NAdam.html#nadam",
+      "heading_path": [
+        "NAdam"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-nadam-1c8dd4",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.NAdam.html#nadam",
+      "heading_path": [
+        "NAdam"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-nadam-1c8dd4",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.NAdam.html#nadam",
+      "heading_path": [
+        "NAdam"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-nadam-1c8dd4",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.NAdam.html#nadam",
+      "heading_path": [
+        "NAdam"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-nadam-1c8dd4",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.NAdam.html#nadam",
+      "heading_path": [
+        "NAdam"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-nadam-1c8dd4",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.NAdam.html#nadam",
+      "heading_path": [
+        "NAdam"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-nadam-1c8dd4",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.NAdam.html#nadam",
+      "heading_path": [
+        "NAdam"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adam-56f27f-858b01a4177d6570",
+      "source_id": "pt214-bulk-torch-optim-radam-4cb0d1",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.RAdam.html#radam",
+      "heading_path": [
+        "RAdam"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-radam-4cb0d1",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.RAdam.html#radam",
+      "heading_path": [
+        "RAdam"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-radam-4cb0d1",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.RAdam.html#radam",
+      "heading_path": [
+        "RAdam"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-radam-4cb0d1",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.RAdam.html#radam",
+      "heading_path": [
+        "RAdam"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-radam-4cb0d1",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.RAdam.html#radam",
+      "heading_path": [
+        "RAdam"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-radam-4cb0d1",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.RAdam.html#radam",
+      "heading_path": [
+        "RAdam"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-radam-4cb0d1",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.RAdam.html#radam",
+      "heading_path": [
+        "RAdam"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-radam-4cb0d1",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.RAdam.html#radam",
+      "heading_path": [
+        "RAdam"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adadelta-9e9915-439b44579f795a3f",
+      "source_id": "pt214-bulk-torch-optim-rmsprop-47956f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.RMSprop.html#rmsprop",
+      "heading_path": [
+        "RMSprop"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-75dead03b5045490",
+      "source_id": "pt214-bulk-torch-optim-rmsprop-47956f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.RMSprop.html#rmsprop",
+      "heading_path": [
+        "RMSprop"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-rmsprop-47956f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.RMSprop.html#rmsprop",
+      "heading_path": [
+        "RMSprop"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-rmsprop-47956f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.RMSprop.html#rmsprop",
+      "heading_path": [
+        "RMSprop"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-rmsprop-47956f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.RMSprop.html#rmsprop",
+      "heading_path": [
+        "RMSprop"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-rmsprop-47956f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.RMSprop.html#rmsprop",
+      "heading_path": [
+        "RMSprop"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-rmsprop-47956f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.RMSprop.html#rmsprop",
+      "heading_path": [
+        "RMSprop"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-rmsprop-47956f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.RMSprop.html#rmsprop",
+      "heading_path": [
+        "RMSprop"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-rmsprop-47956f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.RMSprop.html#rmsprop",
+      "heading_path": [
+        "RMSprop"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-muon-5dc8bf-04090577b7fd58a9",
+      "source_id": "pt214-bulk-torch-optim-rprop-89ef50",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Rprop.html#rprop",
+      "heading_path": [
+        "Rprop"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-75dead03b5045490",
+      "source_id": "pt214-bulk-torch-optim-rprop-89ef50",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Rprop.html#rprop",
+      "heading_path": [
+        "Rprop"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-rprop-89ef50",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Rprop.html#rprop",
+      "heading_path": [
+        "Rprop"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-rprop-89ef50",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Rprop.html#rprop",
+      "heading_path": [
+        "Rprop"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-rprop-89ef50",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Rprop.html#rprop",
+      "heading_path": [
+        "Rprop"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-rprop-89ef50",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Rprop.html#rprop",
+      "heading_path": [
+        "Rprop"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-rprop-89ef50",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Rprop.html#rprop",
+      "heading_path": [
+        "Rprop"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-rprop-89ef50",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Rprop.html#rprop",
+      "heading_path": [
+        "Rprop"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-rprop-89ef50",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.Rprop.html#rprop",
+      "heading_path": [
+        "Rprop"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adam-56f27f-858b01a4177d6570",
+      "source_id": "pt214-bulk-torch-optim-sgd-366c3c",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.SGD.html#sgd",
+      "heading_path": [
+        "SGD"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-sgd-366c3c",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.SGD.html#sgd",
+      "heading_path": [
+        "SGD"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-sgd-366c3c",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.SGD.html#sgd",
+      "heading_path": [
+        "SGD"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-sgd-366c3c",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.SGD.html#sgd",
+      "heading_path": [
+        "SGD"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-sgd-366c3c",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.SGD.html#sgd",
+      "heading_path": [
+        "SGD"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-sgd-366c3c",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.SGD.html#sgd",
+      "heading_path": [
+        "SGD"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-sgd-366c3c",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.SGD.html#sgd",
+      "heading_path": [
+        "SGD"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-sgd-366c3c",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.SGD.html#sgd",
+      "heading_path": [
+        "SGD"
+      ],
+      "section_chunk_index": 11
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-75dead03b5045490",
+      "source_id": "pt214-bulk-torch-optim-sparseadam-35b789",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.SparseAdam.html#sparseadam",
+      "heading_path": [
+        "SparseAdam"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-sparseadam-35b789",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.SparseAdam.html#sparseadam",
+      "heading_path": [
+        "SparseAdam"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-sparseadam-35b789",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.SparseAdam.html#sparseadam",
+      "heading_path": [
+        "SparseAdam"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-sparseadam-35b789",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.SparseAdam.html#sparseadam",
+      "heading_path": [
+        "SparseAdam"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-sparseadam-35b789",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.SparseAdam.html#sparseadam",
+      "heading_path": [
+        "SparseAdam"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-sparseadam-35b789",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.SparseAdam.html#sparseadam",
+      "heading_path": [
+        "SparseAdam"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-sparseadam-35b789",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.SparseAdam.html#sparseadam",
+      "heading_path": [
+        "SparseAdam"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-sparseadam-35b789",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.SparseAdam.html#sparseadam",
+      "heading_path": [
+        "SparseAdam"
+      ],
+      "section_chunk_index": 11
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adadelta-9e9915-f333a7e0bd5c765f",
+      "source_id": "pt214-bulk-torch-optim-adadelta-adadelta-class-e7cebc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adadelta.Adadelta_class.html#adadelta",
+      "heading_path": [
+        "Adadelta"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adadelta-9e9915-439b44579f795a3f",
+      "source_id": "pt214-bulk-torch-optim-adadelta-adadelta-class-e7cebc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adadelta.Adadelta_class.html#adadelta",
+      "heading_path": [
+        "Adadelta"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-75dead03b5045490",
+      "source_id": "pt214-bulk-torch-optim-adadelta-adadelta-class-e7cebc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adadelta.Adadelta_class.html#adadelta",
+      "heading_path": [
+        "Adadelta"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-adadelta-adadelta-class-e7cebc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adadelta.Adadelta_class.html#adadelta",
+      "heading_path": [
+        "Adadelta"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-adadelta-adadelta-class-e7cebc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adadelta.Adadelta_class.html#adadelta",
+      "heading_path": [
+        "Adadelta"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-adadelta-adadelta-class-e7cebc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adadelta.Adadelta_class.html#adadelta",
+      "heading_path": [
+        "Adadelta"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-adadelta-adadelta-class-e7cebc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adadelta.Adadelta_class.html#adadelta",
+      "heading_path": [
+        "Adadelta"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-adadelta-adadelta-class-e7cebc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adadelta.Adadelta_class.html#adadelta",
+      "heading_path": [
+        "Adadelta"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-adadelta-adadelta-class-e7cebc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adadelta.Adadelta_class.html#adadelta",
+      "heading_path": [
+        "Adadelta"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-adadelta-adadelta-class-e7cebc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adadelta.Adadelta_class.html#adadelta",
+      "heading_path": [
+        "Adadelta"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adagrad-f4ab36-b1353b43f117a48c",
+      "source_id": "pt214-bulk-torch-optim-adagrad-adagrad-class-538571",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adagrad.Adagrad_class.html#adagrad",
+      "heading_path": [
+        "Adagrad"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adagrad-f4ab36-1d34b3a11b858613",
+      "source_id": "pt214-bulk-torch-optim-adagrad-adagrad-class-538571",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adagrad.Adagrad_class.html#adagrad",
+      "heading_path": [
+        "Adagrad"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-75dead03b5045490",
+      "source_id": "pt214-bulk-torch-optim-adagrad-adagrad-class-538571",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adagrad.Adagrad_class.html#adagrad",
+      "heading_path": [
+        "Adagrad"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-adagrad-adagrad-class-538571",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adagrad.Adagrad_class.html#adagrad",
+      "heading_path": [
+        "Adagrad"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-adagrad-adagrad-class-538571",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adagrad.Adagrad_class.html#adagrad",
+      "heading_path": [
+        "Adagrad"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-adagrad-adagrad-class-538571",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adagrad.Adagrad_class.html#adagrad",
+      "heading_path": [
+        "Adagrad"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-adagrad-adagrad-class-538571",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adagrad.Adagrad_class.html#adagrad",
+      "heading_path": [
+        "Adagrad"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adagrad-f4ab36-9a6522cfde7c3b24",
+      "source_id": "pt214-bulk-torch-optim-adagrad-adagrad-class-538571",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adagrad.Adagrad_class.html#adagrad",
+      "heading_path": [
+        "Adagrad"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-adagrad-adagrad-class-538571",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adagrad.Adagrad_class.html#adagrad",
+      "heading_path": [
+        "Adagrad"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-adagrad-adagrad-class-538571",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adagrad.Adagrad_class.html#adagrad",
+      "heading_path": [
+        "Adagrad"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adam-56f27f-3d0a8a4c3dcced1d",
+      "source_id": "pt214-bulk-torch-optim-adam-adam-class-8f3404",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adam.Adam_class.html#adam",
+      "heading_path": [
+        "Adam"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adam-56f27f-215d808e6acea6b0",
+      "source_id": "pt214-bulk-torch-optim-adam-adam-class-8f3404",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adam.Adam_class.html#adam",
+      "heading_path": [
+        "Adam"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adam-56f27f-42171afe5528baf3",
+      "source_id": "pt214-bulk-torch-optim-adam-adam-class-8f3404",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adam.Adam_class.html#adam",
+      "heading_path": [
+        "Adam"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adam-56f27f-858b01a4177d6570",
+      "source_id": "pt214-bulk-torch-optim-adam-adam-class-8f3404",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adam.Adam_class.html#adam",
+      "heading_path": [
+        "Adam"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-adam-adam-class-8f3404",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adam.Adam_class.html#adam",
+      "heading_path": [
+        "Adam"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-adam-adam-class-8f3404",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adam.Adam_class.html#adam",
+      "heading_path": [
+        "Adam"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-adam-adam-class-8f3404",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adam.Adam_class.html#adam",
+      "heading_path": [
+        "Adam"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-adam-adam-class-8f3404",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adam.Adam_class.html#adam",
+      "heading_path": [
+        "Adam"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-adam-adam-class-8f3404",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adam.Adam_class.html#adam",
+      "heading_path": [
+        "Adam"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-adam-adam-class-8f3404",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adam.Adam_class.html#adam",
+      "heading_path": [
+        "Adam"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-adam-adam-class-8f3404",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adam.Adam_class.html#adam",
+      "heading_path": [
+        "Adam"
+      ],
+      "section_chunk_index": 11
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adamax-cc2218-db521c9916a39d8d",
+      "source_id": "pt214-bulk-torch-optim-adamax-adamax-class-ca8126",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamax.Adamax_class.html#adamax",
+      "heading_path": [
+        "Adamax"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-859034a5fc27ba65",
+      "source_id": "pt214-bulk-torch-optim-adamax-adamax-class-ca8126",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamax.Adamax_class.html#adamax",
+      "heading_path": [
+        "Adamax"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-75dead03b5045490",
+      "source_id": "pt214-bulk-torch-optim-adamax-adamax-class-ca8126",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamax.Adamax_class.html#adamax",
+      "heading_path": [
+        "Adamax"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-adamax-adamax-class-ca8126",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamax.Adamax_class.html#adamax",
+      "heading_path": [
+        "Adamax"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-adamax-adamax-class-ca8126",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamax.Adamax_class.html#adamax",
+      "heading_path": [
+        "Adamax"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-adamax-adamax-class-ca8126",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamax.Adamax_class.html#adamax",
+      "heading_path": [
+        "Adamax"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-adamax-adamax-class-ca8126",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamax.Adamax_class.html#adamax",
+      "heading_path": [
+        "Adamax"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-adamax-adamax-class-ca8126",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamax.Adamax_class.html#adamax",
+      "heading_path": [
+        "Adamax"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adamax-cc2218-2b89e20eb5eb7180",
+      "source_id": "pt214-bulk-torch-optim-adamax-adamax-class-ca8126",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamax.Adamax_class.html#adamax",
+      "heading_path": [
+        "Adamax"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adamax-cc2218-42cc2378d8f0c1f1",
+      "source_id": "pt214-bulk-torch-optim-adamax-adamax-class-ca8126",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamax.Adamax_class.html#adamax",
+      "heading_path": [
+        "Adamax"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adamw-61698d-8e086daceae93cd6",
+      "source_id": "pt214-bulk-torch-optim-adamw-adamw-class-48a249",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamw.AdamW_class.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adamw-61698d-f6c36bdd68039551",
+      "source_id": "pt214-bulk-torch-optim-adamw-adamw-class-48a249",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamw.AdamW_class.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adam-56f27f-42171afe5528baf3",
+      "source_id": "pt214-bulk-torch-optim-adamw-adamw-class-48a249",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamw.AdamW_class.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adam-56f27f-858b01a4177d6570",
+      "source_id": "pt214-bulk-torch-optim-adamw-adamw-class-48a249",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamw.AdamW_class.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-adamw-adamw-class-48a249",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamw.AdamW_class.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-adamw-adamw-class-48a249",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamw.AdamW_class.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-adamw-adamw-class-48a249",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamw.AdamW_class.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-adamw-adamw-class-48a249",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamw.AdamW_class.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-adamw-adamw-class-48a249",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamw.AdamW_class.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-adamw-adamw-class-48a249",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamw.AdamW_class.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-adamw-adamw-class-48a249",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.adamw.AdamW_class.html#adamw",
+      "heading_path": [
+        "AdamW"
+      ],
+      "section_chunk_index": 11
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-8020cd0e0cff2b60",
+      "source_id": "pt214-bulk-torch-optim-asgd-asgd-class-fe50a7",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.asgd.ASGD_class.html#asgd",
+      "heading_path": [
+        "ASGD"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-859034a5fc27ba65",
+      "source_id": "pt214-bulk-torch-optim-asgd-asgd-class-fe50a7",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.asgd.ASGD_class.html#asgd",
+      "heading_path": [
+        "ASGD"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-75dead03b5045490",
+      "source_id": "pt214-bulk-torch-optim-asgd-asgd-class-fe50a7",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.asgd.ASGD_class.html#asgd",
+      "heading_path": [
+        "ASGD"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-asgd-asgd-class-fe50a7",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.asgd.ASGD_class.html#asgd",
+      "heading_path": [
+        "ASGD"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-asgd-asgd-class-fe50a7",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.asgd.ASGD_class.html#asgd",
+      "heading_path": [
+        "ASGD"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-asgd-asgd-class-fe50a7",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.asgd.ASGD_class.html#asgd",
+      "heading_path": [
+        "ASGD"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-asgd-asgd-class-fe50a7",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.asgd.ASGD_class.html#asgd",
+      "heading_path": [
+        "ASGD"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-asgd-asgd-class-fe50a7",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.asgd.ASGD_class.html#asgd",
+      "heading_path": [
+        "ASGD"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-asgd-asgd-class-fe50a7",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.asgd.ASGD_class.html#asgd",
+      "heading_path": [
+        "ASGD"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-asgd-asgd-class-fe50a7",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.asgd.ASGD_class.html#asgd",
+      "heading_path": [
+        "ASGD"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-lbfgs-820277-5ddf50d44f196bc5",
+      "source_id": "pt214-bulk-torch-optim-lbfgs-lbfgs-130fe2",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.lbfgs.LBFGS.html#lbfgs",
+      "heading_path": [
+        "LBFGS"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-75dead03b5045490",
+      "source_id": "pt214-bulk-torch-optim-lbfgs-lbfgs-130fe2",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.lbfgs.LBFGS.html#lbfgs",
+      "heading_path": [
+        "LBFGS"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-lbfgs-lbfgs-130fe2",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.lbfgs.LBFGS.html#lbfgs",
+      "heading_path": [
+        "LBFGS"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-lbfgs-lbfgs-130fe2",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.lbfgs.LBFGS.html#lbfgs",
+      "heading_path": [
+        "LBFGS"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-lbfgs-lbfgs-130fe2",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.lbfgs.LBFGS.html#lbfgs",
+      "heading_path": [
+        "LBFGS"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-lbfgs-lbfgs-130fe2",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.lbfgs.LBFGS.html#lbfgs",
+      "heading_path": [
+        "LBFGS"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-lbfgs-lbfgs-130fe2",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.lbfgs.LBFGS.html#lbfgs",
+      "heading_path": [
+        "LBFGS"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-lbfgs-820277-88c9d5b85082f348",
+      "source_id": "pt214-bulk-torch-optim-lbfgs-lbfgs-130fe2",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.lbfgs.LBFGS.html#lbfgs",
+      "heading_path": [
+        "LBFGS"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-lbfgs-820277-2d5012606b60361c",
+      "source_id": "pt214-bulk-torch-optim-lbfgs-lbfgs-130fe2",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.lbfgs.LBFGS.html#lbfgs",
+      "heading_path": [
+        "LBFGS"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-lr-scheduler-cosineannealinglr-ad1137-a4092bd25ed2356f",
+      "source_id": "pt214-bulk-torch-optim-lr-scheduler-linearlr-dc9960",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.lr_scheduler.LinearLR.html#linearlr",
+      "heading_path": [
+        "LinearLR"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-lr-scheduler-cosineannealinglr-ad1137-a4092bd25ed2356f",
+      "source_id": "pt214-bulk-torch-optim-lr-scheduler-polynomiallr-ee103d",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.lr_scheduler.PolynomialLR.html#polynomiallr",
+      "heading_path": [
+        "PolynomialLR"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-lr-scheduler-cosineannealinglr-ad1137-a4092bd25ed2356f",
+      "source_id": "pt214-bulk-torch-optim-lr-scheduler-steplr-31be19",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.lr_scheduler.StepLR.html#steplr",
+      "heading_path": [
+        "StepLR"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-nadam-1c8dd4-052839884420d156",
+      "source_id": "pt214-bulk-torch-optim-nadam-nadam-class-3b9bbc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.nadam.NAdam_class.html#nadam",
+      "heading_path": [
+        "NAdam"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-nadam-1c8dd4-c885a7fad9b22328",
+      "source_id": "pt214-bulk-torch-optim-nadam-nadam-class-3b9bbc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.nadam.NAdam_class.html#nadam",
+      "heading_path": [
+        "NAdam"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-75dead03b5045490",
+      "source_id": "pt214-bulk-torch-optim-nadam-nadam-class-3b9bbc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.nadam.NAdam_class.html#nadam",
+      "heading_path": [
+        "NAdam"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-nadam-nadam-class-3b9bbc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.nadam.NAdam_class.html#nadam",
+      "heading_path": [
+        "NAdam"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-nadam-nadam-class-3b9bbc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.nadam.NAdam_class.html#nadam",
+      "heading_path": [
+        "NAdam"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-nadam-nadam-class-3b9bbc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.nadam.NAdam_class.html#nadam",
+      "heading_path": [
+        "NAdam"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-nadam-nadam-class-3b9bbc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.nadam.NAdam_class.html#nadam",
+      "heading_path": [
+        "NAdam"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-nadam-nadam-class-3b9bbc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.nadam.NAdam_class.html#nadam",
+      "heading_path": [
+        "NAdam"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-nadam-nadam-class-3b9bbc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.nadam.NAdam_class.html#nadam",
+      "heading_path": [
+        "NAdam"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-nadam-nadam-class-3b9bbc",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.nadam.NAdam_class.html#nadam",
+      "heading_path": [
+        "NAdam"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-radam-4cb0d1-774ce58d9c09a9ea",
+      "source_id": "pt214-bulk-torch-optim-radam-radam-class-433454",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.radam.RAdam_class.html#radam",
+      "heading_path": [
+        "RAdam"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-radam-4cb0d1-0574677fa53cd8e9",
+      "source_id": "pt214-bulk-torch-optim-radam-radam-class-433454",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.radam.RAdam_class.html#radam",
+      "heading_path": [
+        "RAdam"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adam-56f27f-858b01a4177d6570",
+      "source_id": "pt214-bulk-torch-optim-radam-radam-class-433454",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.radam.RAdam_class.html#radam",
+      "heading_path": [
+        "RAdam"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-radam-radam-class-433454",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.radam.RAdam_class.html#radam",
+      "heading_path": [
+        "RAdam"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-radam-radam-class-433454",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.radam.RAdam_class.html#radam",
+      "heading_path": [
+        "RAdam"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-radam-radam-class-433454",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.radam.RAdam_class.html#radam",
+      "heading_path": [
+        "RAdam"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-radam-radam-class-433454",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.radam.RAdam_class.html#radam",
+      "heading_path": [
+        "RAdam"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-radam-radam-class-433454",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.radam.RAdam_class.html#radam",
+      "heading_path": [
+        "RAdam"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-radam-radam-class-433454",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.radam.RAdam_class.html#radam",
+      "heading_path": [
+        "RAdam"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-radam-radam-class-433454",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.radam.RAdam_class.html#radam",
+      "heading_path": [
+        "RAdam"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-rmsprop-47956f-e03a47b44c917af7",
+      "source_id": "pt214-bulk-torch-optim-rmsprop-rmsprop-class-2d165c",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rmsprop.RMSprop_class.html#rmsprop",
+      "heading_path": [
+        "RMSprop"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adadelta-9e9915-439b44579f795a3f",
+      "source_id": "pt214-bulk-torch-optim-rmsprop-rmsprop-class-2d165c",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rmsprop.RMSprop_class.html#rmsprop",
+      "heading_path": [
+        "RMSprop"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-75dead03b5045490",
+      "source_id": "pt214-bulk-torch-optim-rmsprop-rmsprop-class-2d165c",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rmsprop.RMSprop_class.html#rmsprop",
+      "heading_path": [
+        "RMSprop"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-rmsprop-rmsprop-class-2d165c",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rmsprop.RMSprop_class.html#rmsprop",
+      "heading_path": [
+        "RMSprop"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-rmsprop-rmsprop-class-2d165c",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rmsprop.RMSprop_class.html#rmsprop",
+      "heading_path": [
+        "RMSprop"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-rmsprop-rmsprop-class-2d165c",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rmsprop.RMSprop_class.html#rmsprop",
+      "heading_path": [
+        "RMSprop"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-rmsprop-rmsprop-class-2d165c",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rmsprop.RMSprop_class.html#rmsprop",
+      "heading_path": [
+        "RMSprop"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-rmsprop-rmsprop-class-2d165c",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rmsprop.RMSprop_class.html#rmsprop",
+      "heading_path": [
+        "RMSprop"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-rmsprop-rmsprop-class-2d165c",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rmsprop.RMSprop_class.html#rmsprop",
+      "heading_path": [
+        "RMSprop"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-rmsprop-rmsprop-class-2d165c",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rmsprop.RMSprop_class.html#rmsprop",
+      "heading_path": [
+        "RMSprop"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-rprop-89ef50-c560040f27c1307e",
+      "source_id": "pt214-bulk-torch-optim-rprop-rprop-class-4482b9",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rprop.Rprop_class.html#rprop",
+      "heading_path": [
+        "Rprop"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-muon-5dc8bf-04090577b7fd58a9",
+      "source_id": "pt214-bulk-torch-optim-rprop-rprop-class-4482b9",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rprop.Rprop_class.html#rprop",
+      "heading_path": [
+        "Rprop"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-75dead03b5045490",
+      "source_id": "pt214-bulk-torch-optim-rprop-rprop-class-4482b9",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rprop.Rprop_class.html#rprop",
+      "heading_path": [
+        "Rprop"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-rprop-rprop-class-4482b9",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rprop.Rprop_class.html#rprop",
+      "heading_path": [
+        "Rprop"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-rprop-rprop-class-4482b9",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rprop.Rprop_class.html#rprop",
+      "heading_path": [
+        "Rprop"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-rprop-rprop-class-4482b9",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rprop.Rprop_class.html#rprop",
+      "heading_path": [
+        "Rprop"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-rprop-rprop-class-4482b9",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rprop.Rprop_class.html#rprop",
+      "heading_path": [
+        "Rprop"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-rprop-rprop-class-4482b9",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rprop.Rprop_class.html#rprop",
+      "heading_path": [
+        "Rprop"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-rprop-rprop-class-4482b9",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rprop.Rprop_class.html#rprop",
+      "heading_path": [
+        "Rprop"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-rprop-rprop-class-4482b9",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.rprop.Rprop_class.html#rprop",
+      "heading_path": [
+        "Rprop"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-sgd-366c3c-1cd64905c2a7ab78",
+      "source_id": "pt214-bulk-torch-optim-sgd-sgd-class-f06312",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sgd.SGD_class.html#sgd",
+      "heading_path": [
+        "SGD"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-sgd-366c3c-af97e12664908d17",
+      "source_id": "pt214-bulk-torch-optim-sgd-sgd-class-f06312",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sgd.SGD_class.html#sgd",
+      "heading_path": [
+        "SGD"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-sgd-366c3c-787ab797a9e44f90",
+      "source_id": "pt214-bulk-torch-optim-sgd-sgd-class-f06312",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sgd.SGD_class.html#sgd",
+      "heading_path": [
+        "SGD"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-adam-56f27f-858b01a4177d6570",
+      "source_id": "pt214-bulk-torch-optim-sgd-sgd-class-f06312",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sgd.SGD_class.html#sgd",
+      "heading_path": [
+        "SGD"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-sgd-sgd-class-f06312",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sgd.SGD_class.html#sgd",
+      "heading_path": [
+        "SGD"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-sgd-sgd-class-f06312",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sgd.SGD_class.html#sgd",
+      "heading_path": [
+        "SGD"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-sgd-sgd-class-f06312",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sgd.SGD_class.html#sgd",
+      "heading_path": [
+        "SGD"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-sgd-sgd-class-f06312",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sgd.SGD_class.html#sgd",
+      "heading_path": [
+        "SGD"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-sgd-sgd-class-f06312",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sgd.SGD_class.html#sgd",
+      "heading_path": [
+        "SGD"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-sgd-sgd-class-f06312",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sgd.SGD_class.html#sgd",
+      "heading_path": [
+        "SGD"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-sgd-sgd-class-f06312",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sgd.SGD_class.html#sgd",
+      "heading_path": [
+        "SGD"
+      ],
+      "section_chunk_index": 11
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-sparseadam-35b789-a86e69ea8abcac2b",
+      "source_id": "pt214-bulk-torch-optim-sparse-adam-sparseadam-93a38f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sparse_adam.SparseAdam.html#sparseadam",
+      "heading_path": [
+        "SparseAdam"
+      ],
+      "section_chunk_index": 1
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-sparseadam-35b789-9fdebaf8043e75e0",
+      "source_id": "pt214-bulk-torch-optim-sparse-adam-sparseadam-93a38f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sparse_adam.SparseAdam.html#sparseadam",
+      "heading_path": [
+        "SparseAdam"
+      ],
+      "section_chunk_index": 2
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-sparseadam-35b789-a361cce35ec40698",
+      "source_id": "pt214-bulk-torch-optim-sparse-adam-sparseadam-93a38f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sparse_adam.SparseAdam.html#sparseadam",
+      "heading_path": [
+        "SparseAdam"
+      ],
+      "section_chunk_index": 3
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-75dead03b5045490",
+      "source_id": "pt214-bulk-torch-optim-sparse-adam-sparseadam-93a38f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sparse_adam.SparseAdam.html#sparseadam",
+      "heading_path": [
+        "SparseAdam"
+      ],
+      "section_chunk_index": 4
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-fa2c504b8163c552",
+      "source_id": "pt214-bulk-torch-optim-sparse-adam-sparseadam-93a38f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sparse_adam.SparseAdam.html#sparseadam",
+      "heading_path": [
+        "SparseAdam"
+      ],
+      "section_chunk_index": 5
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5b4fc5c5d23169fa",
+      "source_id": "pt214-bulk-torch-optim-sparse-adam-sparseadam-93a38f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sparse_adam.SparseAdam.html#sparseadam",
+      "heading_path": [
+        "SparseAdam"
+      ],
+      "section_chunk_index": 6
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-cf661a6d135fc4f4",
+      "source_id": "pt214-bulk-torch-optim-sparse-adam-sparseadam-93a38f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sparse_adam.SparseAdam.html#sparseadam",
+      "heading_path": [
+        "SparseAdam"
+      ],
+      "section_chunk_index": 7
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-d2300e88a6311a99",
+      "source_id": "pt214-bulk-torch-optim-sparse-adam-sparseadam-93a38f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sparse_adam.SparseAdam.html#sparseadam",
+      "heading_path": [
+        "SparseAdam"
+      ],
+      "section_chunk_index": 8
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-5e80c12e1758ded2",
+      "source_id": "pt214-bulk-torch-optim-sparse-adam-sparseadam-93a38f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sparse_adam.SparseAdam.html#sparseadam",
+      "heading_path": [
+        "SparseAdam"
+      ],
+      "section_chunk_index": 9
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-52c2fc7495899a43",
+      "source_id": "pt214-bulk-torch-optim-sparse-adam-sparseadam-93a38f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sparse_adam.SparseAdam.html#sparseadam",
+      "heading_path": [
+        "SparseAdam"
+      ],
+      "section_chunk_index": 10
+    },
+    {
+      "kept_id": "pt214-bulk-torch-optim-asgd-b71061-2c60bcab91340e9a",
+      "source_id": "pt214-bulk-torch-optim-sparse-adam-sparseadam-93a38f",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.sparse_adam.SparseAdam.html#sparseadam",
+      "heading_path": [
+        "SparseAdam"
+      ],
+      "section_chunk_index": 11
+    }
+  ],
+  "fetch_counts": {
+    "network": 220,
+    "tiny_chunks_skipped": 1
+  },
+  "failures": [],
+  "chunk_words": {
+    "min": 7,
+    "max": 180,
+    "mean": 126.0
+  },
+  "chunks_with_code": 332,
+  "chunks_with_split_blocks": 29,
+  "config": {
+    "version": "2.14",
+    "body_max_words": 180,
+    "overlap_words": 30,
+    "request_timeout_seconds": 25,
+    "request_interval_seconds": 0.25,
+    "max_page_bytes": 12000000,
+    "cache_dir": "data/raw/pytorch_docs_v4",
+    "output_corpus": "data/corpus/pytorch_docs_corpus_expansion_v4.jsonl",
+    "output_sources": "data/sources/pytorch_docs_sources_expansion_v4.jsonl",
+    "output_report": "reports/pytorch_docs_ingest_report_v4.json",
+    "discovery_policy": "Selected from links in cached official versioned documentation; exclude already collected pages. Diagnostic notes and distributed/CUDA/autograd/optimizer references prioritized.",
+    "pages": [
+      {
+        "source_id": "pt214-bulk-autograd-d3073f",
+        "path": "autograd.html"
+      },
+      {
+        "source_id": "pt214-bulk-backends-af32b0",
+        "path": "backends.html"
+      },
+      {
+        "source_id": "pt214-bulk-cuda-6ac1b9",
+        "path": "cuda.html"
+      },
+      {
+        "source_id": "pt214-bulk-distributed-072eb1",
+        "path": "distributed.html"
+      },
+      {
+        "source_id": "pt214-bulk-distributed-tensor-607a5e",
+        "path": "distributed.tensor.html"
+      },
+      {
+        "source_id": "pt214-bulk-fsdp-80e734",
+        "path": "fsdp.html"
+      },
+      {
+        "source_id": "pt214-bulk-multiprocessing-7147a0",
+        "path": "multiprocessing.html"
+      },
+      {
+        "source_id": "pt214-bulk-optim-21b916",
+        "path": "optim.html"
+      },
+      {
+        "source_id": "pt214-bulk-tensor-attributes-1ffac9",
+        "path": "tensor_attributes.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-environment-variables-a61f8c",
+        "path": "torch_environment_variables.html"
+      },
+      {
+        "source_id": "pt214-bulk-notes-broadcasting-1fd89a",
+        "path": "notes/broadcasting.html"
+      },
+      {
+        "source_id": "pt214-bulk-notes-cpu-threading-torchscript-inference-98d0fb",
+        "path": "notes/cpu_threading_torchscript_inference.html"
+      },
+      {
+        "source_id": "pt214-bulk-notes-custom-operators-8516f0",
+        "path": "notes/custom_operators.html"
+      },
+      {
+        "source_id": "pt214-bulk-notes-extending-func-7ac80a",
+        "path": "notes/extending.func.html"
+      },
+      {
+        "source_id": "pt214-bulk-notes-extending-9fbb65",
+        "path": "notes/extending.html"
+      },
+      {
+        "source_id": "pt214-bulk-notes-get-start-xpu-6defdc",
+        "path": "notes/get_start_xpu.html"
+      },
+      {
+        "source_id": "pt214-bulk-notes-gradcheck-8cbc05",
+        "path": "notes/gradcheck.html"
+      },
+      {
+        "source_id": "pt214-bulk-notes-hip-bcbe23",
+        "path": "notes/hip.html"
+      },
+      {
+        "source_id": "pt214-bulk-notes-large-scale-deployments-3c0671",
+        "path": "notes/large_scale_deployments.html"
+      },
+      {
+        "source_id": "pt214-bulk-notes-libtorch-stable-abi-0403f5",
+        "path": "notes/libtorch_stable_abi.html"
+      },
+      {
+        "source_id": "pt214-bulk-notes-local-tensor-tutorial-aa6fd7",
+        "path": "notes/local_tensor_tutorial.html"
+      },
+      {
+        "source_id": "pt214-bulk-notes-mkldnn-381f41",
+        "path": "notes/mkldnn.html"
+      },
+      {
+        "source_id": "pt214-bulk-notes-modules-c7a152",
+        "path": "notes/modules.html"
+      },
+      {
+        "source_id": "pt214-bulk-notes-mps-dacb4b",
+        "path": "notes/mps.html"
+      },
+      {
+        "source_id": "pt214-bulk-notes-out-f02a67",
+        "path": "notes/out.html"
+      },
+      {
+        "source_id": "pt214-bulk-notes-tensor-iterator-36585a",
+        "path": "notes/tensor_iterator.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-gradcheck-gradcheckerror-f67d84",
+        "path": "generated/torch.autograd.gradcheck.GradcheckError.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-gradcheck-get-analytical-jacobian-38d8d0",
+        "path": "generated/torch.autograd.gradcheck.get_analytical_jacobian.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-gradcheck-get-numerical-jacobian-7b7c11",
+        "path": "generated/torch.autograd.gradcheck.get_numerical_jacobian.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-gradcheck-get-numerical-jacobian-wrt-specific-input-07bae2",
+        "path": "generated/torch.autograd.gradcheck.get_numerical_jacobian_wrt_specific_input.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-gradcheck-gradcheck-88721c",
+        "path": "generated/torch.autograd.gradcheck.gradcheck.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-gradcheck-gradgradcheck-88e871",
+        "path": "generated/torch.autograd.gradcheck.gradgradcheck.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-profiler-util-eventlist-4c783c",
+        "path": "generated/torch.autograd.profiler_util.EventList.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-profiler-util-functionevent-bb164e",
+        "path": "generated/torch.autograd.profiler_util.FunctionEvent.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-profiler-util-functioneventavg-73b3f7",
+        "path": "generated/torch.autograd.profiler_util.FunctionEventAvg.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-externalstream-baa1b7",
+        "path": "generated/torch.cuda.ExternalStream.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-streamcontext-c55595",
+        "path": "generated/torch.cuda.StreamContext.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-device-count-4643f2",
+        "path": "generated/torch.cuda.device_count.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-gds-is-available-7ea11b",
+        "path": "generated/torch.cuda.gds.is_available.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-graph-annotations-is-available-8c610f",
+        "path": "generated/torch.cuda.graph_annotations.is_available.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-is-available-5d00e5",
+        "path": "generated/torch.cuda.is_available.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-cudapluggableallocator-90c41b",
+        "path": "generated/torch.cuda.memory.CUDAPluggableAllocator.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-mempool-dac892",
+        "path": "generated/torch.cuda.memory.MemPool.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-caching-allocator-alloc-614105",
+        "path": "generated/torch.cuda.memory.caching_allocator_alloc.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-caching-allocator-delete-26f247",
+        "path": "generated/torch.cuda.memory.caching_allocator_delete.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-caching-allocator-disabled-5d4984",
+        "path": "generated/torch.cuda.memory.caching_allocator_disabled.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-caching-allocator-enable-7ac273",
+        "path": "generated/torch.cuda.memory.caching_allocator_enable.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-change-current-allocator-1fa115",
+        "path": "generated/torch.cuda.memory.change_current_allocator.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-get-allocator-backend-dd9db9",
+        "path": "generated/torch.cuda.memory.get_allocator_backend.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-get-per-process-memory-fraction-6b5bf0",
+        "path": "generated/torch.cuda.memory.get_per_process_memory_fraction.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-host-memory-stats-37d205",
+        "path": "generated/torch.cuda.memory.host_memory_stats.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-host-memory-stats-as-nested-dict-b14c85",
+        "path": "generated/torch.cuda.memory.host_memory_stats_as_nested_dict.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-list-gpu-processes-5d5619",
+        "path": "generated/torch.cuda.memory.list_gpu_processes.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-max-memory-cached-881829",
+        "path": "generated/torch.cuda.memory.max_memory_cached.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-max-memory-reserved-39a03f",
+        "path": "generated/torch.cuda.memory.max_memory_reserved.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-memory-cached-67ce98",
+        "path": "generated/torch.cuda.memory.memory_cached.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-memory-snapshot-37bee7",
+        "path": "generated/torch.cuda.memory.memory_snapshot.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-memory-stats-as-nested-dict-49f512",
+        "path": "generated/torch.cuda.memory.memory_stats_as_nested_dict.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-reset-accumulated-host-memory-stats-20d50b",
+        "path": "generated/torch.cuda.memory.reset_accumulated_host_memory_stats.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-reset-accumulated-memory-stats-71284e",
+        "path": "generated/torch.cuda.memory.reset_accumulated_memory_stats.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-reset-max-memory-allocated-395edc",
+        "path": "generated/torch.cuda.memory.reset_max_memory_allocated.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-reset-max-memory-cached-fafe07",
+        "path": "generated/torch.cuda.memory.reset_max_memory_cached.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-reset-peak-host-memory-stats-01ed56",
+        "path": "generated/torch.cuda.memory.reset_peak_host_memory_stats.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-memory-set-per-process-memory-fraction-833ada",
+        "path": "generated/torch.cuda.memory.set_per_process_memory_fraction.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-streams-event-d096ad",
+        "path": "generated/torch.cuda.streams.Event.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-streams-externalstream-37ce82",
+        "path": "generated/torch.cuda.streams.ExternalStream.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-cuda-streams-stream-ef4835",
+        "path": "generated/torch.cuda.streams.Stream.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-clip-grad-clip-grad-norm-9ce7cb",
+        "path": "generated/torch.nn.utils.clip_grad.clip_grad_norm.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-clip-grad-clip-grad-norm-b18209",
+        "path": "generated/torch.nn.utils.clip_grad.clip_grad_norm_.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-clip-grad-clip-grad-value-3620b8",
+        "path": "generated/torch.nn.utils.clip_grad.clip_grad_value_.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-clip-grad-norm-24740e",
+        "path": "generated/torch.nn.utils.clip_grad_norm.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-clip-grad-norm-fa4a18",
+        "path": "generated/torch.nn.utils.clip_grad_norm_.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-clip-grad-value-ca7964",
+        "path": "generated/torch.nn.utils.clip_grad_value_.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-clip-grads-with-norm-8a9ee5",
+        "path": "generated/torch.nn.utils.clip_grads_with_norm_.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-utils-data-datapipes-iter-streamreader-streamreaderiterdatapipe-4f0465",
+        "path": "generated/torch.utils.data.datapipes.iter.streamreader.StreamReaderIterDataPipe.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-utils-data-datapipes-utils-common-streamwrapper-eff4f7",
+        "path": "generated/torch.utils.data.datapipes.utils.common.StreamWrapper.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-convert-conv2d-weight-memory-format-36fe25",
+        "path": "generated/torch.nn.utils.convert_conv2d_weight_memory_format.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-convert-conv3d-weight-memory-format-92f27b",
+        "path": "generated/torch.nn.utils.convert_conv3d_weight_memory_format.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-convert-parameters-parameters-to-vector-3c0bab",
+        "path": "generated/torch.nn.utils.convert_parameters.parameters_to_vector.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-convert-parameters-vector-to-parameters-ddd508",
+        "path": "generated/torch.nn.utils.convert_parameters.vector_to_parameters.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-fuse-conv-bn-eval-915c8b",
+        "path": "generated/torch.nn.utils.fuse_conv_bn_eval.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-fuse-conv-bn-weights-94dfde",
+        "path": "generated/torch.nn.utils.fuse_conv_bn_weights.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-fuse-linear-bn-eval-d7d85e",
+        "path": "generated/torch.nn.utils.fuse_linear_bn_eval.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-fuse-linear-bn-weights-b83f24",
+        "path": "generated/torch.nn.utils.fuse_linear_bn_weights.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-fusion-fuse-conv-bn-eval-f4291c",
+        "path": "generated/torch.nn.utils.fusion.fuse_conv_bn_eval.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-fusion-fuse-conv-bn-weights-678a80",
+        "path": "generated/torch.nn.utils.fusion.fuse_conv_bn_weights.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-fusion-fuse-linear-bn-eval-1ac4d5",
+        "path": "generated/torch.nn.utils.fusion.fuse_linear_bn_eval.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-fusion-fuse-linear-bn-weights-647ad4",
+        "path": "generated/torch.nn.utils.fusion.fuse_linear_bn_weights.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-get-total-norm-2377a3",
+        "path": "generated/torch.nn.utils.get_total_norm.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-init-skip-init-3d6f61",
+        "path": "generated/torch.nn.utils.init.skip_init.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-memory-format-convert-conv2d-weight-memory-format-6d4841",
+        "path": "generated/torch.nn.utils.memory_format.convert_conv2d_weight_memory_format.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-memory-format-convert-conv3d-weight-memory-format-bd3439",
+        "path": "generated/torch.nn.utils.memory_format.convert_conv3d_weight_memory_format.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-parameters-to-vector-ede64a",
+        "path": "generated/torch.nn.utils.parameters_to_vector.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-parametrizations-orthogonal-925c85",
+        "path": "generated/torch.nn.utils.parametrizations.orthogonal.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-parametrizations-spectral-norm-c0aa3a",
+        "path": "generated/torch.nn.utils.parametrizations.spectral_norm.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-parametrizations-weight-norm-730126",
+        "path": "generated/torch.nn.utils.parametrizations.weight_norm.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-parametrize-parametrizationlist-45122f",
+        "path": "generated/torch.nn.utils.parametrize.ParametrizationList.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-parametrize-cached-02aec3",
+        "path": "generated/torch.nn.utils.parametrize.cached.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-parametrize-is-parametrized-dd65a5",
+        "path": "generated/torch.nn.utils.parametrize.is_parametrized.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-parametrize-register-parametrization-52398d",
+        "path": "generated/torch.nn.utils.parametrize.register_parametrization.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-parametrize-remove-parametrizations-933fef",
+        "path": "generated/torch.nn.utils.parametrize.remove_parametrizations.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-parametrize-transfer-parametrizations-and-params-42cb50",
+        "path": "generated/torch.nn.utils.parametrize.transfer_parametrizations_and_params.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-parametrize-type-before-parametrizations-c9323d",
+        "path": "generated/torch.nn.utils.parametrize.type_before_parametrizations.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-prune-basepruningmethod-80ed97",
+        "path": "generated/torch.nn.utils.prune.BasePruningMethod.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-prune-customfrommask-e7c242",
+        "path": "generated/torch.nn.utils.prune.CustomFromMask.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-prune-identity-class-6250b7",
+        "path": "generated/torch.nn.utils.prune.Identity_class.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-prune-l1unstructured-79b15e",
+        "path": "generated/torch.nn.utils.prune.L1Unstructured.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-prune-lnstructured-2d30ce",
+        "path": "generated/torch.nn.utils.prune.LnStructured.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-prune-pruningcontainer-353244",
+        "path": "generated/torch.nn.utils.prune.PruningContainer.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-prune-randomstructured-09ee9d",
+        "path": "generated/torch.nn.utils.prune.RandomStructured.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-prune-randomunstructured-6bf72e",
+        "path": "generated/torch.nn.utils.prune.RandomUnstructured.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-prune-custom-from-mask-c0911e",
+        "path": "generated/torch.nn.utils.prune.custom_from_mask.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-prune-global-unstructured-dd5e84",
+        "path": "generated/torch.nn.utils.prune.global_unstructured.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-prune-identity-function-5ca4fb",
+        "path": "generated/torch.nn.utils.prune.identity_function.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-prune-is-pruned-49e316",
+        "path": "generated/torch.nn.utils.prune.is_pruned.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-prune-l1-unstructured-10fa31",
+        "path": "generated/torch.nn.utils.prune.l1_unstructured.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-prune-ln-structured-c0e170",
+        "path": "generated/torch.nn.utils.prune.ln_structured.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-prune-random-structured-6c7af0",
+        "path": "generated/torch.nn.utils.prune.random_structured.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-prune-random-unstructured-39bb10",
+        "path": "generated/torch.nn.utils.prune.random_unstructured.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-prune-remove-ac4132",
+        "path": "generated/torch.nn.utils.prune.remove.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-remove-spectral-norm-59b7bd",
+        "path": "generated/torch.nn.utils.remove_spectral_norm.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-remove-weight-norm-b23c24",
+        "path": "generated/torch.nn.utils.remove_weight_norm.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-rnn-packedsequence-09d481",
+        "path": "generated/torch.nn.utils.rnn.PackedSequence.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-rnn-invert-permutation-3120a3",
+        "path": "generated/torch.nn.utils.rnn.invert_permutation.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-rnn-pack-padded-sequence-8d6495",
+        "path": "generated/torch.nn.utils.rnn.pack_padded_sequence.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-rnn-pack-sequence-757e29",
+        "path": "generated/torch.nn.utils.rnn.pack_sequence.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-rnn-pad-packed-sequence-99ba14",
+        "path": "generated/torch.nn.utils.rnn.pad_packed_sequence.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-rnn-pad-sequence-7112af",
+        "path": "generated/torch.nn.utils.rnn.pad_sequence.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-rnn-unpack-sequence-ab51ba",
+        "path": "generated/torch.nn.utils.rnn.unpack_sequence.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-rnn-unpad-sequence-ee24e7",
+        "path": "generated/torch.nn.utils.rnn.unpad_sequence.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-skip-init-1e0753",
+        "path": "generated/torch.nn.utils.skip_init.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-spectral-norm-0c3647",
+        "path": "generated/torch.nn.utils.spectral_norm.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-spectral-norm-remove-spectral-norm-94de43",
+        "path": "generated/torch.nn.utils.spectral_norm.remove_spectral_norm.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-spectral-norm-spectral-norm-9f10f4",
+        "path": "generated/torch.nn.utils.spectral_norm.spectral_norm.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-stateless-functional-call-73845c",
+        "path": "generated/torch.nn.utils.stateless.functional_call.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-vector-to-parameters-314a5b",
+        "path": "generated/torch.nn.utils.vector_to_parameters.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-weight-norm-f99654",
+        "path": "generated/torch.nn.utils.weight_norm.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-weight-norm-remove-weight-norm-617a21",
+        "path": "generated/torch.nn.utils.weight_norm.remove_weight_norm.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-nn-utils-weight-norm-weight-norm-c9f44e",
+        "path": "generated/torch.nn.utils.weight_norm.weight_norm.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-asgd-b71061",
+        "path": "generated/torch.optim.ASGD.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-adadelta-9e9915",
+        "path": "generated/torch.optim.Adadelta.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-adafactor-c38f05",
+        "path": "generated/torch.optim.Adafactor.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-adagrad-f4ab36",
+        "path": "generated/torch.optim.Adagrad.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-adam-56f27f",
+        "path": "generated/torch.optim.Adam.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-adamw-61698d",
+        "path": "generated/torch.optim.AdamW.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-adamax-cc2218",
+        "path": "generated/torch.optim.Adamax.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-lbfgs-820277",
+        "path": "generated/torch.optim.LBFGS.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-muon-5dc8bf",
+        "path": "generated/torch.optim.Muon.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-nadam-1c8dd4",
+        "path": "generated/torch.optim.NAdam.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-optimizer-add-param-group-87b819",
+        "path": "generated/torch.optim.Optimizer.add_param_group.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-optimizer-load-state-dict-8ec61a",
+        "path": "generated/torch.optim.Optimizer.load_state_dict.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-optimizer-register-load-state-dict-post-hook-cbcf73",
+        "path": "generated/torch.optim.Optimizer.register_load_state_dict_post_hook.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-optimizer-register-load-state-dict-pre-hook-61930c",
+        "path": "generated/torch.optim.Optimizer.register_load_state_dict_pre_hook.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-optimizer-register-state-dict-post-hook-f3f9f5",
+        "path": "generated/torch.optim.Optimizer.register_state_dict_post_hook.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-optimizer-register-state-dict-pre-hook-39759e",
+        "path": "generated/torch.optim.Optimizer.register_state_dict_pre_hook.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-optimizer-register-step-post-hook-cf047b",
+        "path": "generated/torch.optim.Optimizer.register_step_post_hook.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-optimizer-register-step-pre-hook-120e2b",
+        "path": "generated/torch.optim.Optimizer.register_step_pre_hook.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-optimizer-state-dict-cd5437",
+        "path": "generated/torch.optim.Optimizer.state_dict.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-optimizer-step-a527f6",
+        "path": "generated/torch.optim.Optimizer.step.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-radam-4cb0d1",
+        "path": "generated/torch.optim.RAdam.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-rmsprop-47956f",
+        "path": "generated/torch.optim.RMSprop.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-rprop-89ef50",
+        "path": "generated/torch.optim.Rprop.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-sgd-366c3c",
+        "path": "generated/torch.optim.SGD.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-sparseadam-35b789",
+        "path": "generated/torch.optim.SparseAdam.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-adadelta-adadelta-class-e7cebc",
+        "path": "generated/torch.optim.adadelta.Adadelta_class.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-adadelta-adadelta-function-6cba2e",
+        "path": "generated/torch.optim.adadelta.adadelta_function.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-adagrad-adagrad-class-538571",
+        "path": "generated/torch.optim.adagrad.Adagrad_class.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-adagrad-adagrad-function-839c9c",
+        "path": "generated/torch.optim.adagrad.adagrad_function.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-adam-adam-class-8f3404",
+        "path": "generated/torch.optim.adam.Adam_class.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-adam-adam-function-8a4e26",
+        "path": "generated/torch.optim.adam.adam_function.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-adamax-adamax-class-ca8126",
+        "path": "generated/torch.optim.adamax.Adamax_class.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-adamax-adamax-function-fbf791",
+        "path": "generated/torch.optim.adamax.adamax_function.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-adamw-adamw-class-48a249",
+        "path": "generated/torch.optim.adamw.AdamW_class.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-adamw-adamw-function-0a7dda",
+        "path": "generated/torch.optim.adamw.adamw_function.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-asgd-asgd-class-fe50a7",
+        "path": "generated/torch.optim.asgd.ASGD_class.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-asgd-asgd-function-aa6bf2",
+        "path": "generated/torch.optim.asgd.asgd_function.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-lbfgs-lbfgs-130fe2",
+        "path": "generated/torch.optim.lbfgs.LBFGS.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-lr-scheduler-chainedscheduler-c1959a",
+        "path": "generated/torch.optim.lr_scheduler.ChainedScheduler.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-lr-scheduler-constantlr-4bff8c",
+        "path": "generated/torch.optim.lr_scheduler.ConstantLR.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-lr-scheduler-cosineannealinglr-ad1137",
+        "path": "generated/torch.optim.lr_scheduler.CosineAnnealingLR.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-lr-scheduler-cosineannealingwarmrestarts-310898",
+        "path": "generated/torch.optim.lr_scheduler.CosineAnnealingWarmRestarts.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-lr-scheduler-cycliclr-a1a0ef",
+        "path": "generated/torch.optim.lr_scheduler.CyclicLR.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-lr-scheduler-exponentiallr-265e08",
+        "path": "generated/torch.optim.lr_scheduler.ExponentialLR.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-lr-scheduler-lrscheduler-166a98",
+        "path": "generated/torch.optim.lr_scheduler.LRScheduler.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-lr-scheduler-lambdalr-04e799",
+        "path": "generated/torch.optim.lr_scheduler.LambdaLR.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-lr-scheduler-linearlr-dc9960",
+        "path": "generated/torch.optim.lr_scheduler.LinearLR.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-lr-scheduler-multisteplr-e6447a",
+        "path": "generated/torch.optim.lr_scheduler.MultiStepLR.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-lr-scheduler-multiplicativelr-20d8cb",
+        "path": "generated/torch.optim.lr_scheduler.MultiplicativeLR.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-lr-scheduler-onecyclelr-79456d",
+        "path": "generated/torch.optim.lr_scheduler.OneCycleLR.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-lr-scheduler-polynomiallr-ee103d",
+        "path": "generated/torch.optim.lr_scheduler.PolynomialLR.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-lr-scheduler-reducelronplateau-d1f10a",
+        "path": "generated/torch.optim.lr_scheduler.ReduceLROnPlateau.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-lr-scheduler-sequentiallr-dd2011",
+        "path": "generated/torch.optim.lr_scheduler.SequentialLR.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-lr-scheduler-steplr-31be19",
+        "path": "generated/torch.optim.lr_scheduler.StepLR.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-nadam-nadam-class-3b9bbc",
+        "path": "generated/torch.optim.nadam.NAdam_class.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-nadam-nadam-function-94ad18",
+        "path": "generated/torch.optim.nadam.nadam_function.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-radam-radam-class-433454",
+        "path": "generated/torch.optim.radam.RAdam_class.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-radam-radam-function-3294ae",
+        "path": "generated/torch.optim.radam.radam_function.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-rmsprop-rmsprop-class-2d165c",
+        "path": "generated/torch.optim.rmsprop.RMSprop_class.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-rmsprop-rmsprop-function-ffd5c6",
+        "path": "generated/torch.optim.rmsprop.rmsprop_function.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-rprop-rprop-class-4482b9",
+        "path": "generated/torch.optim.rprop.Rprop_class.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-rprop-rprop-function-19c893",
+        "path": "generated/torch.optim.rprop.rprop_function.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-sgd-sgd-class-f06312",
+        "path": "generated/torch.optim.sgd.SGD_class.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-sgd-sgd-function-0ce877",
+        "path": "generated/torch.optim.sgd.sgd_function.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-sparse-adam-sparseadam-93a38f",
+        "path": "generated/torch.optim.sparse_adam.SparseAdam.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-swa-utils-averagedmodel-a5a3cf",
+        "path": "generated/torch.optim.swa_utils.AveragedModel.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-swa-utils-swalr-d78453",
+        "path": "generated/torch.optim.swa_utils.SWALR.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-swa-utils-get-ema-avg-fn-56cc64",
+        "path": "generated/torch.optim.swa_utils.get_ema_avg_fn.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-swa-utils-get-swa-avg-fn-1b9d47",
+        "path": "generated/torch.optim.swa_utils.get_swa_avg_fn.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-optim-swa-utils-get-swa-multi-avg-fn-a83124",
+        "path": "generated/torch.optim.swa_utils.get_swa_multi_avg_fn.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-function-backward-64d4ae",
+        "path": "generated/torch.autograd.Function.backward.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-function-forward-da9bbb",
+        "path": "generated/torch.autograd.Function.forward.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-function-jvp-a061ba",
+        "path": "generated/torch.autograd.Function.jvp.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-function-vmap-d9ba01",
+        "path": "generated/torch.autograd.Function.vmap.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-backward-96e089",
+        "path": "generated/torch.autograd.backward.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-forward-ad-unpackeddualtensor-5ee3db",
+        "path": "generated/torch.autograd.forward_ad.UnpackedDualTensor.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-forward-ad-dual-level-208e75",
+        "path": "generated/torch.autograd.forward_ad.dual_level.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-forward-ad-enter-dual-level-690cb2",
+        "path": "generated/torch.autograd.forward_ad.enter_dual_level.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-forward-ad-exit-dual-level-9410cc",
+        "path": "generated/torch.autograd.forward_ad.exit_dual_level.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-forward-ad-make-dual-c345a1",
+        "path": "generated/torch.autograd.forward_ad.make_dual.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-autograd-forward-ad-unpack-dual-ec0e21",
+        "path": "generated/torch.autograd.forward_ad.unpack_dual.html"
+      }
+    ]
+  },
+  "offline": false,
+  "config_sha256": "a70f90fccef4dd146fd95a6269c72452f7338ea5d37df1320118025ca9fa5d0a",
+  "script_sha256": "b37c302f189a5fc224f6e882876393f84af5797f3d97340458b2a3f17c1bd220",
+  "output_sha256": {
+    "data\\corpus\\pytorch_docs_corpus_expansion_v4.jsonl": "96904cb047b1c2c6a1dbcb4669f96ebde9de1e38d25c6d7ca8774dee5720e72b",
+    "data\\sources\\pytorch_docs_sources_expansion_v4.jsonl": "847339d850110e4b7b1c45ba30450ee0d45a2f82fc8a21dbbda0ec56e58fc747"
+  },
+  "review_status": "machine_checks_passed_not_query_evidence_annotation",
+  "notes": [
+    "word counts are whitespace words, not model tokens",
+    "raw and extracted full text remains local",
+    "exact body deduplication only; no semantic deduplication",
+    "old corpora, indexes and evaluation files are unchanged"
+  ]
+}

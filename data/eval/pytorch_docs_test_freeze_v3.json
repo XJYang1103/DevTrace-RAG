@@ -1,0 +1,75 @@
+{
+  "created_at": "2026-11-12T08:39:39.468166+00:00",
+  "status": "reserved_not_evaluated",
+  "test_retrieval_runs": 0,
+  "test_file": "data/eval/pytorch_docs_eval_test_v3.jsonl",
+  "test_sha256": "d4fa76a1a10c78dce60339722663ec913d93751ccc362cdb095fbb5365303fa9",
+  "corpus_file": "data/corpus/pytorch_docs_corpus_v2.jsonl",
+  "corpus_sha256": "b73d39465540dfeec84b5f4af50a7db9466239077a13fbcb3b503b48306c89c0",
+  "source_groups": [
+    "pytorch/pytorch#104925",
+    "pytorch/pytorch#118092",
+    "pytorch/pytorch#147168",
+    "pytorch/pytorch#155121",
+    "pytorch/pytorch#19840",
+    "pytorch/pytorch#22049",
+    "pytorch/pytorch#27366",
+    "pytorch/pytorch#28743",
+    "pytorch/pytorch#29804",
+    "pytorch/pytorch#30599",
+    "pytorch/pytorch#33413",
+    "pytorch/pytorch#43259",
+    "pytorch/pytorch#44108",
+    "pytorch/pytorch#52181",
+    "pytorch/pytorch#52586",
+    "pytorch/pytorch#54771"
+  ],
+  "topic_families": [
+    "cuda-stream-synchronization",
+    "dataloader-iterable-sharding",
+    "ddp-unused-parameters",
+    "serialization",
+    "tensor-device-transfer"
+  ],
+  "evaluation_contract": {
+    "candidate_depth_per_retriever": 5,
+    "final_topk": 3,
+    "methods": [
+      "BM25",
+      "Dense",
+      "RRF",
+      "RRF+Reranker"
+    ],
+    "retrieval_metrics": [
+      "Recall@3",
+      "MRR@3",
+      "complete_evidence_hit@3"
+    ],
+    "insufficient_evidence_policy": "report separately; do not divide retrieval recall by zero",
+    "consumption_policy": "Record every test run. After examining results, this snapshot becomes consumed; further tuning requires a new untouched test batch."
+  },
+  "inputs_sha256": {
+    "configs/pytorch_docs_dataset_build_config_v3.json": "e5cd2e0f6a31d77a420324ccefd2648b514ceb51c75ad2ea7ac6e4e5e39a1046",
+    "data/eval/pytorch_docs_annotations_v3.jsonl": "3d6ff363b4de9b6c38a04207787ea7f25390ec7e20b00e01589d258c5bca5bcd",
+    "data/eval/pytorch_docs_eval_dev_v2.jsonl": "086fd600090d3816d105369e777e9ef0d52ae106063e60084dafa8d1819bcf4c",
+    "data/corpus/pytorch_docs_corpus_v2.jsonl": "b73d39465540dfeec84b5f4af50a7db9466239077a13fbcb3b503b48306c89c0",
+    "data/sources/pytorch_docs_sources_v2.jsonl": "cac2bcc9d2ca9ef9f41eb87f4e1811590ec914cdd9231896c160f0e0b58e41c6",
+    "data/raw/pytorch_docs_v3/issues/amp-dtype.json": "065d8a592b7be01a213e88c59ed3d5ea0ae8f8a3e6ad0a6da21f17e47a58b5b2",
+    "data/raw/pytorch_docs_v3/issues/cuda-stream-recording.json": "4f5738ff086d31246e6841e4b262254305a8e392ea8ebc37849d7fefd972ddb8",
+    "data/raw/pytorch_docs_v3/issues/cuda-stream-synchronization.json": "b63683829f407bceeda64e9600926b822224492025b4d696f637cc439873b5aa",
+    "data/raw/pytorch_docs_v3/issues/dataloader-worker-randomness.json": "7cfff1e8da4d6d5f0bd44a095f60524d4c63100c65c535b745a739755b2c1e3e",
+    "data/raw/pytorch_docs_v3/issues/detach-graph.json": "c3345b17bcd42cd07607c10cdcaee93c3c00dbfa3b2d6b1e4a3ee7666acfd18a",
+    "data/raw/pytorch_docs_v3/issues/iterable-dataset.json": "1bcb1f7362154e0c82da982fef025b940939e8a5a23a3bb0f98e16cdfc0569d0",
+    "data/raw/pytorch_docs_v3/issues/iterable-worker-count.json": "6bebb5805406b234969057acc82544129d6b51fa706cde7a6c770ad09cb91a12",
+    "data/raw/pytorch_docs_v3/issues/non-leaf-gradient.json": "7da250e5839719f2feb3b264fd9001013fca818d1293b37e96ef0fa624639d4f",
+    "data/raw/pytorch_docs_v3/issues/worker-initialization.json": "e3a10fa3d8f1cbcbe8da0a75deabd21b394b214b026c1201114cfa0089c5fa14",
+    "data/eval/pytorch_docs_eval_test_v2.jsonl": "1d59accd3aa9a42a4934432ff96b1d0f6ec881ca1f99a2b6a49a4a4a0cb79c8b",
+    "data/eval/pytorch_docs_test_freeze_v2.json": "8aae727a5b9e2026a6678c478c5fad63b2871217e5a12caab89e58ba2bad551f",
+    "data/sources/pytorch_docs_question_sources_v2.jsonl": "72ee39ca79dc836a38babc5c67b88d29bfde05e336a1f3af95559b7e2294f2f7"
+  },
+  "limitations": [
+    "Labels and bounded query paraphrases are assistant-generated and reviewed, not independently human-reviewed.",
+    "Public sources may appear in model pretraining; source splitting does not prove absence of pretraining contamination.",
+    "Evidence documents are shared retrieval knowledge, not held-out questions; this is not a document-disjoint evaluation."
+  ]
+}

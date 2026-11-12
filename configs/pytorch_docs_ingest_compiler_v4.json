@@ -1,0 +1,51 @@
+{
+  "version": "2.14",
+  "body_max_words": 180,
+  "overlap_words": 30,
+  "request_timeout_seconds": 25,
+  "request_interval_seconds": 0.25,
+  "max_page_bytes": 12000000,
+  "cache_dir": "data/raw/pytorch_docs_v4",
+  "output_corpus": "data/corpus/pytorch_docs_corpus_compiler_v4.jsonl",
+  "output_sources": "data/sources/pytorch_docs_sources_compiler_v4.jsonl",
+  "output_report": "reports/pytorch_docs_ingest_compiler_v4.json",
+  "discovery_policy": "Selected from links in cached official versioned documentation; exclude already collected pages. Diagnostic notes and distributed/CUDA/autograd/optimizer references prioritized.",
+  "pages": [
+    {
+      "source_id": "pt214-bulk-torch-compile-c8e5fd",
+      "path": "generated/torch.compile.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-load-90e195",
+      "path": "generated/torch.load.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-save-90f66e",
+      "path": "generated/torch.save.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-set-default-device-660e6d",
+      "path": "generated/torch.set_default_device.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-set-default-dtype-ee85c6",
+      "path": "generated/torch.set_default_dtype.html"
+    },
+    {
+      "source_id": "pt214-bulk-profiler-b352fb",
+      "path": "profiler.html"
+    },
+    {
+      "source_id": "pt214-bulk-tensor-view-ad6150",
+      "path": "tensor_view.html"
+    },
+    {
+      "source_id": "pt214-bulk-tensors-e80d17",
+      "path": "tensors.html"
+    },
+    {
+      "source_id": "pt214-bulk-torch-compiler-api-c65183",
+      "path": "torch.compiler_api.html"
+    }
+  ]
+}

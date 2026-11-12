@@ -1,0 +1,23 @@
+{
+  "cache_dir": "data/raw/pytorch_docs_v3/issues",
+  "per_page": 6,
+  "request_interval_seconds": 7,
+  "created_before": "2026-11-13",
+  "topics": {
+    "cuda-stream-synchronization": "CUDA stream synchronize in:title",
+    "dataloader-worker-randomness": "DataLoader seed in:title",
+    "dataloader-iterable-sharding": "IterableDataset duplicate in:body",
+    "amp-dtype": "autocast mismatch in:title",
+    "autograd-leaf-gradient": "grad None leaf in:body",
+    "autograd-detach": "detach memory in:title",
+    "cuda-stream-recording": "record_stream in:title",
+    "cuda-synchronization": "synchronize in:title",
+    "iterable-dataset": "IterableDataset in:title",
+    "worker-initialization": "worker_init_fn in:body",
+    "non-leaf-gradient": "non-leaf in:title",
+    "detach-graph": "detach in:title",
+    "tensor-grad-none": "\"grad\" \"None\" in:title",
+    "iterable-worker-count": "IterableDataset num_workers in:title",
+    "stream-result-correctness": "CUDA stream wrong in:title"
+  }
+}

@@ -1,6 +1,6 @@
 # 官方资料采集与分块流水线
 
-本轮从 PyTorch 2.14 的固定来源列表提取正文，形成新的独立语料。与旧的 20 条自行概括片段不同，新片段的 `content_kind` 为 `extracted_official_documentation`。
+本文用 v1 批次解释官方资料采集与分块方法；最新批量产物见 [v4 采集说明](../reports/pytorch_docs_collection_report_v4.md)。从 PyTorch 2.14 固定来源列表提取的片段，其 `content_kind` 为 `extracted_official_documentation`，与早期自行概括片段不同。
 
 ## 已运行产物
 

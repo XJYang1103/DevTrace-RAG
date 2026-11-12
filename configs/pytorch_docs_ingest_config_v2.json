@@ -1,0 +1,29 @@
+{
+  "version": "2.14",
+  "body_max_words": 180,
+  "overlap_words": 30,
+  "request_timeout_seconds": 40,
+  "request_interval_seconds": 0.5,
+  "max_page_bytes": 6000000,
+  "cache_dir": "data/raw/pytorch_docs_v2",
+  "output_corpus": "data/corpus/pytorch_docs_corpus_expansion_v2.jsonl",
+  "output_sources": "data/sources/pytorch_docs_sources_expansion_v2.jsonl",
+  "output_report": "reports/pytorch_docs_ingest_report_v2.json",
+  "pages": [
+    {"source_id":"pt214-doc-data","path":"data.html"},
+    {"source_id":"pt214-doc-amp","path":"amp.html"},
+    {"source_id":"pt214-doc-randomness","path":"notes/randomness.html"},
+    {"source_id":"pt214-doc-serialization","path":"notes/serialization.html"},
+    {"source_id":"pt214-doc-ddp","path":"notes/ddp.html"},
+    {"source_id":"pt214-doc-numerical-accuracy","path":"notes/numerical_accuracy.html"},
+    {"source_id":"pt214-api-tensor-backward","path":"generated/torch.Tensor.backward.html"},
+    {"source_id":"pt214-api-autograd-grad","path":"generated/torch.autograd.grad.html"},
+    {"source_id":"pt214-api-tensor-to","path":"generated/torch.Tensor.to.html"},
+    {"source_id":"pt214-api-tensor-pin-memory","path":"generated/torch.Tensor.pin_memory.html"},
+    {"source_id":"pt214-api-module","path":"generated/torch.nn.Module.html"},
+    {"source_id":"pt214-api-ddp","path":"generated/torch.nn.parallel.DistributedDataParallel.html"},
+    {"source_id":"pt214-api-cuda-synchronize","path":"generated/torch.cuda.synchronize.html"},
+    {"source_id":"pt214-api-cuda-stream","path":"generated/torch.cuda.Stream_class.html"},
+    {"source_id":"pt214-api-cuda-event","path":"generated/torch.cuda.Event.html"}
+  ]
+}

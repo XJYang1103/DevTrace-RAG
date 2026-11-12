@@ -1,0 +1,85 @@
+{
+  "status": "complete",
+  "requested_pages": 9,
+  "successful_pages": 9,
+  "failed_pages": 0,
+  "chunk_count": 75,
+  "duplicates_removed": 0,
+  "duplicates": [],
+  "fetch_counts": {
+    "network": 9
+  },
+  "failures": [],
+  "chunk_words": {
+    "min": 22,
+    "max": 180,
+    "mean": 147.0
+  },
+  "chunks_with_code": 13,
+  "chunks_with_split_blocks": 0,
+  "config": {
+    "version": "2.14",
+    "body_max_words": 180,
+    "overlap_words": 30,
+    "request_timeout_seconds": 25,
+    "request_interval_seconds": 0.25,
+    "max_page_bytes": 12000000,
+    "cache_dir": "data/raw/pytorch_docs_v4",
+    "output_corpus": "data/corpus/pytorch_docs_corpus_compiler_v4.jsonl",
+    "output_sources": "data/sources/pytorch_docs_sources_compiler_v4.jsonl",
+    "output_report": "reports/pytorch_docs_ingest_compiler_v4.json",
+    "discovery_policy": "Selected from links in cached official versioned documentation; exclude already collected pages. Diagnostic notes and distributed/CUDA/autograd/optimizer references prioritized.",
+    "pages": [
+      {
+        "source_id": "pt214-bulk-torch-compile-c8e5fd",
+        "path": "generated/torch.compile.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-load-90e195",
+        "path": "generated/torch.load.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-save-90f66e",
+        "path": "generated/torch.save.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-set-default-device-660e6d",
+        "path": "generated/torch.set_default_device.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-set-default-dtype-ee85c6",
+        "path": "generated/torch.set_default_dtype.html"
+      },
+      {
+        "source_id": "pt214-bulk-profiler-b352fb",
+        "path": "profiler.html"
+      },
+      {
+        "source_id": "pt214-bulk-tensor-view-ad6150",
+        "path": "tensor_view.html"
+      },
+      {
+        "source_id": "pt214-bulk-tensors-e80d17",
+        "path": "tensors.html"
+      },
+      {
+        "source_id": "pt214-bulk-torch-compiler-api-c65183",
+        "path": "torch.compiler_api.html"
+      }
+    ]
+  },
+  "offline": false,
+  "config_sha256": "9073be2348dfe4d07b5454d427320298075211b2d73cab7f7afbc08c3c7d9ef2",
+  "script_sha256": "b37c302f189a5fc224f6e882876393f84af5797f3d97340458b2a3f17c1bd220",
+  "output_sha256": {
+    "data\\corpus\\pytorch_docs_corpus_compiler_v4.jsonl": "e7dcbb1ed766c99b8fb51cd12439c967c8ae2e0c185a618e3982e5096580b2db",
+    "data\\sources\\pytorch_docs_sources_compiler_v4.jsonl": "f3055d31127de2a80c66a87c6351fcd8f84cdc81f94325bc7bcc9e3f3e7dfc3d"
+  },
+  "review_status": "machine_checks_passed_not_query_evidence_annotation",
+  "notes": [
+    "word counts are whitespace words, not model tokens",
+    "raw and extracted full text remains local",
+    "exact body deduplication only; no semantic deduplication",
+    "old corpora, indexes and evaluation files are unchanged"
+  ]
+}
