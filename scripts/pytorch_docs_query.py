@@ -207,6 +207,7 @@ def main():
     parser.add_argument("--cuda-version", help="用户显式提供的 CUDA 版本，保留原文，不推断与驱动的关系")
     parser.add_argument("--target-os", help="用户故障环境的操作系统")
     parser.add_argument("--target-gpu", help="用户故障环境的 GPU 型号，与 --device 无关")
+    parser.add_argument("--extract-environment", action="store_true", help="从当前问题提取显式环境并保留原文依据；需要一次上下文分析 API")
     parser.add_argument("--session", help="历史会话的记录的路径；继承环境并为追问补全上下文")
     parser.add_argument("--history-turns", type=int, default=3, help="会话保留最近几轮，范围 1 到 5")
     parser.add_argument("--model-path", help="可选：覆盖本地 Embedding 模型目录，仅用于相同模型的路径迁移")
@@ -239,16 +240,19 @@ def main():
         parser.error("history-turns 应在 1 到 5 之间。")
     session_path = (root / args.session).resolve() if args.session else None
     session = None
-    if session_path:
-        if output is None or session_path == output.resolve():
+    supplied_environment = {"pytorch_version": args.pytorch_version, "cuda_version": args.cuda_version,
+                            "os": args.target_os, "gpu": args.target_gpu}
+    if session_path or args.extract_environment:
+        if session_path and (output is None or session_path == output.resolve()):
             parser.error("会话模式需 --output 保存每轮记录，且会话文件不能与输出文件相同。")
         sys.path.insert(0, str(root / "src"))
         from devtrace.conversation import load_session, merge_environment, rewrite_question, save_session
-        session = load_session(session_path, args.history_turns)
-        environment = merge_environment(session["user_environment"], {
-            "pytorch_version": args.pytorch_version, "cuda_version": args.cuda_version,
-            "os": args.target_os, "gpu": args.target_gpu,
-        })
+        session = load_session(session_path, args.history_turns) if session_path else None
+        previous_environment = session["user_environment"] if session else {}
+
+    # （1）调用src\devtrace\conversation.py的merge
+    # 合并历史对话信息和当前命令行读入的环境信息
+        environment = merge_environment(previous_environment, supplied_environment)
     local_config = root / "configs/local_models.json"
     local_models = json.loads(local_config.read_text(encoding="utf-8")) if local_config.exists() else {}
     reranker_location = args.reranker_path or (local_models.get("reranker_model_path") if args.rerank else None)
@@ -270,25 +274,39 @@ def main():
         parser.error("要求 1 ≤ topk ≤ candidate-depth ≤ 语料条数。")
     merge_topk = min(2 * args.candidate_depth, settings["count"]) if reranker_path else args.topk
 
-# 用历史记录补全后的retrieval_query，先默认使用原问题：
+# 0.用历史记录补全后的retrieval_query当做问题，先默认使用原问题：
     retrieval_query, rewrite = args.query, None
-    if session and session["turns"]:
+    if (session and session["turns"]) or args.extract_environment:
         from pytorch_docs_generate import generate_answer, load_api_settings
         api_settings = load_api_settings(root)
-        rewrite = rewrite_question(args.query, session["turns"], environment,
-            lambda messages: generate_answer(messages, api_settings, max_tokens=512, trace=False))
+        history = session["turns"] if session else []
+        rewrite = rewrite_question(args.query, history, environment,
+            lambda messages: generate_answer(messages, api_settings,
+                max_tokens=768 if args.extract_environment else 512, trace=False),
+            extract_environment=args.extract_environment)
+        if args.extract_environment:
+
+    # （2）第二次调用src\devtrace\conversation.py的merge
+    # 从用户的问题里面找到环境信息，更新到环境信息里面
+            environment = merge_environment(previous_environment, supplied_environment, rewrite["environment_updates"])
+            for key, observation in rewrite["environment_updates"].items():
+                if environment["field_sources"][key] == "current_cli":
+                    print(f"环境字段 {key} 使用命令行值 {environment[key]}；原文提取值 {observation['value']} 未覆盖。")
         if rewrite["needs_clarification"]:
             payload = {"status": "needs_clarification", "query": args.query,
-                       "user_environment": environment, "conversation": rewrite,
-                       "clarification": rewrite["clarification"]}
-            output.parent.mkdir(parents=True, exist_ok=True)
-            with output.open("x", encoding="utf-8") as file:
-                json.dump(payload, file, ensure_ascii=False, indent=2)
-            save_session(session_path, session, environment, args.query,
-                         rewrite["clarification"], output, args.history_turns)
+                        "user_environment": environment, "conversation": rewrite,
+                        "clarification": rewrite["clarification"]}
+            if output:
+                output.parent.mkdir(parents=True, exist_ok=True)
+                with output.open("x", encoding="utf-8") as file:
+                    json.dump(payload, file, ensure_ascii=False, indent=2)
+            if session_path:
+                save_session(session_path, session, environment, args.query,
+                            rewrite["clarification"], output, args.history_turns)
             print("需要澄清：", rewrite["clarification"])
             print("运行记录：", output)
             return
+    # retrieval_query经过把代词补充成历史上下文或用户提供信息后的问题
         retrieval_query = rewrite["standalone_query"]
         print("独立检索问题：", retrieval_query)
 
@@ -369,9 +387,9 @@ def main():
                     "candidate_depth": args.candidate_depth, "topk": args.topk,
                     "documents": documents, "rrf_scores": selected_rrf_scores,
                     "messages": messages}
-        if session_path:
-            payload["conversation"] = {"session_path": str(session_path),
-                "history_turns_used": len(session["turns"]), "query_rewrite": rewrite}
+        if session_path or rewrite:
+            payload["conversation"] = {"session_path": str(session_path) if session_path else None,
+                "history_turns_used": len(session["turns"]) if session else 0, "query_rewrite": rewrite}
         if reranking:
             payload["reranking"] = reranking
             print(f"Reranker：{reranking['candidate_count']} 条候选 → {len(documents)} 条最终证据。")

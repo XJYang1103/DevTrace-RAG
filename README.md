@@ -33,7 +33,7 @@ python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --generate --query
 
 调用路线：`pytorch_docs_query.py` 检索 → `pytorch_docs_generate.complete_context()` → `pytorch_docs_answer_schema.py` 规则与字段校验 → `pytorch_docs_check_citations.check_citations()` → 保存完整记录。例：`generation.structured_output.status=answered` 时展示正文；`insufficient_evidence` 时展示缺失资料。
 
-不加 `--generate` 仍只检索。`--trace` 可选，仅追踪最终回答的生成链，不包含之前的检索或追问改写。默认关闭追踪。API 失败时指定输出路径可保留已检索证据，供单独生成脚本继续使用。编号和格式检查不能代替事实或证据审核；自动环境提取、兼容性判定与交互式常驻服务尚待实现。
+不加 `--generate` 不生成最终回答；有会话历史或加 `--extract-environment` 时，上下文分析仍需 API。`--trace` 可选，仅追踪最终回答的生成链，不包含之前的检索或上下文分析。默认关闭追踪。API 失败时指定输出路径可保留已检索证据，供单独生成脚本继续使用。编号和格式检查不能代替事实或证据审核；兼容性判定与交互式常驻服务尚待实现。
 
 ### 多轮会话
 
@@ -44,7 +44,7 @@ python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --rerank --generat
 python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --rerank --generate --session results/devtrace_sessions/memory.json --query "那 empty_cache() 能把它们都释放掉吗？" --output results/devtrace_queries/memory_turn2.json
 ```
 
-第一轮可加真实的环境参数；第二轮不重复填写，继承已有值。当前 CLI 显式提供的字段覆盖旧值，显式传 `unknown` 可清除某一字段。换排查对象时使用新的 session 文件，避免继承旧环境。会话不自动从自然语言提取环境。
+第一轮可加真实的环境参数；第二轮不重复填写，继承已有值。当前 CLI 显式提供的字段覆盖旧值，显式传 `unknown` 可清除某一字段。换排查对象时使用新的 session 文件，避免继承旧环境。默认不从自然语言提取环境；需要时加 `--extract-environment`。
 
 输入：当前问题、会话 JSON、现有索引与模型。路线：`pytorch_docs_query.py` → `src/devtrace/conversation.py` 读取环境与近期对话 → 有历史时调用已有生成 API 改写独立查询 → 原有检索、重排、带版本提示的生成 → 每轮结果 JSON + 更新会话 JSON。
 
@@ -55,6 +55,20 @@ python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --rerank --generat
 第一轮正常只调用一次回答 API；有历史时多一次改写 API（即使不加 --generate，追问改写也需要 API）。指代不明确时返回 needs_clarification，保存澄清内容，不勉强检索或给出答案。改写失败时停止、不自动重试，原会话不变；后续生成或校验失败保存当轮记录但不追加会话。会话文件会有意更新，普通输出文件不覆盖；不要并行写同一个会话。当前仍是每轮启动一次命令，模型会重新加载，不是常驻聊天服务。
 
 阅读重点：`conversation.py` 的 `merge_environment()` 与 `rewrite_question()`，以及入口中的 `retrieval_query`。
+
+### 从问题中提取显式环境
+
+```powershell
+python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --rerank --generate --extract-environment --session results/devtrace_sessions/new_issue.json --query "我使用 PyTorch 2.7.1+cu118，系统是 Windows。memory_allocated() 与 memory_reserved() 有什么区别？" --output results/devtrace_queries/environment_from_message.json
+```
+
+以上版本仅为输入示例，应替换成真实环境。输入是用户当前原话，环境提取与查询改写共用一次 API 分析：`rewrite_question()` → 附原文的 environment_updates → 本地检查原文与提取值确实存在 → `merge_environment()` → 版本提示与生成 → 当轮结果及会话文件。
+
+优先级：当前 CLI 参数 > 当前问题提取值 > 会话旧值 > unknown。`user_environment.field_sources` 记录 current_cli / current_message / session / unknown；`field_evidence` 保存提取依据。例：PyTorch 值为 2.7.1+cu118，依据可为“PyTorch 2.7.1+cu118”；不据此推断 CUDA=11.8。没有提及的字段不更新。不把本机环境当用户环境。
+
+新会话开启提取时增加一次分析调用；已有历史时复用原本的改写调用，不再额外增加。分析输出字段有原文不代表语义必然正确（仍可能标错字段或误读否定），格式检查不替代语义审核。自然语言冲突不应猜测，Prompt 要求先澄清；CLI 与提取冲突时程序明确优先 CLI 并提示。仅接收本轮原文，历史回答不能作为提取依据。
+
+阅读重点：`conversation.py` 的 EnvironmentObservation、`rewrite_question()` 末尾的原文检查、`merge_environment()` 新增 extracted 分支。
 
 ### 用户环境与文档版本提示
 
