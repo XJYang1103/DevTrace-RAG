@@ -98,12 +98,28 @@ evidence = [
     "[2] .....
 
 """
+
+# 1.用户环境检查
 def assess_environment(documents, environment):
-    """显式用户环境 dict → 逐条文档版本提示；不推断跨版本兼容性。"""
+    """显式用户环境 dict → 逐条文档版本提示；不推断跨版本兼容性。
+
+    series("2.5.1")        # (2, 5)  
+    series("v2.14.0")      # (2, 14)  主版本是2，次版本是14
+    series(" 2.5.1+cu121 ")  # (2, 5)
+    series("unknown")      # None
+    
+    """
+    #提取“主版本、次版本”  
     def series(value):
         match = re.match(r"^v?(\d+)\.(\d+)(?:[.+-]|$)", value.strip())
         return tuple(map(int, match.groups())) if match else None
 
+    """
+    如果target取不到pytorch_version，就返回unknown，target_series=None
+    所以：
+        elif not target_series or not series(version):
+        表示pytorch_version提取要成功，且主次版本要一样才行
+    """
     target = environment.get("pytorch_version", "unknown")
     target_series = series(target)
     checks = []
@@ -111,8 +127,10 @@ def assess_environment(documents, environment):
         version = str(document.get("software_version", "unknown"))
         if target == "unknown":
             status = "user_version_unknown"
+#   
         elif not target_series or not series(version):
             status = "version_unverified"
+
         elif target_series == series(version):
             status = "same_documentation_series_not_verified"
         else:
@@ -124,6 +142,7 @@ def assess_environment(documents, environment):
             "scope": "pytorch_major_minor_comparison_only_no_filter_or_compatibility_proof"}
 
 
+# 2.创建llm的提示词的，message构建
 def build_messages(query, documents, environment=None, version_check=None):
     evidence = []
     for number, document in enumerate(documents, 1): 
@@ -142,6 +161,8 @@ def build_messages(query, documents, environment=None, version_check=None):
         )},
         {"role": "user", "content": "问题：\n" + query + "\n\n参考证据：\n\n" + "\n\n".join(evidence)},
     ]
+
+    # 见results\devtrace_queries\memory_difference_with_environment.json 的messages片段
     if environment is not None:
         messages[0]["content"] += (
             "用户环境由下面的显式字段提供，unknown 表示未知；运行本助手的设备不是用户故障环境。"
@@ -186,6 +207,8 @@ def main():
     parser.add_argument("--cuda-version", help="用户显式提供的 CUDA 版本，保留原文，不推断与驱动的关系")
     parser.add_argument("--target-os", help="用户故障环境的操作系统")
     parser.add_argument("--target-gpu", help="用户故障环境的 GPU 型号，与 --device 无关")
+    parser.add_argument("--session", help="历史会话的记录的路径；继承环境并为追问补全上下文")
+    parser.add_argument("--history-turns", type=int, default=3, help="会话保留最近几轮，范围 1 到 5")
     parser.add_argument("--model-path", help="可选：覆盖本地 Embedding 模型目录，仅用于相同模型的路径迁移")
     parser.add_argument("--reranker-path", help="可选的本地 Reranker 目录；先召回候选并集，再重排选 topk")
     parser.add_argument("--output", help="可选：保存证据与 messages 的 JSON 路径，不覆盖已有文件")
@@ -199,11 +222,10 @@ def main():
     
     args = parser.parse_args()
     environment = {"pytorch_version": (args.pytorch_version or "").strip() or "unknown",
-                   "cuda_version": (args.cuda_version or "").strip() or "unknown",
-                   "os": (args.target_os or "").strip() or "unknown",
-                   "gpu": (args.target_gpu or "").strip() or "unknown",
-                   "provenance": "explicit_cli_fields_no_automatic_detection"}
-
+                    "cuda_version": (args.cuda_version or "").strip() or "unknown",
+                    "os": (args.target_os or "").strip() or "unknown",
+                    "gpu": (args.target_gpu or "").strip() or "unknown",
+                    "provenance": "explicit_cli_fields_no_automatic_detection"}
 
     if not args.query.strip():
         parser.error("问题不能为空。")
@@ -213,6 +235,20 @@ def main():
     output = root / args.output if args.output else None
     if output and output.exists():
         parser.error("输出文件已存在，请使用新路径。")
+    if not 1 <= args.history_turns <= 5:
+        parser.error("history-turns 应在 1 到 5 之间。")
+    session_path = (root / args.session).resolve() if args.session else None
+    session = None
+    if session_path:
+        if output is None or session_path == output.resolve():
+            parser.error("会话模式需 --output 保存每轮记录，且会话文件不能与输出文件相同。")
+        sys.path.insert(0, str(root / "src"))
+        from devtrace.conversation import load_session, merge_environment, rewrite_question, save_session
+        session = load_session(session_path, args.history_turns)
+        environment = merge_environment(session["user_environment"], {
+            "pytorch_version": args.pytorch_version, "cuda_version": args.cuda_version,
+            "os": args.target_os, "gpu": args.target_gpu,
+        })
     local_config = root / "configs/local_models.json"
     local_models = json.loads(local_config.read_text(encoding="utf-8")) if local_config.exists() else {}
     reranker_location = args.reranker_path or (local_models.get("reranker_model_path") if args.rerank else None)
@@ -234,6 +270,28 @@ def main():
         parser.error("要求 1 ≤ topk ≤ candidate-depth ≤ 语料条数。")
     merge_topk = min(2 * args.candidate_depth, settings["count"]) if reranker_path else args.topk
 
+# 用历史记录补全后的retrieval_query，先默认使用原问题：
+    retrieval_query, rewrite = args.query, None
+    if session and session["turns"]:
+        from pytorch_docs_generate import generate_answer, load_api_settings
+        api_settings = load_api_settings(root)
+        rewrite = rewrite_question(args.query, session["turns"], environment,
+            lambda messages: generate_answer(messages, api_settings, max_tokens=512, trace=False))
+        if rewrite["needs_clarification"]:
+            payload = {"status": "needs_clarification", "query": args.query,
+                       "user_environment": environment, "conversation": rewrite,
+                       "clarification": rewrite["clarification"]}
+            output.parent.mkdir(parents=True, exist_ok=True)
+            with output.open("x", encoding="utf-8") as file:
+                json.dump(payload, file, ensure_ascii=False, indent=2)
+            save_session(session_path, session, environment, args.query,
+                         rewrite["clarification"], output, args.history_turns)
+            print("需要澄清：", rewrite["clarification"])
+            print("运行记录：", output)
+            return
+        retrieval_query = rewrite["standalone_query"]
+        print("独立检索问题：", retrieval_query)
+
     # 临时副本处理 Windows 中文路径；只加载索引，不重新建索引或编码文档。
     with tempfile.TemporaryDirectory(prefix="devtrace_query_") as temp, ExitStack() as resources:
         staged = Path(temp) / "index"
@@ -246,8 +304,7 @@ def main():
 
         common = {"corpus_path": str(staged / "corpus.jsonl"),
                     "retrieval_topk": args.candidate_depth, "silent_retrieval": True}
-        # ntries 是一份配置列表，告诉 FlashRAG 要创建哪两路检索器：
-
+        # entries 是一份配置列表，告诉 FlashRAG 要创建哪两路检索器：
         entries = [
             {**common, "retrieval_method": "bm25", "index_path": str(staged / "bm25"), "bm25_backend": "bm25s"},
             {**common, "retrieval_method": "m3", "index_path": str(staged / "dense.faiss"),
@@ -260,9 +317,8 @@ def main():
             "multi_retriever_setting": {"merge_method": "rrf", "topk": merge_topk, "retriever_list": entries},
         })
 
-# 调用Flashrag
+# 1.调用Flashrag组件构建索引，bm25,dense，rrf
         retriever = get_retriever(config)
-
 
         bm25, dense = retriever.retriever_list
         for array in bm25.searcher.scores.values():
@@ -274,33 +330,30 @@ def main():
             raise ValueError("FAISS 数量或维度不匹配。")
         dense.encoder.model.max_seq_length = settings["max_seq_length"]
         dense.encoder.model.to(args.device)
-        query_length = len(dense.encoder.model.tokenizer(args.query, truncation=False)["input_ids"])
+        query_length = len(dense.encoder.model.tokenizer(retrieval_query, truncation=False)["input_ids"])
         if query_length > settings["max_seq_length"]:
             raise ValueError("问题超过编码上限，请缩短问题；当前入口不静默截断。")
 
-
-
+        # BM25、Dense 和 RRF 的处理，都封装在 retriever.batch_search() 内部。 
         # list[str] → 两个二维列表，各为 1 个问题 × topk 条结果。
-        """
-        ************
-        BM25、Dense 和 RRF 的处理，都封装在 retriever.batch_search() 内部。   
-        *************
-        """
-        results, scores = retriever.batch_search([args.query], return_score=True)
+        results, scores = retriever.batch_search([retrieval_query], return_score=True)
         documents = results[0] #传入第一个问题检索出来的相关文本
         selected_rrf_scores = [float(score) for score in scores[0]]
         reranking = None
 
-        # Rerank，引用src的组件
+# 2.Rerank，引用src的组件
         if reranker_path:
             sys.path.insert(0, str(root / "src"))
             from devtrace.retrieval.reranker import rerank_documents
             
             documents, selected_rrf_scores, reranking = rerank_documents(
-                args.query, documents, selected_rrf_scores, reranker_path, args.device, args.topk,
+                retrieval_query, documents, selected_rrf_scores, reranker_path, args.device, args.topk,
             )
         version_check = assess_environment(documents, environment)
         messages = build_messages(args.query, documents, environment, version_check)
+        if rewrite:
+            messages[0]["content"] += "独立问题仅用于补全本轮指代，不是证据；历史回答不作为本轮事实或引用来源。"
+            messages[1]["content"] += "\n\n本轮追问的独立表达（仅用于理解意图）：\n" + retrieval_query
 
         # 去掉框架临时运行路径，保存可在后续使用的语料位置。
         documents = [dict(document, corpus_path=str((index_dir / "corpus.jsonl").resolve()))
@@ -309,12 +362,16 @@ def main():
 
         payload = {"status": "retrieved_context_only_not_generated_or_support_verified",
                     "query": args.query, "index_dir": args.index_dir,
+                    "retrieval_query": retrieval_query,
                     "corpus_sha256": settings["corpus_sha256"],
                     "embedding_model_path": str(embedding_path),
                     "user_environment": environment, "version_check": version_check,
                     "candidate_depth": args.candidate_depth, "topk": args.topk,
                     "documents": documents, "rrf_scores": selected_rrf_scores,
                     "messages": messages}
+        if session_path:
+            payload["conversation"] = {"session_path": str(session_path),
+                "history_turns_used": len(session["turns"]), "query_rewrite": rewrite}
         if reranking:
             payload["reranking"] = reranking
             print(f"Reranker：{reranking['candidate_count']} 条候选 → {len(documents)} 条最终证据。")
@@ -328,11 +385,10 @@ def main():
             print("用户 PyTorch 版本未知；回答不得默认与文档版本一致。")
 
 
-
-# 命令带 --generate 才进入这里
-# 刚才已经调用Flashrag得到了RRF融合之后的检索出来的文档docs
-# 调用pytorch_docs_generate.py，调用llm生成回答
-#
+# 3.形成统一的RAG接口，让pytorch_docs_generate.py也加到query.py里面
+        # 命令带 --generate 才进入这里
+        # 刚才已经调用Flashrag得到了RRF融合之后的检索出来的文档docs
+        # 调用pytorch_docs_generate.py，调用llm生成回答
         if args.generate:
             from pytorch_docs_generate import complete_context
             try:
@@ -364,6 +420,11 @@ def main():
             print("\n" + messages[1]["content"])
         if payload["status"] in {"generation_failed", "schema_validation_failed", "citation_validation_failed"}:
             raise SystemExit(payload.get("generation_error", "生成结果校验失败；请查看运行记录。"))
+        if session_path:
+            decision = payload.get("generation", {}).get("structured_output", {})
+            assistant = decision.get("answer") or "; ".join(decision.get("missing_information", []))
+            save_session(session_path, session, environment, args.query, assistant, output, args.history_turns)
+            print("会话已更新：", session_path)
 
 
 if __name__ == "__main__":

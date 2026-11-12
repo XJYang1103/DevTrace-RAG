@@ -33,7 +33,28 @@ python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --generate --query
 
 调用路线：`pytorch_docs_query.py` 检索 → `pytorch_docs_generate.complete_context()` → `pytorch_docs_answer_schema.py` 规则与字段校验 → `pytorch_docs_check_citations.check_citations()` → 保存完整记录。例：`generation.structured_output.status=answered` 时展示正文；`insufficient_evidence` 时展示缺失资料。
 
-不加 `--generate` 仍只检索。`--trace` 可选，仅追踪生成链，不包含之前的检索。默认关闭追踪。API 失败时指定输出路径可保留已检索证据，供单独生成脚本继续使用。编号和格式检查不能代替事实或证据审核；自动环境提取、兼容性判定与多轮交互尚待实现。
+不加 `--generate` 仍只检索。`--trace` 可选，仅追踪最终回答的生成链，不包含之前的检索或追问改写。默认关闭追踪。API 失败时指定输出路径可保留已检索证据，供单独生成脚本继续使用。编号和格式检查不能代替事实或证据审核；自动环境提取、兼容性判定与交互式常驻服务尚待实现。
+
+### 多轮会话
+
+同一问题连续排查时，使用相同 `--session` 文件；各轮 `--output` 仍使用新路径。
+
+```powershell
+python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --rerank --generate --session results/devtrace_sessions/memory.json --query "What is the difference between memory_allocated() and memory_reserved() in PyTorch?" --output results/devtrace_queries/memory_turn1.json
+python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --rerank --generate --session results/devtrace_sessions/memory.json --query "那 empty_cache() 能把它们都释放掉吗？" --output results/devtrace_queries/memory_turn2.json
+```
+
+第一轮可加真实的环境参数；第二轮不重复填写，继承已有值。当前 CLI 显式提供的字段覆盖旧值，显式传 `unknown` 可清除某一字段。换排查对象时使用新的 session 文件，避免继承旧环境。会话不自动从自然语言提取环境。
+
+输入：当前问题、会话 JSON、现有索引与模型。路线：`pytorch_docs_query.py` → `src/devtrace/conversation.py` 读取环境与近期对话 → 有历史时调用已有生成 API 改写独立查询 → 原有检索、重排、带版本提示的生成 → 每轮结果 JSON + 更新会话 JSON。
+
+结果保留 `query`（原始追问）、`retrieval_query`（实际检索问题）、`conversation.query_rewrite`（改写及用量）、`user_environment`。如追问中的“它们”被补全为 allocated/reserved，改写只明确问题，不应提前给出能否释放的结论。语义正确性仍需审核。
+
+默认最多保留最近 3 轮，可用 `--history-turns 1` 至 `5` 调整；每轮问题最多保留 1600 字符、历史回答最多 2400 字符，截取标志记录在会话中。完整内容仍在每轮输出文件。历史回答只帮助理解指代，不是本轮证据；最终引用只指向本轮 documents。
+
+第一轮正常只调用一次回答 API；有历史时多一次改写 API（即使不加 --generate，追问改写也需要 API）。指代不明确时返回 needs_clarification，保存澄清内容，不勉强检索或给出答案。改写失败时停止、不自动重试，原会话不变；后续生成或校验失败保存当轮记录但不追加会话。会话文件会有意更新，普通输出文件不覆盖；不要并行写同一个会话。当前仍是每轮启动一次命令，模型会重新加载，不是常驻聊天服务。
+
+阅读重点：`conversation.py` 的 `merge_environment()` 与 `rewrite_question()`，以及入口中的 `retrieval_query`。
 
 ### 用户环境与文档版本提示
 
