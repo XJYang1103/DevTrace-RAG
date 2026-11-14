@@ -47,7 +47,7 @@ answer + 原始 context + message
 
 
 
-def generate_answer(messages, settings, max_tokens=1024, trace=False, structured=False, document_count=None):
+def generate_answer(messages, settings, max_tokens=1024, trace=False, structured=False, document_count=None, json_mode=False):
     """list[dict] → dict；只发送问题、提示词和已选证据，不发送整个语料库。"""
     try:
         from langchain_core.output_parsers import StrOutputParser
@@ -75,6 +75,7 @@ def generate_answer(messages, settings, max_tokens=1024, trace=False, structured
         api_key=settings["PARATERA_API_KEY"], base_url=settings["PARATERA_BASE_URL"].rstrip("/"),
         temperature=0, timeout=90, max_retries=0, max_tokens=max_tokens,
         use_responses_api=False, extra_body={"enable_thinking": False},
+        model_kwargs={"response_format": {"type": "json_object"}} if structured or json_mode else {},
     )
     chain = prompt | llm
 
@@ -104,6 +105,7 @@ def generate_answer(messages, settings, max_tokens=1024, trace=False, structured
 # 不加 --structured，就沿用普通消息；加了才追加结构化要求   
     if structured:
         from pytorch_docs_answer_schema import parse_decision
+        result["output_contract"] = "three_states_v4_answer_with_optional_followup"
         result.update({"raw_output": answer, "effective_messages": effective_messages})
         try:
             if metadata.get("finish_reason") == "length":

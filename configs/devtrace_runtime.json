@@ -1,0 +1,13 @@
+{
+  "index_dir": "indexes/pytorch_docs_v4",
+  "use_fp16_on_cuda": true,
+  "retrieval_batch_size": 2,
+  "reranker_max_length": 1536,
+  "reranker_batch_size": 1,
+  "generation_max_tokens": 1536,
+  "candidate_depth": 20,
+  "evidence_assembly": true,
+  "assembly_policy": "ranked6",
+  "context_limit": 6,
+  "context_token_budget": 4096
+}

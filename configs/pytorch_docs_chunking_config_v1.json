@@ -1,0 +1,14 @@
+{
+  "scope": "preparation_development_only_not_retrieval_evaluation",
+  "corpus": "data/corpus/pytorch_docs_corpus_v4.jsonl",
+  "sources": "data/sources/pytorch_docs_sources_v4.jsonl",
+  "evaluation": "data/eval/pytorch_docs_eval_dev_v4.jsonl",
+  "window_tokens": 512,
+  "overlap_tokens": 64,
+  "section_policy": "flatten_page_keep_title_and_heading_text_fixed_window",
+  "output_dir": "results/pytorch_docs_chunking_v1",
+  "output_corpus": "data/corpus/pytorch_docs_chunking_fixed_v1.jsonl",
+  "output_anchors": "data/eval/pytorch_docs_chunking_anchors_v1.jsonl",
+  "evaluation_policy": "Source text anchors require reviewed reassociation; overlapping chunk IDs are candidates, not automatically relevant gold. Freeze question scope and evidence requirements across strategies.",
+  "comparison_controls": ["same cached page bytes", "same embedding model and query set", "same retrieval parameters", "report both fixed K and equal document token budget", "no assembly in first chunking comparison", "do not use consumed test to tune"]
+}

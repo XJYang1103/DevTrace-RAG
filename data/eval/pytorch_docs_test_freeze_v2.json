@@ -1,6 +1,6 @@
 {
   "created_at": "2026-11-12T07:51:08.144921+00:00",
-  "status": "reserved_not_evaluated",
+  "status": "consumed_via_descendant",
   "test_retrieval_runs": 0,
   "test_file": "data/eval/pytorch_docs_eval_test_v2.jsonl",
   "test_sha256": "1d59accd3aa9a42a4934432ff96b1d0f6ec881ca1f99a2b6a49a4a4a0cb79c8b",
@@ -60,5 +60,16 @@
     "Labels and bounded query paraphrases are assistant-generated and reviewed, not independently human-reviewed.",
     "Public sources may appear in model pretraining; source splitting does not prove absence of pretraining contamination.",
     "Evidence documents are shared retrieval knowledge, not held-out questions; this is not a document-disjoint evaluation."
-  ]
+  ],
+  "consumed_by_release": "pytorch_docs_release_v1",
+  "observed_source_groups": [
+    "pytorch/pytorch#118092",
+    "pytorch/pytorch#155121",
+    "pytorch/pytorch#19840",
+    "pytorch/pytorch#22049",
+    "pytorch/pytorch#43259",
+    "pytorch/pytorch#52181",
+    "pytorch/pytorch#52586"
+  ],
+  "own_index_retrieval_not_run": true
 }

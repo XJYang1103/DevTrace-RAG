@@ -4,7 +4,8 @@ from pathlib import Path
 from time import perf_counter
 
 
-def rerank_documents(query, documents, rrf_scores, model_path, device, topk, max_length=1024, model=None):
+def rerank_documents(query, documents, rrf_scores, model_path, device, topk, max_length=1024, model=None,
+                     use_fp16=False, batch_size=4):
     """str + list[dict] + 分数 → 最终文档、对应 RRF 分数、重排记录。"""
     import numpy as np
     import torch
@@ -22,7 +23,8 @@ def rerank_documents(query, documents, rrf_scores, model_path, device, topk, max
         model = CrossEncoder(str(path), device=device,
                         max_length=max_length,
                         activation_fn=torch.nn.Identity(), trust_remote_code=False,
-                        local_files_only=True)
+                        local_files_only=True,
+                        model_kwargs={"torch_dtype": torch.float16 if use_fp16 and device == "cuda" else torch.float32})
 
     # 1.把输入的docs(已经检索到的文档)，每个都加上同一个问题query
     pairs = [(query, document["contents"]) for document in documents]
@@ -34,7 +36,7 @@ def rerank_documents(query, documents, rrf_scores, model_path, device, topk, max
 
     # 2.每对文本得到一个分数
     # 用另一个模型重新计算分数，排序
-    scores = np.asarray(model.predict(pairs, batch_size=4, show_progress_bar=False,
+    scores = np.asarray(model.predict(pairs, batch_size=batch_size, show_progress_bar=False,
     convert_to_numpy=True), 
     dtype=float)
 

@@ -1,0 +1,17 @@
+{
+  "run_id": "pytorch_docs_dev_v4",
+  "data_config": "configs/pytorch_docs_data_v4.json",
+  "model_path": "D:/devtrace_RAG_model/embedding_models/bge-m3",
+  "max_seq_length": 1024,
+  "dimension": 1024,
+  "use_fp16": true,
+  "batch_size": 2,
+  "gpu_memory_fraction": 0.35,
+  "candidate_depth": 5,
+  "final_topk": 3,
+  "rrf_constant": 60,
+  "bm25": {"method": "lucene", "k1": 1.5, "b": 0.75, "delta": 0.5},
+  "index_dir": "indexes/pytorch_docs_v4",
+  "output_dir": "results/pytorch_docs_retrieval_dev_v4",
+  "report": "reports/pytorch_docs_retrieval_report_v4.md"
+}

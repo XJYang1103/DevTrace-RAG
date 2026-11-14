@@ -1,0 +1,22 @@
+{
+  "sources": "data/sources/pytorch_docs_sources_v4.jsonl",
+  "questions": "data/eval/pytorch_docs_eval_dev_v4.jsonl",
+  "anchors": "data/eval/pytorch_docs_chunking_anchors_v1.jsonl",
+  "review": "data/eval/pytorch_docs_chunking_review_v1.json",
+  "pages": "results/pytorch_docs_chunking_v1/pages.jsonl",
+  "output_dir": "results/pytorch_docs_chunking_comparison_v1",
+  "index_root": "indexes/pytorch_docs_chunking_comparison_v1",
+  "window_tokens": 512,
+  "overlap_tokens": 64,
+  "encoding_limit": 1024,
+  "batch_size": 2,
+  "candidate_depth": 20,
+  "context_token_budget": 4096,
+  "rrf_constant": 60,
+  "bm25": {"method": "lucene", "k1": 1.5, "b": 0.75, "delta": 0.5},
+  "minimum_words": 5,
+  "deduplication": "global exact normalized contents with all source-span aliases retained",
+  "assembly": false,
+  "reviewer": "Codex; not independent human review",
+  "scope": "development_only; no generation or held-out evaluation"
+}

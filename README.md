@@ -2,6 +2,8 @@
 
 面向 PyTorch、CUDA 问题排查的上下文感知、证据可追溯 RAG 系统
 
+多轮开发进展：已接入可选的用户事实摘录、证据ID目录及原文回查，使用20组构造场景（102用户轮次）完成完整历史/最近三轮/分层状态对照。分层未体现降本，默认仍保留近期历史。输入、输出、结论与学习入口见[多轮上下文报告](reports/pytorch_docs_conversation_v1.md)；不将其称为独立测试或回答正确率。
+
 ## 目标
 
 搭建一套稳定的技术排错 RAG 系统，服务于 PyTorch 和 CUDA 开发者。
@@ -21,25 +23,54 @@ FlashRAG
 
 ## 当前可用入口
 
+回答质量与案例整理：已对18条既有开发/多轮记录作风险定向审核，区分缺证据、合理拒答、无效追问、适用条件过强与合同错误；没有新增模型调用或宣称准确率提升。原文关联、案例与学习路线见[质量审核报告](reports/pytorch_docs_quality_audit_v1.md)。索引29条涉及27个问题ID，包含历史机械归因，不等于29个独立语义审核。
+
+算法补强进度：已整理24个开发检索失败，完成同源固定/结构切片的独立索引及四路开发对照，并完成五种证据组装消融。当前保留旧网页索引，默认组装改为ranked6：同候选、最多6条/4096tokens下，开发集完整证据由54/78到60/78，逐题7改善、1退步；不是新独立测试或回答正确率。新切片指标有收益也有退步，不切换网页。结果、标注修正与学习入口见[切片对照和组装消融](reports/pytorch_docs_chunking_comparison_v1.md)。
+
+当前已撤掉缺排错字段就停止的本地拦截：先检索证据，能够提供有据的解释或初步排查时先回答，可附1至2个必要追问；只有问题含义不清时才先澄清，知识库缺证据时明确说明。环境提取和会话继承继续使用，网页和CLI均可展示“回答＋追问”。这属于release_v1之后的改动，不回填旧封存结果。后续重点是切片、召回和排序对照，而非产品细节打磨。
+
+第一版已完成开发改进与首次封存验收，入口统一看 [交付与复现指南](docs/pytorch_docs_release_guide_v1.md) 和 [正式验收报告](reports/pytorch_docs_release_report_v1.md)。网页与CLI使用v4知识库（2,451条），默认每路20候选；开启重排后以3条种子组装最多6条、4096文档tokens。配置在 `configs/devtrace_runtime.json`；旧服务需重启。
+
+35道有证据的封存题上，候选召回从0.800到0.929，完整证据@3从0.600到0.657；最多6条最终上下文为27/35。全部50题完成生成与辅助裁判，字段和编号50/50通过；这不是50/50事实正确。辅助裁判有6条合同冲突，正式统计读 `results/pytorch_docs_release_v1/summary.json` 和 `test/verified_summary.json`，不要用原始裁判自身verdict混算回答支持率。
+
+50题及其旧测试子集均已标记已使用；不再用于未见调参。仍有澄清质量、跨版本推断和无据补充限制。已整理冻结源码、环境依赖、实际HTTP验收、演示顺序和限定口径的简历表述。
+
 ### 数据与独立评价
 
-最新批量采集为 v4：2,451 条机器检查通过的官方片段、388 个原始 Issue 候选；已从该池审核采用84个来源，另外304个尚未晋升为评价题。尚未建立 v4 索引；来源、输入输出与审核门槛见 [v4 批量采集说明](reports/pytorch_docs_collection_report_v4.md)。
+最新批量采集为 v4：2,451 条机器检查通过的官方片段、388 个原始 Issue 候选；已从该池审核采用84个来源，另外304个尚未晋升为评价题。v4 索引已保存至 `indexes/pytorch_docs_v4/`；来源与审核门槛见 [v4 批量采集说明](reports/pytorch_docs_collection_report_v4.md)。
 
-最新审核后的评价数据为 v4：100 道开发题、50 道保留测试题，绑定2,451条语料。开发集78道可计检索指标、22道需追问或缺证据；测试集尚未运行。标注修订、输入输出和样例见 [v4 评价说明](reports/pytorch_docs_dataset_report_v4.md)。旧测试题包含在新测试快照中，不能视作多套独立测试。尚未建立v4索引或重跑效果分数。
+最新审核后的评价数据为 v4：100 道开发题、50 道来源/主题隔离测试题，绑定2,451条语料。开发集78道可计检索指标、22道需追问或缺证据；测试已在release_v1中完成，35道计检索指标、15道评价澄清/知识缺口。旧测试题包含在新测试快照中，已一并标记消费，不能视作多套独立测试。
 
-最近完成检索对照的仍是 v2 批次：447 条官方片段、35 道开发题，结果见 [v2 检索报告](reports/pytorch_docs_retrieval_report_v2.md)。当前数据及标签说明统一看 [v4 评价说明](reports/pytorch_docs_dataset_report_v4.md)；问题记录见 [Bad case.md](<Bad case.md>)。网页服务目前仍使用 v1 索引。
+已完成 v4 开发集的 BM25、Dense、RRF、RRF＋Reranker 四路对照，指标、失败阶段及学习入口统一看 [v4 四路检索报告](reports/pytorch_docs_rerank_report_v4.md)。这不是生成质量或独立测试结论。历史 v2 结果保留追溯，数据和标签不同，不能直接对比平均分宣称算法提升。问题记录见 [Bad case.md](<Bad case.md>)。网页服务现默认使用 v4 索引。
 
 ```powershell
-python -B -X utf8 scripts/run_retrieval_comparison.py --config configs/pytorch_docs_retrieval_config_v2.json --device cpu
+python -B -X utf8 scripts/run_retrieval_comparison.py --config configs/pytorch_docs_retrieval_config_v4.json --device cuda
+python -B -X utf8 scripts/run_retrieval_comparison.py --config configs/pytorch_docs_rerank_config_v4.json --device cuda
 ```
 
-该命令仅用于首次建立新版索引和开发对照；产物已存在时拒绝覆盖，直接查看 `results/pytorch_docs_retrieval_dev_v2/`。`configs/pytorch_docs_data_v2.json` 仅将开发题列入评价输入，保留测试另存，不能拿来调参。
+以上两条命令先建索引和三路对照，再复用候选进行重排；本轮均已成功运行，产物存在时拒绝覆盖。直接查看 `results/pytorch_docs_rerank_dev_v4/` 的四路结果。配置采用 GPU FP16、小批量与本进程显存限额；Embedding 上限1024，重排问题和正文合并上限1536，均检查实际长度。`configs/pytorch_docs_data_v4.json` 仅将开发题列入评价输入，保留测试另存，不能拿来调参。
+
+### 回答开发评价
+
+```powershell
+python -B -X utf8 scripts/pytorch_docs_evaluate_answers.py --config configs/pytorch_docs_answer_eval_config_v4.json
+```
+
+复用v4保存的RRF＋Reranker Top-3，不加载本地模型、不重建索引；只将问题和选中证据交给现有生成API，不将标准答案标签放入Prompt。逐题保存至 `results/pytorch_docs_answer_dev_v4/answers/`，相同输入和配置可以续跑，已生成回答不重复调用。API失败时保留记录并停止，排除原因后才显式使用 `--retry-failed`；格式失败保留原输出，不自动重试或修正。LangSmith关闭。
+
+机器检查与助手审核分开保存：`summary.json` 为生成时机器汇总，`review_queue.jsonl` 为机器检查队列，`semantic_reviews.jsonl` 为后续逐条助手审核，`review_summary.json` 为后续审核计数。本轮100道真实API调用已完成，98条字段及编号校验通过；另核对10条内容与2条格式失败，不是全量语义验收。阅读入口与结论边界见 [v4回答评价报告](reports/pytorch_docs_answer_report_v4.md)。Schema和引用编号合法不能当作事实正确；风险抽查也不能当作总体正确率。测试集不参与本入口。
+
+上述v4回答结果属于旧两状态输出约定，保留为历史基线。当前生成代码已升级三状态和JSON Object模式；原批量命令不能用来覆盖或混合续跑旧结果，输入/代码指纹不一致时会拒绝续跑。该v4批次未回写，新输出约定的完整评价另存在v5目录。
+
+三状态策略的完整开发评价已另存为v5：仍使用v4的100道题与完全相同的证据正文，98条格式通过；9道需澄清题中6道进入澄清分支。已另审核12条内容与2条格式问题，不能据此给出总体正确率，结论与学习方法见 [v5回答评价报告](reports/pytorch_docs_answer_report_v5.md)。v5是回答策略/结果版本，不是新一批数据。批量入口现在支持最多4路有界并发、失败停止提交及逐题续跑。
+
+v5批次后已移除Prompt中的完整Schema，两条真实失败记录的定向回归通过，另存`results/pytorch_docs_answer_contract_fix/`；旧批次分数仍保留98/100。它们是历史开发记录，当前完整验收见release_v1；不能把消费过的测试重新当作未见题。
 
 ### 常驻聊天页面与 API
 
 ```powershell
 conda activate devtrace-rag_312
-python -B -X utf8 scripts/serve_devtrace.py --device cuda --port 8000
+python -B -X utf8 scripts/serve_devtrace.py --device cpu --reranker-device cuda --port 8000
 ```
 
 等待终端出现 `Application startup complete`，打开 `http://127.0.0.1:8000`。检索索引、BGE-M3 和已下载的 Reranker 在服务启动时加载一次；连续请求复用。默认单进程串行处理、仅监听本机。终端 Ctrl+C 停止服务并清理临时索引副本。当前开发环境已安装服务依赖；新环境使用 `python -m pip install -r requirements-service.txt`。
@@ -50,7 +81,7 @@ python -B -X utf8 scripts/serve_devtrace.py --device cuda --port 8000
 {"query":"memory_allocated() 与 memory_reserved() 有什么区别？","session_id":"my-issue","rerank":false,"extract_environment":true,"generate":true,"trace":false}
 ```
 
-输出：`results/devtrace_service/runs/<run_id>.json` 保存每轮完整结果；`results/devtrace_service/sessions/<session_id>.json` 保存有限历史和环境。相同 session_id 继续追问，新 ID 开新会话；前端自动维护 ID，刷新后恢复最近会话摘录。页面展示回答、可展开的本轮正文与来源、版本差异和运行记录下载。重排默认关闭，LangSmith 默认关闭；环境提取和多轮改写会增加 API 分析调用。
+输出：`results/devtrace_service/runs/<run_id>.json` 保存每轮完整结果；`results/devtrace_service/sessions/<session_id>.json` 保存有限历史和环境。相同 session_id 继续追问，新 ID 开新会话；前端自动维护 ID，刷新后恢复最近会话摘录。页面展示回答、可展开的本轮正文与来源、版本差异和运行记录下载。正式默认开启重排，仍可关闭作对照；LangSmith默认关闭，环境提取和多轮改写会增加API调用。
 
 调用路线：`serve_devtrace.py` → `server.py` → 常驻 `ResidentRetriever` → 复用 `pytorch_docs_query.main(argv, resident)` → 原有改写/检索/重排/生成/检查 → 保存记录并返回页面。不是在网页端启动新的 Python 子进程。[FastAPI lifespan](https://fastapi.tiangolo.com/advanced/events/) 管理启动加载与退出释放。
 
@@ -68,7 +99,7 @@ python -B -X utf8 scripts/serve_devtrace.py --device cuda --port 8000
 python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --generate --query "What is the difference between memory_allocated() and memory_reserved() in PyTorch?" --output results/devtrace_queries/memory_difference.json
 ```
 
-输入：问题 + `indexes/pytorch_docs_v1/` + 本地 API 配置。输出：`results/devtrace_queries/memory_difference.json`，包含证据、结构化回答、用量与引用编号检查；已有文件不覆盖。
+输入：问题 + `configs/devtrace_runtime.json`选定的v4索引 + 本地 API 配置。输出：`results/devtrace_queries/memory_difference.json`，包含证据、结构化回答、用量与引用编号检查；已有文件不覆盖。
 
 调用路线：`pytorch_docs_query.py` 检索 → `pytorch_docs_generate.complete_context()` → `pytorch_docs_answer_schema.py` 规则与字段校验 → `pytorch_docs_check_citations.check_citations()` → 保存完整记录。例：`generation.structured_output.status=answered` 时展示正文；`insufficient_evidence` 时展示缺失资料。
 

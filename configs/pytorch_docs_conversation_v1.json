@@ -1,0 +1,14 @@
+{
+  "dataset": "data/eval/pytorch_docs_conversation_dev_v1.jsonl",
+  "output_dir": "results/pytorch_docs_conversation_dev_v1",
+  "policies": ["current", "full", "window", "layered"],
+  "window_turns": 3,
+  "concurrency": 3,
+  "device": "cpu",
+  "reranker_device": "cuda",
+  "rewrite_max_tokens": 1536,
+  "generation_max_tokens": 768,
+  "generation_replay_episode": "conversation-01",
+  "scope": "constructed development replay from existing source questions; prerecorded assistant replies identical across policies; no held-out test",
+  "cost_scope": "all rewrite calls; additionally one 10-turn episode with actual generation across full/window/layered. Report these scopes separately. No claim of deployment-wide savings."
+}

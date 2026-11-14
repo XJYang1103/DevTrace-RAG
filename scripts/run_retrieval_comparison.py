@@ -67,11 +67,14 @@ def evaluate_saved_reranker(root, settings, device, config_path):
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     import torch
+    if device == "cuda" and settings.get("gpu_memory_fraction"):
+        torch.cuda.set_per_process_memory_fraction(settings["gpu_memory_fraction"])
     from sentence_transformers import CrossEncoder
     sys.path.insert(0, str(root / "src"))
     from devtrace.retrieval.reranker import rerank_documents
     model = CrossEncoder(str(model_path), device=device, max_length=settings["max_length"],
-                         activation_fn=torch.nn.Identity(), trust_remote_code=False, local_files_only=True)
+                         activation_fn=torch.nn.Identity(), trust_remote_code=False, local_files_only=True,
+                         model_kwargs={"torch_dtype": torch.float16 if settings.get("use_fp16", False) else torch.float32})
     rows, omitted, failures = [], [], []
     for original in scored + excluded:
         question = original["question"]
@@ -108,7 +111,7 @@ def evaluate_saved_reranker(root, settings, device, config_path):
         print(f"{question['id']}: reranked {len(ids)} candidates")
     keys = ["recall_1", "recall_3", "mrr_3", "candidate_recall", "evidence_set_hit_3"]
     summary = {"corpus_count": len(corpus), "scored": len(rows), "excluded": len(omitted), "methods": {}}
-    for name in ["RRF", "RRF+Reranker"]:
+    for name in ["BM25", "Dense", "RRF", "RRF+Reranker"]:
         summary["methods"][name] = {key: sum(r["methods"][name]["metrics"][key] for r in rows) / len(rows)
                                      for key in keys}
     summary["paired_changes"] = {key: {
@@ -128,7 +131,7 @@ def evaluate_saved_reranker(root, settings, device, config_path):
         "inputs_sha256": {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs},
         "model_weight_hash": "not_computed", "retrieval": "reuse_saved_rrf_candidate_union",
         "generation_api_calls": 0, "index_rebuilt": False})
-    lines = ["# PyTorch 文档重排开发集回归", "", "日期：2026-11-12。助手审核标签；不是独立测试集。", "",
+    lines = ["# PyTorch 文档重排开发集回归", "", f"日期：{date.today().isoformat()}。助手审核标签；不是独立测试集。", "",
         f"语料 {len(corpus)} 条；计分 {len(rows)} 题；证据不足 {len(omitted)} 题保留结果、不计分。",
         "复用原基线每题的 RRF 完整候选并集；两路各 Top-5，重排前后最终均取 3 条。没有重建索引或调用回答 API。", "",
         "| 方法 | Recall@1 | Recall@3 | MRR@3 | 候选召回 | 完整证据命中@3 |",
@@ -141,10 +144,8 @@ def evaluate_saved_reranker(root, settings, device, config_path):
         change = summary["paired_changes"][key]
         lines.append(f"| {key} | {change['improved']} | {change['regressed']} | {len(rows)-change['improved']-change['regressed']} |")
     lines += ["", "## 重排后仍需处理的问题", ""]
-    for failure in failures:
-        lines += [f"- **{failure['question_id']}**：{failure['stage']}。",
-                  "  问题：" + failure["query"], "  重排前：" + " → ".join(failure["rrf_top3"]),
-                  "  重排后：" + " → ".join(failure["reranked_top3"])]
+    for stage in sorted({failure["stage"] for failure in failures}):
+        lines.append(f"- {stage}：{sum(f['stage'] == stage for f in failures)} 题。逐题记录见 `{settings['output_dir']}/failures.jsonl`。")
     lines += ["", "## 输入、输出与调用路线", "", f"- 输入：`{settings['base_results']}/topk.jsonl`、`excluded.jsonl`、`{settings['index_dir']}/corpus.jsonl` 及本地 Reranker。",
               f"- 输出：`{settings['output_dir']}/summary.json`（汇总）、`topk.jsonl`（逐题排名）、`failures.jsonl`（失败阶段）、`excluded.jsonl`、`manifest.json`。",
               "- 调用：run_retrieval_comparison.py → evaluate_saved_reranker() → rerank_documents() → measure() → 保存结果。模型只加载一次。", "",
@@ -152,6 +153,11 @@ def evaluate_saved_reranker(root, settings, device, config_path):
               "- 标签中的可替代证据并未穷尽；失败分类依据现有标签，不是模型错误原因的最终证明。",
               "- 不足证据题即使获得高分，也不表示可回答；本轮不做相似度阈值拒答。",
               "- 候选缺失应改进召回；候选有完整证据但 Top-3 不完整，应检查排序或上下文预算。"]
+    lines += ["", "## 需要掌握与阅读入口", "",
+        f"- 学会判断重排收益与退步：看 `{settings['output_dir']}/summary.json` 的 methods、paired_changes。",
+        f"- 区分召回缺失和排序丢失：看 `{settings['output_dir']}/failures.jsonl` 的 stage、sufficient_evidence_sets、前后 Top-3。",
+        "- 理解充分证据组：看 `data/eval/pytorch_docs_eval_dev_v4.jsonl` 的 gold_chunk_ids、sufficient_evidence_sets、expected_answer_points；组内共同需要，组间可替代。",
+        "- 需要改参数时看本次配置；需要理解实现时只看 `scripts/run_retrieval_comparison.py` 的 measure()、evaluate_saved_reranker() 与 `src/devtrace/retrieval/reranker.py` 的 rerank_documents()。无需逐行阅读辅助代码。"]
     report.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     print("Report:", report)
@@ -212,6 +218,9 @@ def main():
         from flashrag.config import Config
         from flashrag.utils import get_retriever
         from flashrag.retriever.utils import parse_query
+        if args.device == "cuda" and settings.get("gpu_memory_fraction"):
+            import torch
+            torch.cuda.set_per_process_memory_fraction(settings["gpu_memory_fraction"])
 
         staged = temp_dir / "indexes"
         staged.mkdir()
@@ -237,7 +246,8 @@ def main():
         config = Config(str(root / "configs/flashrag_dense_dev_v0.yaml"), config_dict={
             "retrieval_model_path": settings["model_path"], "index_path": str(dense_path),
             "retrieval_query_max_length": settings["max_seq_length"], "use_multi_retriever": True,
-            "retrieval_use_fp16": False, "faiss_gpu": False,
+            "retrieval_use_fp16": settings.get("use_fp16", False), "faiss_gpu": False,
+            "retrieval_batch_size": settings.get("batch_size", 8),
             "multi_retriever_setting": {"merge_method": "rrf", "topk": final_k, "retriever_list": entries},
         })
         router = get_retriever(config)
@@ -256,8 +266,8 @@ def main():
                          for q in questions]
         if max(document_lengths + query_lengths) > settings["max_seq_length"]:
             raise ValueError("文档或问题超过模型编码上限，拒绝静默截断；请先调整分块或编码配置。")
-        vectors = model.encode([record["contents"] for record in corpus], batch_size=8,
-                               normalize_embeddings=True, convert_to_numpy=True, show_progress_bar=False)
+        vectors = model.encode([record["contents"] for record in corpus], batch_size=settings.get("batch_size", 8),
+                               normalize_embeddings=True, convert_to_numpy=True, show_progress_bar=True)
         if vectors.shape != (len(corpus), settings["dimension"]):
             raise ValueError("文档向量形状错误。")
         dense_retriever.index.add(np.ascontiguousarray(vectors, dtype=np.float32))

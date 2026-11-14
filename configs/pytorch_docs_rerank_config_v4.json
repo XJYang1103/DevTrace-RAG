@@ -1,0 +1,12 @@
+{
+  "mode": "rerank_saved",
+  "base_results": "results/pytorch_docs_retrieval_dev_v4",
+  "index_dir": "indexes/pytorch_docs_v4",
+  "local_models_config": "configs/local_models.json",
+  "max_length": 1536,
+  "use_fp16": true,
+  "gpu_memory_fraction": 0.35,
+  "final_topk": 3,
+  "output_dir": "results/pytorch_docs_rerank_dev_v4",
+  "report": "reports/pytorch_docs_rerank_report_v4.md"
+}

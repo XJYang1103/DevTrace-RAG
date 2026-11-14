@@ -1,0 +1,22 @@
+{
+  "run_id": "pytorch_docs_release_v1",
+  "index_dir": "indexes/pytorch_docs_v4",
+  "development_file": "data/eval/pytorch_docs_eval_dev_v4.jsonl",
+  "test_freeze": "data/eval/pytorch_docs_test_freeze_v4.json",
+  "baseline_results": "results/pytorch_docs_rerank_dev_v4",
+  "output_dir": "results/pytorch_docs_release_v1",
+  "candidate_depth": 20,
+  "final_topk": 3,
+  "context_limit": 6,
+  "context_token_budget": 4096,
+  "reranker_max_length": 1536,
+  "reranker_batch_size": 1,
+  "generation_max_tokens": 1536,
+  "generation_workers": 3,
+  "selection_rule": "accept_if_context_complete_not_lower_than_baseline_and_mrr3_not_more_than_0.05_lower",
+  "minimum_mrr_margin": -0.05,
+  "embedding_device": "cpu",
+  "reranker_device": "cuda",
+  "gpu_memory_fraction": 0.30,
+  "test_judge": "same_model_reference_conditioned_not_independent_ground_truth"
+}

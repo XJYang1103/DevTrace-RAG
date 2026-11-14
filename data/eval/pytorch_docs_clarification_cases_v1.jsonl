@@ -1,0 +1,32 @@
+{"id":"memory-vague","origin":"constructed_regression","query":"训练CUDA out of memory，帮我排查","expected_clarify":true,"expected_missing":["error_detail","code","input_shape"]}
+{"id":"memory-batch-known","origin":"constructed_regression","query":"训练OOM，batch_size=8","expected_clarify":true,"must_not_ask":["batch_size"]}
+{"id":"memory-shape-known","origin":"constructed_regression","query":"OOM，输入形状=(8,3,224,224)","expected_clarify":true,"must_not_ask":["input_shape"]}
+{"id":"memory-code-known","origin":"constructed_regression","query":"OOM，代码如下：\n```python\ny=model(x)\n```","expected_clarify":true,"must_not_ask":["code"]}
+{"id":"memory-trace-known","origin":"constructed_regression","query":"CUDA out of memory. Tried to allocate 2 GiB，batch_size=4","expected_clarify":true,"must_not_ask":["error_detail","batch_size"]}
+{"id":"memory-growth-no-error","origin":"constructed_regression","query":"训练显存不断增长，帮我排查","expected_clarify":true,"must_not_ask":["error_detail"]}
+{"id":"memory-english-growth","origin":"constructed_regression","query":"My GPU memory keeps growing during training; help me debug","expected_clarify":true,"must_not_ask":["error_detail"]}
+{"id":"memory-complete","origin":"constructed_regression","query":"CUDA out of memory. Tried to allocate 2 GiB. batch_size=4 input_shape=(4,3,224,224)\n```python\ny=model(x)\ny.sum().backward()\n```","expected_clarify":false}
+{"id":"memory-growth-complete","origin":"constructed_regression","query":"训练显存增长，batch_size=4 input_shape=(4,3,224,224)\n```python\ny=model(x)\nlosses.append(y.sum())\n```","expected_clarify":false}
+{"id":"checkpoint-vague","origin":"constructed_regression","query":"加载checkpoint报错invalid load key，帮我排查","expected_clarify":true,"expected_missing":["file_origin","file_integrity","error_detail"]}
+{"id":"checkpoint-file-known","origin":"constructed_regression","query":"加载checkpoint报错，文件来源: https://example.org/model.pth，文件大小=12 MB","expected_clarify":true,"must_not_ask":["file_origin","file_integrity"]}
+{"id":"checkpoint-version-known","origin":"constructed_regression","query":"加载checkpoint报错，PyTorch 2.5.1","environment":{"pytorch_version":"2.5.1"},"expected_clarify":true,"must_not_ask":["pytorch_version"]}
+{"id":"checkpoint-complete","origin":"constructed_regression","query":"加载checkpoint报错。文件来源: https://example.org/model.pth，文件大小=12 MB。PyTorch 2.5.1\nTraceback (most recent call last):\n  File 'demo.py', line 3\n_pickle.UnpicklingError: invalid load key","expected_clarify":false}
+{"id":"loader-vague","origin":"constructed_regression","query":"DataLoader卡住了，怎么排查","expected_clarify":true,"expected_missing":["num_workers","code","error_detail"]}
+{"id":"loader-workers-zero","origin":"constructed_regression","query":"DataLoader卡住，num_workers=0","expected_clarify":true,"must_not_ask":["num_workers"]}
+{"id":"loader-known-os","origin":"constructed_regression","query":"DataLoader报错，num_workers=4\n```python\nloader=DataLoader(dataset,num_workers=4)\n```\nTraceback (most recent call last):\nFile 'demo.py', line 3","environment":{"os":"Linux","field_sources":{"os":"current_cli"}},"expected_clarify":false}
+{"id":"concept-memory","origin":"constructed_regression","query":"memory_allocated和memory_reserved有什么区别，为什么会OOM","expected_clarify":false}
+{"id":"concept-workers","origin":"constructed_regression","query":"解释DataLoader worker的工作原理和常见报错","expected_clarify":false}
+{"id":"concept-english","origin":"constructed_regression","query":"Why does accumulating a loss tensor cause memory to keep increasing?","expected_clarify":false}
+{"id":"knowledge-fix-version","origin":"constructed_regression","query":"DataLoader卡住的这个问题在哪个版本修复，有修复提交吗","expected_clarify":false}
+{"id":"knowledge-release","origin":"constructed_regression","query":"Which release fixed this checkpoint invalid load key issue?","expected_clarify":false}
+{"id":"retrieval-only-intent","origin":"constructed_regression","query":"只找资料：CUDA out of memory常见排查文档","expected_clarify":false}
+{"id":"uncovered-topic","origin":"constructed_regression","query":"分布式训练NCCL超时，请排查","expected_clarify":false}
+{"id":"followup-known-batch","origin":"constructed_regression","query":"还是OOM，input_shape=(4,3,224,224)","history":[{"query":"训练OOM，batch_size=4","assistant":"请提供代码"}],"expected_clarify":true,"must_not_ask":["batch_size","input_shape"]}
+{"id":"followup-known-code","origin":"constructed_regression","query":"还是OOM，batch_size=4 input_shape=(4,3,224,224)","history":[{"query":"训练OOM，代码如下：\n```python\ny=model(x)\n```","assistant":"需要完整错误"}],"expected_clarify":true,"must_not_ask":["code","batch_size","input_shape"]}
+{"id":"assistant-not-fact","origin":"constructed_regression","query":"还是OOM","history":[{"query":"训练OOM","assistant":"假设batch_size=8 input_shape=(8,3,224,224)，代码: y=model(x)"}],"expected_clarify":true,"expected_missing":["error_detail","code","input_shape"]}
+{"id":"explicit-new-topic","origin":"constructed_regression","query":"新问题，另一个程序OOM","history":[{"query":"OOM batch_size=4 input_shape=(4,3,224,224)\n```python\ny=model(x)\n```","assistant":"请贴完整错误"}],"expected_clarify":true,"expected_missing":["error_detail","code","input_shape"]}
+{"id":"standalone-no-code-inherit","origin":"constructed_regression","query":"训练OOM，帮我诊断","history":[{"query":"OOM batch_size=4 input_shape=(4,3,224,224)\n```python\ny=model(x)\n```","assistant":"请贴完整错误"}],"expected_clarify":true,"expected_missing":["error_detail","code","input_shape"]}
+{"id":"cli-precedence","origin":"constructed_regression","query":"加载checkpoint报错，PyTorch 2.4.0","environment":{"pytorch_version":"2.5.1","field_sources":{"pytorch_version":"current_cli"}},"expected_clarify":true,"expected_facts":{"pytorch_version":"2.5.1"}}
+{"id":"literal-version","origin":"constructed_regression","query":"PyTorch 2.5.1+cu121，CUDA 12.1，训练OOM","expected_clarify":true,"expected_facts":{"pytorch_version":"2.5.1+cu121","cuda_version":"12.1"}}
+{"id":"suffix-not-cuda","origin":"constructed_regression","query":"PyTorch 2.5.1+cu121，训练OOM","expected_clarify":true,"absent_facts":["cuda_version"]}
+{"id":"unknown-not-known","origin":"constructed_regression","query":"DataLoader报错 num_workers未知","environment":{"os":"unknown"},"expected_clarify":true,"expected_missing":["num_workers","code","error_detail"]}

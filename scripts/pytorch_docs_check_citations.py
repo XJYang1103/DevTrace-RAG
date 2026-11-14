@@ -22,7 +22,7 @@ def check_citations(record):
     invalid = [number for number in cited if not 1 <= number <= len(documents)]
     generation = record["generation"]
     decision = generation.get("structured_output", {})
-    is_insufficient = generation.get("schema_valid") is True and decision.get("status") == "insufficient_evidence"
+    is_insufficient = generation.get("schema_valid") is True and decision.get("status") in {"insufficient_evidence", "needs_clarification"}
     return {
         "answer_status": decision.get("status", "unstructured"),
         "numeric_citation_required": not is_insufficient,

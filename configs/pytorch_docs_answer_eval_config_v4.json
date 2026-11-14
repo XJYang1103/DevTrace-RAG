@@ -1,0 +1,9 @@
+{
+  "retrieval_results": "results/pytorch_docs_rerank_dev_v4",
+  "evaluation_file": "data/eval/pytorch_docs_eval_dev_v4.jsonl",
+  "corpus": "indexes/pytorch_docs_v4/corpus.jsonl",
+  "method": "RRF+Reranker",
+  "max_tokens": 1536,
+  "output_dir": "results/pytorch_docs_answer_dev_v4",
+  "report": "reports/pytorch_docs_answer_report_v4.md"
+}

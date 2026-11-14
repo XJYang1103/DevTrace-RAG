@@ -1,7 +1,7 @@
 {
   "created_at": "2026-11-12T09:31:29.649903+00:00",
-  "status": "reserved_not_evaluated",
-  "test_retrieval_runs": 0,
+  "status": "evaluation_completed",
+  "test_retrieval_runs": 1,
   "test_file": "data/eval/pytorch_docs_eval_test_v4.jsonl",
   "test_sha256": "1c042c79556a283420931ab56a7f7dd251905a1578fe2e7962a30efc5bb7dd60",
   "corpus_file": "data/corpus/pytorch_docs_corpus_v4.jsonl",
@@ -133,5 +133,11 @@
     "pytorch-docs-issue-52181-q01",
     "pytorch-docs-issue-52586-q01",
     "pytorch-docs-issue-54771-q01"
-  ]
+  ],
+  "release_run_id": "pytorch_docs_release_v1",
+  "consumed_at": "2026-11-12T14:47:45.279248+00:00",
+  "frozen_plan_sha256": "576894fa557a35df1d62da04bcca41ed074a75e052ffacf1e7624fda0fe97ec3",
+  "no_tuning_after_observation": true,
+  "completed_at": "2026-11-12T14:52:02.563157+00:00",
+  "result_summary_sha256": "e5ede40452b8674016eadc436bdac1e241fa87d77b8e40b910129afbeb7d658b"
 }

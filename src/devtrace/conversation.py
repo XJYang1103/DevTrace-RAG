@@ -1,5 +1,5 @@
 """
-1.有限会话状态、环境继承与追问改写；历史模型回答不是本轮证据。
+1.有限近期对话、环境继承与追问改写；layered模式另保留有来源的任务摘录和证据ID。历史模型回答不是本轮证据。
 把对话的历史记录保存在results\devtrace_sessions\memory.json，每次对话更新，但是只能保存有限数量的对话问答
 
 2.多轮提问，将追问补全为独立检索问题：
@@ -38,7 +38,7 @@ retrieval_query = rewrite["standalone_query"]
 --output：保存本轮完整结果
 --session：更新环境和近期对话
 
-4.优先检查用户message指明的environment，在去找本轮文档提供的，还没有的话考虑历史对话里
+4.用户环境优先使用命令行，其次是当前用户原文，再继承会话；未知就保留unknown，不从检索文档或助手回答推断用户环境。
 """
 
 import json
@@ -69,12 +69,29 @@ class RewriteDecision(BaseModel):
 
     @model_validator(mode="after")
     def check_branch(self):
-        if self.needs_clarification:
-            if self.standalone_query != "" or not self.clarification.strip():
-                raise ValueError("需要澄清时，独立问题应为空，并给出澄清问题。")
-        elif not self.standalone_query.strip() or self.clarification != "":
-            raise ValueError("可改写时要求非空独立问题，clarification 为空。")
+        if self.standalone_query.strip():
+            self.needs_clarification = False
+            self.clarification = ""
+        elif self.clarification.strip():
+            self.standalone_query = ""
+            self.needs_clarification = True
+        else:
+            raise ValueError("改写需要给出独立检索问题或具体澄清问题。")
         return self
+
+
+class TaskObservation(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    kind: Literal["goal", "symptom", "attempt", "constraint", "code"]
+    quote: str = Field(max_length=320, description="当前用户原文的短摘录，不能改写或从助手回复提取")
+
+
+class LayeredRewriteDecision(RewriteDecision):
+    task_updates: list[TaskObservation] = Field(default_factory=list, max_length=4)
+    reset_task: bool = False
+    reset_evidence: str = ""
+    recall_evidence_ids: list[str] = Field(default_factory=list, max_length=2)
+    recall_turns: list[int] = Field(default_factory=list, max_length=2)
 
 
 def load_session(path, history_turns=3):
@@ -150,7 +167,8 @@ def merge_environment(previous, supplied, extracted=None):
     调用现有生成函数，把追问改写成独立查询；不回答问题。让模型补全追问中的指代。
     把query, history, environment传到message里，调用generate生成问题
 """
-def rewrite_question(query, history, environment, generate, extract_environment=False):
+def rewrite_question(query, history, environment, generate, extract_environment=False, task_memory=None):
+    decision_model = LayeredRewriteDecision if task_memory is not None else RewriteDecision
     messages = [
         {"role": "system", 
         "content": (
@@ -158,10 +176,14 @@ def rewrite_question(query, history, environment, generate, extract_environment=
             "只根据用户当前问题和会话记录补全指代，保留 API 名称、否定和版本约束。"
             "历史回答只帮助定位指代，不是真实证据；不得将历史回答的结论写成已知事实。"
             "若用户换了话题，使用新问题，不强行继承旧主题；指代无法确定就提出一个简短澄清问题。"
+            "needs_clarification只用于无法消解的指代或无法确定要检索什么；"
+            "能够写出独立检索问题时，needs_clarification=false、clarification=''；"
+            "确实无法确定检索意图时，standalone_query=''、needs_clarification=true并给出clarification。"
+            "缺代码、完整报错、batch_size或环境不妨碍检索通用排查资料，不因此拦截。"
             + (
                 "同时提取当前问题明确陈述的环境到 environment_updates，逐字段附上逐字原文 evidence。"
                 "只陈述用户实际使用的环境才提取，不提取假设、提问、备选值、被否定值或文档版本。"
-                "多个候选不能确定时请求澄清，不猜一个。不要从 cu118 推断 cuda_version=11.8，"
+                "多个环境候选不能确定时不更新该字段，但继续改写和检索，不因此要求澄清。不要从 cu118 推断 cuda_version=11.8，"
                 "cu118 也不能原样填入 cuda_version；只有用户明确写了 CUDA 版本才提取该字段，"
                 "且 CUDA 字段的 evidence 必须包含 CUDA 字段名及其版本。"
                 "PyTorch 版本必须完整保留 +cuXXX 或其他构建后缀，不能把 2.7.1+cu118 截短为 2.7.1。"
@@ -171,7 +193,8 @@ def rewrite_question(query, history, environment, generate, extract_environment=
             )
             +
             "不得编造环境或补入用户没问的解决方案。只输出符合以下规则的 JSON，不加代码围栏："
-            + json.dumps(RewriteDecision.model_json_schema(), ensure_ascii=False)
+            + "字段：standalone_query字符串、needs_clarification布尔值、clarification字符串、environment_updates对象。"
+            "environment_updates只允许pytorch_version/cuda_version/os/gpu，值为{value:字符串,evidence:当前原文字符串}；没提到的字段不返回。"
         )},
         {"role": "user", 
         "content": json.dumps({"environment": environment,
@@ -179,40 +202,76 @@ def rewrite_question(query, history, environment, generate, extract_environment=
                     "current_question": query}, ensure_ascii=False)
         },
     ]
+    if task_memory is not None:
+        from devtrace.context_memory import prompt_memory
+        messages[0]["content"] += (
+            "分层模式另有字段：task_updates数组，每项{kind,quote}；reset_task布尔值、reset_evidence字符串、"
+            "recall_evidence_ids字符串数组、recall_turns整数数组；都需返回。"
+            "当前任务状态仅帮助理解历史，不是官方知识或已确认诊断。"
+            "task_updates只摘录本轮明确提供的排错目标goal、症状symptom、实际尝试attempt、约束constraint或代码code，"
+            "最多4条，每条quote不超过320字符且逐字来自当前用户，不抄助手建议；没有新信息就返回空列表。"
+            "goal仅在开始任务或用户明确改变目标时更新，不把‘继续’等追问替换原目标。"
+            "明确切换排查对象时reset_task=true，reset_evidence逐字摘录切换原文，否则false及空字符串。"
+            "必要时从evidence_catalog选最多2个ID请求回查原证据；长代码等需要原文时按facts的turn请求recall_turns，"
+            "不要编造ID或轮次。历史助手回答不能作为用户事实，未知环境不猜。")
+        data=json.loads(messages[1]["content"])
+        data["task_memory"]=prompt_memory(task_memory)
+        messages[1]["content"]=json.dumps(data,ensure_ascii=False)
     response = generate(messages)
     
     if response.get("finish_reason") == "length":
         raise ValueError("追问改写达到长度上限，请缩短问题或开启新会话。")
-    decision = RewriteDecision.model_validate_json(response["answer"]).model_dump()
-    if not extract_environment and decision["environment_updates"]:
-        raise ValueError("未启用环境提取，不应返回环境更新。")
+    try:
+        decision = decision_model.model_validate_json(response["answer"]).model_dump()
+    except ValueError as error:
+        return {"standalone_query":query,"needs_clarification":False,"clarification":"",
+            "environment_updates":{},"task_updates":[],"reset_task":False,
+            "recall_evidence_ids":[],"recall_turns":[],"history_turns_used":len(history),
+            "status":"fallback_original_query","validation_error":str(error),
+            "generation":response,"effective_messages":messages,
+            "ignored_environment_updates":{}}
+    if task_memory is not None:
+        decision["task_updates"]=[item for item in decision["task_updates"] if item["quote"] and item["quote"] in query]
+        decision["reset_task"]=bool(decision["reset_task"] and decision["reset_evidence"].strip() and decision["reset_evidence"] in query)
+    ignored_updates = {}
+    accepted_updates = {}
     for key, observation in decision["environment_updates"].items():
         value, evidence = observation["value"].strip(), observation["evidence"]
-        if not value or not evidence.strip() or evidence not in query:
-            raise ValueError("提取环境缺少当前用户原文依据，拒绝更新。")
+        reason = None
+        if not extract_environment:
+            reason = "environment_extraction_not_enabled"
+        elif not value or not evidence.strip() or evidence not in query:
+            reason = "missing_current_user_quote"
         unknown = value == "unknown" and re.search(r"unknown|未知|不知道|不清楚", evidence, re.IGNORECASE)
         if not unknown and value.casefold() not in evidence.casefold():
-            raise ValueError("提取值不在其原文中，拒绝推断或自动规范化。")
+            reason = "value_not_in_quote"
         if key == "cuda_version" and not unknown:
             if (not re.fullmatch(r"v?\d+(?:\.\d+){0,2}", value)
                     or not re.search(r"(?<!\w)cuda(?:_version)?(?![a-z_])", evidence, re.IGNORECASE)):
-                raise ValueError("CUDA 字段需要用户明确写出的数值版本和 CUDA 原文标签；构建标记 cuXXX 不算。")
-        if key == "pytorch_version" and not unknown:
+                reason = "cuda_requires_explicit_label_and_numeric_version"
+        if key == "pytorch_version" and not unknown and evidence in query and value.casefold() in evidence.casefold():
             end = query.index(evidence) + evidence.casefold().index(value.casefold()) + len(value)
             if end < len(query) and query[end] in ".+-" and end + 1 < len(query) and query[end + 1].isalnum():
-                raise ValueError("PyTorch 版本被截短，请保留原文的完整版本及构建后缀。")
+                reason = "truncated_pytorch_version"
+        if reason:
+            ignored_updates[key] = {"reason": reason, "observation": observation}
+        else:
+            accepted_updates[key] = observation
+    decision["environment_updates"] = accepted_updates
     return {**decision, "history_turns_used": len(history),
-            "generation": response, "effective_messages": messages}
+            "generation": response, "effective_messages": messages, "ignored_environment_updates": ignored_updates}
 
 
-def save_session(path, session, environment, query, assistant, output_path, history_turns=3):
-    """仅保存有限的对话摘录；完整证据和回答保留在每轮输出文件。"""
+def save_session(path, session, environment, query, assistant, output_path, history_turns=3, task_memory=None):
+    """保存有限近期对话及可选分层状态；完整证据、回答和用户原文保留在每轮输出文件。"""
     turns = session["turns"] + [{"query": query[:1600], 
                                 "assistant": assistant[:2400],
                                 "output": str(output_path),
                                 "excerpt_truncated": len(query) > 1600 or len(assistant) > 2400}]
     data = {"schema_version": 1, "user_environment": environment,
             "turns": turns[-history_turns:], "history_limit": history_turns}
+    if task_memory is not None or session.get("task_memory"):
+        data["task_memory"]=task_memory if task_memory is not None else session["task_memory"]
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = None
     try:

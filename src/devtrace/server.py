@@ -59,10 +59,11 @@ class QueryRequest(BaseModel):
     cuda_version: str | None = Field(default=None, max_length=80)
     target_os: str | None = Field(default=None, max_length=80)
     target_gpu: str | None = Field(default=None, max_length=120)
-    rerank: bool = False
+    rerank: bool = True
     extract_environment: bool = True
     generate: bool = True
     trace: bool = False
+    context_policy: str | None = Field(default=None, pattern=r"^(recent|layered)$")
 
     @field_validator("query")
     @classmethod
@@ -73,7 +74,7 @@ class QueryRequest(BaseModel):
 
 
 
-def create_app(root=None, device="cpu", storage_dir=None):
+def create_app(root=None, device="cpu", storage_dir=None, index_dir=None, reranker_device=None):
     root = Path(root) if root is not None else Path(__file__).resolve().parents[2]
     storage = Path(storage_dir) if storage_dir is not None else root / "results/devtrace_service"
     lock = Lock()
@@ -83,7 +84,7 @@ def create_app(root=None, device="cpu", storage_dir=None):
         
         # 模型在服务启动时，由 ResidentRetriever.__init__() 加载；
         # 服务运行期间：模型保存在 app.state.runtime，供请求复用。
-        app.state.runtime = ResidentRetriever(root, device)
+        app.state.runtime = ResidentRetriever(root, device, index_dir=index_dir, reranker_device=reranker_device)
         try:
             yield
         finally:
@@ -99,6 +100,9 @@ def create_app(root=None, device="cpu", storage_dir=None):
     async def health():
         runtime = app.state.runtime
         return {"ready": True, "corpus_count": runtime.settings["count"], "device": device,
+                "index_dir": str(runtime.index_dir.relative_to(root)),
+                "reranker_device": runtime.reranker_device,
+                "answer_statuses": ["answered", "needs_clarification", "insufficient_evidence"],
                 "reranker_ready": runtime.reranker is not None,
                 "model_load_count": runtime.model_load_count,
                 "startup_seconds": runtime.load_seconds, "busy": lock.locked()}
@@ -140,6 +144,8 @@ def create_app(root=None, device="cpu", storage_dir=None):
         output = storage / "runs" / f"{run_id}.json"
         argv = ["--query", request.query, "--device", device, "--output", str(output),
                 "--session", str(storage / "sessions" / f"{session_id}.json")]
+        if request.context_policy:
+            argv.extend(["--context-policy", request.context_policy])
         for flag, value in [("--pytorch-version", request.pytorch_version), ("--cuda-version", request.cuda_version),
                             ("--target-os", request.target_os), ("--target-gpu", request.target_gpu)]:
             if value is not None:
