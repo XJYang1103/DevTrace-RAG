@@ -17,7 +17,7 @@ and memory_reserved in PyTorch?
 - 重新取证：历史回答只用于理解指代，最终引用来自本轮检索。
 
 3.流程
-pytorch_docs_query.py
+Final_query.py
 读取 --session 指定的会话文件
     ↓
 merge_environment(历史环境, 命令行参数)

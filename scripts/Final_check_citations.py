@@ -1,8 +1,8 @@
 """离线检查回答引用的编号；不判断引用正文是否支持结论。
 
-只检查提供的证据是否都被llm用上了
+检查引用编号是否合法并映射到本轮证据；不要求所有证据都被引用，也不验证正文支持性。
 
-python -B -X utf8 scripts/pytorch_docs_check_citations.py --answer results/pytorch_docs_query_v1/memory_difference_answer.json
+python -B -X utf8 scripts/Final_check_citations.py --answer results/pytorch_docs_query_v1/memory_difference_answer.json
 """
 
 import argparse

@@ -2,6 +2,10 @@
 
 面向 PyTorch、CUDA 问题排查的上下文感知、证据可追溯 RAG 系统
 
+**正式版本入口：**[Final项目指南](docs/Final_项目指南.md)。在现有仓库运行`python -B -X utf8 scripts/Final_serve.py`，默认CPU Embedding＋CUDA重排；配置使用`configs/Final_runtime.json`和`Final_models.json`。查询、生成、回答合同及编号检查的正式脚本已统一更名为Final前缀；底层src和既有索引保留原结构。旧报告中的命令属于历史记录，请按新指南启动。
+
+**冻结产物：**`results/Final_freeze_manifest_v1.json`、`Final_source_snapshot_v1.zip`和`Final_acceptance_v1.json`；核对用`python -B -X utf8 scripts/Final_freeze.py --check`。固定的是当前实现、模型/数据指纹及评价规程；新的独立测试数据尚待准备和单独冻结，当前Final方案没有新的独立测试成绩。原release_v1的50题成绩不回填给新方案。
+
 多轮开发进展：已接入可选的用户事实摘录、证据ID目录及原文回查，使用20组构造场景（102用户轮次）完成完整历史/最近三轮/分层状态对照。分层未体现降本，默认仍保留近期历史。输入、输出、结论与学习入口见[多轮上下文报告](reports/pytorch_docs_conversation_v1.md)；不将其称为独立测试或回答正确率。
 
 ## 目标
@@ -29,7 +33,7 @@ FlashRAG
 
 当前已撤掉缺排错字段就停止的本地拦截：先检索证据，能够提供有据的解释或初步排查时先回答，可附1至2个必要追问；只有问题含义不清时才先澄清，知识库缺证据时明确说明。环境提取和会话继承继续使用，网页和CLI均可展示“回答＋追问”。这属于release_v1之后的改动，不回填旧封存结果。后续重点是切片、召回和排序对照，而非产品细节打磨。
 
-第一版已完成开发改进与首次封存验收，入口统一看 [交付与复现指南](docs/pytorch_docs_release_guide_v1.md) 和 [正式验收报告](reports/pytorch_docs_release_report_v1.md)。网页与CLI使用v4知识库（2,451条），默认每路20候选；开启重排后以3条种子组装最多6条、4096文档tokens。配置在 `configs/devtrace_runtime.json`；旧服务需重启。
+第一版已完成开发改进与首次封存验收，入口统一看 [交付与复现指南](docs/pytorch_docs_release_guide_v1.md) 和 [正式验收报告](reports/pytorch_docs_release_report_v1.md)。网页与CLI使用v4知识库（2,451条），默认每路20候选；开启重排后以3条种子组装最多6条、4096文档tokens。配置在 `configs/Final_runtime.json`；旧服务需重启。
 
 35道有证据的封存题上，候选召回从0.800到0.929，完整证据@3从0.600到0.657；最多6条最终上下文为27/35。全部50题完成生成与辅助裁判，字段和编号50/50通过；这不是50/50事实正确。辅助裁判有6条合同冲突，正式统计读 `results/pytorch_docs_release_v1/summary.json` 和 `test/verified_summary.json`，不要用原始裁判自身verdict混算回答支持率。
 
@@ -70,7 +74,7 @@ v5批次后已移除Prompt中的完整Schema，两条真实失败记录的定向
 
 ```powershell
 conda activate devtrace-rag_312
-python -B -X utf8 scripts/serve_devtrace.py --device cpu --reranker-device cuda --port 8000
+python -B -X utf8 scripts/Final_serve.py --device cpu --reranker-device cuda --port 8000
 ```
 
 等待终端出现 `Application startup complete`，打开 `http://127.0.0.1:8000`。检索索引、BGE-M3 和已下载的 Reranker 在服务启动时加载一次；连续请求复用。默认单进程串行处理、仅监听本机。终端 Ctrl+C 停止服务并清理临时索引副本。当前开发环境已安装服务依赖；新环境使用 `python -m pip install -r requirements-service.txt`。
@@ -83,7 +87,7 @@ python -B -X utf8 scripts/serve_devtrace.py --device cpu --reranker-device cuda 
 
 输出：`results/devtrace_service/runs/<run_id>.json` 保存每轮完整结果；`results/devtrace_service/sessions/<session_id>.json` 保存有限历史和环境。相同 session_id 继续追问，新 ID 开新会话；前端自动维护 ID，刷新后恢复最近会话摘录。页面展示回答、可展开的本轮正文与来源、版本差异和运行记录下载。正式默认开启重排，仍可关闭作对照；LangSmith默认关闭，环境提取和多轮改写会增加API调用。
 
-调用路线：`serve_devtrace.py` → `server.py` → 常驻 `ResidentRetriever` → 复用 `pytorch_docs_query.main(argv, resident)` → 原有改写/检索/重排/生成/检查 → 保存记录并返回页面。不是在网页端启动新的 Python 子进程。[FastAPI lifespan](https://fastapi.tiangolo.com/advanced/events/) 管理启动加载与退出释放。
+调用路线：`Final_serve.py` → `server.py` → 常驻 `ResidentRetriever` → 复用 `pytorch_docs_query.main(argv, resident)` → 原有改写/检索/重排/生成/检查 → 保存记录并返回页面。不是在网页端启动新的 Python 子进程。[FastAPI lifespan](https://fastapi.tiangolo.com/advanced/events/) 管理启动加载与退出释放。
 
 阅读重点：`src/devtrace/server.py` 的 `lifespan()`、`query()`；`src/devtrace/retrieval/runtime.py` 的模型加载和 `prepare()`。原命令行入口仍可用，每次独立启动仍需加载模型。
 
@@ -93,15 +97,15 @@ python -B -X utf8 scripts/serve_devtrace.py --device cpu --reranker-device cuda 
 
 在 `devtrace-rag_312` 环境运行，`.env` 配置 Paratera Chat API，复用本地 BGE-M3 与现有混合索引：
 
-本地模型位置统一配置在 `configs/local_models.json`：当前 BGE-M3 为 `D:/devtrace_RAG_model/embedding_models/bge-m3`，Reranker 为 `D:/devtrace_RAG_model/bge-reranker-v2-m3`。移动相同模型目录后修改此配置即可，不必重建索引。命令行 `--model-path` 可覆盖 Embedding 路径，`--reranker-path` 可覆盖重排路径。历史索引元数据和实验配置保留当时的路径，不用于覆盖当前入口的本地配置；换用不同 Embedding 模型时应重建索引，不能仅修改路径。
+本地模型位置统一配置在 `configs/Final_models.json`：当前 BGE-M3 为 `D:/devtrace_RAG_model/embedding_models/bge-m3`，Reranker 为 `D:/devtrace_RAG_model/bge-reranker-v2-m3`。移动相同模型目录后修改此配置即可，不必重建索引。命令行 `--model-path` 可覆盖 Embedding 路径，`--reranker-path` 可覆盖重排路径。历史索引元数据和实验配置保留当时的路径，不用于覆盖当前入口的本地配置；换用不同 Embedding 模型时应重建索引，不能仅修改路径。
 
 ```powershell
-python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --generate --query "What is the difference between memory_allocated() and memory_reserved() in PyTorch?" --output results/devtrace_queries/memory_difference.json
+python -B -X utf8 scripts/Final_query.py --device cuda --generate --query "What is the difference between memory_allocated() and memory_reserved() in PyTorch?" --output results/devtrace_queries/memory_difference.json
 ```
 
-输入：问题 + `configs/devtrace_runtime.json`选定的v4索引 + 本地 API 配置。输出：`results/devtrace_queries/memory_difference.json`，包含证据、结构化回答、用量与引用编号检查；已有文件不覆盖。
+输入：问题 + `configs/Final_runtime.json`选定的v4索引 + 本地 API 配置。输出：`results/devtrace_queries/memory_difference.json`，包含证据、结构化回答、用量与引用编号检查；已有文件不覆盖。
 
-调用路线：`pytorch_docs_query.py` 检索 → `pytorch_docs_generate.complete_context()` → `pytorch_docs_answer_schema.py` 规则与字段校验 → `pytorch_docs_check_citations.check_citations()` → 保存完整记录。例：`generation.structured_output.status=answered` 时展示正文；`insufficient_evidence` 时展示缺失资料。
+调用路线：`Final_query.py` 检索 → `pytorch_docs_generate.complete_context()` → `Final_answer_schema.py` 规则与字段校验 → `pytorch_docs_check_citations.check_citations()` → 保存完整记录。例：`generation.structured_output.status=answered` 时展示正文；`insufficient_evidence` 时展示缺失资料。
 
 不加 `--generate` 不生成最终回答；有会话历史或加 `--extract-environment` 时，上下文分析仍需 API。`--trace` 可选，仅追踪最终回答的生成链，不包含之前的检索或上下文分析。默认关闭追踪。API 失败时指定输出路径可保留已检索证据，供单独生成脚本继续使用。编号和格式检查不能代替事实或证据审核；真实兼容性判定、独立测试集和生产部署仍待完善。
 
@@ -110,13 +114,13 @@ python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --generate --query
 同一问题连续排查时，使用相同 `--session` 文件；各轮 `--output` 仍使用新路径。
 
 ```powershell
-python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --rerank --generate --session results/devtrace_sessions/memory.json --query "What is the difference between memory_allocated() and memory_reserved() in PyTorch?" --output results/devtrace_queries/memory_turn1.json
-python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --rerank --generate --session results/devtrace_sessions/memory.json --query "那 empty_cache() 能把它们都释放掉吗？" --output results/devtrace_queries/memory_turn2.json
+python -B -X utf8 scripts/Final_query.py --device cuda --rerank --generate --session results/devtrace_sessions/memory.json --query "What is the difference between memory_allocated() and memory_reserved() in PyTorch?" --output results/devtrace_queries/memory_turn1.json
+python -B -X utf8 scripts/Final_query.py --device cuda --rerank --generate --session results/devtrace_sessions/memory.json --query "那 empty_cache() 能把它们都释放掉吗？" --output results/devtrace_queries/memory_turn2.json
 ```
 
 第一轮可加真实的环境参数；第二轮不重复填写，继承已有值。当前 CLI 显式提供的字段覆盖旧值，显式传 `unknown` 可清除某一字段。换排查对象时使用新的 session 文件，避免继承旧环境。默认不从自然语言提取环境；需要时加 `--extract-environment`。
 
-输入：当前问题、会话 JSON、现有索引与模型。路线：`pytorch_docs_query.py` → `src/devtrace/conversation.py` 读取环境与近期对话 → 有历史时调用已有生成 API 改写独立查询 → 原有检索、重排、带版本提示的生成 → 每轮结果 JSON + 更新会话 JSON。
+输入：当前问题、会话 JSON、现有索引与模型。路线：`Final_query.py` → `src/devtrace/conversation.py` 读取环境与近期对话 → 有历史时调用已有生成 API 改写独立查询 → 原有检索、重排、带版本提示的生成 → 每轮结果 JSON + 更新会话 JSON。
 
 结果保留 `query`（原始追问）、`retrieval_query`（实际检索问题）、`conversation.query_rewrite`（改写及用量）、`user_environment`。如追问中的“它们”被补全为 allocated/reserved，改写只明确问题，不应提前给出能否释放的结论。语义正确性仍需审核。
 
@@ -129,7 +133,7 @@ python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --rerank --generat
 ### 从问题中提取显式环境
 
 ```powershell
-python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --rerank --generate --extract-environment --session results/devtrace_sessions/new_issue.json --query "我使用 PyTorch 2.7.1+cu118，系统是 Windows。memory_allocated() 与 memory_reserved() 有什么区别？" --output results/devtrace_queries/environment_from_message.json
+python -B -X utf8 scripts/Final_query.py --device cuda --rerank --generate --extract-environment --session results/devtrace_sessions/new_issue.json --query "我使用 PyTorch 2.7.1+cu118，系统是 Windows。memory_allocated() 与 memory_reserved() 有什么区别？" --output results/devtrace_queries/environment_from_message.json
 ```
 
 以上版本仅为输入示例，应替换成真实环境。输入是用户当前原话，环境提取与查询改写共用一次 API 分析：`rewrite_question()` → 附原文的 environment_updates → 本地检查原文与提取值确实存在 → `merge_environment()` → 版本提示与生成 → 当轮结果及会话文件。
@@ -145,7 +149,7 @@ python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --rerank --generat
 可在原命令中追加 `--pytorch-version`、`--cuda-version`、`--target-os`、`--target-gpu`，描述用户待排查的环境。以下 2.5.1 / 12.1 / Linux 只是命令示例，应替换为真实环境：
 
 ```powershell
-python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --rerank --generate --pytorch-version "2.5.1" --cuda-version "12.1" --target-os "Linux" --query "What is the difference between memory_allocated() and memory_reserved() in PyTorch?" --output results/devtrace_queries/memory_difference_with_environment.json
+python -B -X utf8 scripts/Final_query.py --device cuda --rerank --generate --pytorch-version "2.5.1" --cuda-version "12.1" --target-os "Linux" --query "What is the difference between memory_allocated() and memory_reserved() in PyTorch?" --output results/devtrace_queries/memory_difference_with_environment.json
 ```
 
 输入：问题、显式环境字段、现有索引和模型。输出仍为同一份运行 JSON，新增 `user_environment` 和 `version_check`。未提供的字段为 unknown，程序不会将本机 GPU 或 PyTorch 当作故障环境。`--device cuda` 只选择本助手的计算设备；`--target-gpu` 描述故障发生的 GPU。
@@ -154,17 +158,17 @@ python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --rerank --generat
 
 例：用户 2.5.1、文档 2.14，标记 version_mismatch 并打印版本提醒；用户 2.14.0、文档 2.14，只标记同一文档系列，不证明兼容。这里只比较 PyTorch 的主次版本，不验证 CUDA、驱动、操作系统或实际 API 兼容性，也没有过滤或重排文档。Prompt 要求模型说明版本边界，其实际遵守情况仍需审核。一般概念问题不会仅因版本未知就被程序强制拒答。
 
-阅读重点：`pytorch_docs_query.py` 的 `assess_environment()`、环境参数与 `build_messages()` 新增的上下文。
+阅读重点：`Final_query.py` 的 `assess_environment()`、环境参数与 `build_messages()` 新增的上下文。
 
 ### 可选 Reranker
 
 下载 `BAAI/bge-reranker-v2-m3` 至本地目录后，加 `--reranker-path`。模型来源与说明：[官方模型卡](https://huggingface.co/BAAI/bge-reranker-v2-m3)。不改已有 BGE-M3 Embedding 或索引，不额外安装 FlagEmbedding。
 
 ```powershell
-python -B -X utf8 scripts/pytorch_docs_query.py --device cuda --rerank --generate --query "What is the difference between memory_allocated() and memory_reserved() in PyTorch?" --output results/devtrace_queries/memory_difference_reranked.json
+python -B -X utf8 scripts/Final_query.py --device cuda --rerank --generate --query "What is the difference between memory_allocated() and memory_reserved() in PyTorch?" --output results/devtrace_queries/memory_difference_reranked.json
 ```
 
-调用路线：`pytorch_docs_query.py` → 两路召回各 5 条 → RRF 候选并集（最多 10 条）→ `src/devtrace/retrieval/reranker.py:rerank_documents()` → 重排取 3 条 → 编号和组装 messages → 原有生成与检查。
+调用路线：`Final_query.py` → 两路召回各 5 条 → RRF 候选并集（最多 10 条）→ `src/devtrace/retrieval/reranker.py:rerank_documents()` → 重排取 3 条 → 编号和组装 messages → 原有生成与检查。
 
 输入示例：`[(问题, 片段A正文), (问题, 片段B正文), ...]`；CrossEncoder 对每对文本返回一个分数，不生成文档向量。输出仍为同一份运行 JSON，`reranking.candidates` 保存前后名次与各自分数，`documents` 是最终证据。RRF 分数、重排分数均独立保存，不相加，也不作为证据充分性的自动阈值。合并输入超过 1024 tokens 时明确报错，不静默截断。不开该参数时保留原有 RRF Top-3 路线。
 

@@ -1,5 +1,12 @@
 # 问题与改进记录
 
+## A08｜Final正式入口与实现冻结
+
+- **原问题**：入口、旧配置、实验结果混杂，无法清楚识别正式方案；仅复制文件或改名不等于固定实验身份。
+- **改动**：当前仓库中query/generate/answer_schema/check_citations/serve入口分别更名为Final_query.py、Final_generate.py、Final_answer_schema.py、Final_check_citations.py、Final_serve.py，活跃Python导入同步。正式配置使用Final_runtime/Final_models/Final_retriever，默认recent及ranked6；公共src、模型和索引保留原结构。旧命令需改新文件名。引用检查原注释“是否全部证据被用上”是事实错误，已改为只校验编号及映射。
+- **实际验收**：现有2451条索引，CPU Embedding＋CUDA重排；真实API回答及ASGI HTTP入口、后续会话、环境继承和下载通过，模型加载1次，第一轮6条/1860文档tokens，schema和编号通过。临时记录自动清理；不是浏览器人工验收、新独立评价或语义准确率。记录results/Final_acceptance_v1.json。
+- **冻结与边界**：scripts/Final_freeze.py保存实际代码/配置/依赖、模型及索引SHA256、API公开身份与源码快照；不含密钥，不覆盖Final v1。新独立评价仅固定规程，测试数据尚未准备和单独冻结。旧release_v1分数保持原样，不属于当前ranked6的新测试成绩。指南docs/Final_项目指南.md。
+
 统一记录网页、回答、数据、切片、召回、排序和证据组装的问题及改进。故障使用数字编号，算法改进使用A编号；同一问题追加进展。原因不明时写待核实，记录不等于立即修复；已改代码不等于网页已验收。下述网页新案例来自用户在本对话贴出的实测记录，未另行重跑。
 
 ## 后续算法案例的分类与记录口径

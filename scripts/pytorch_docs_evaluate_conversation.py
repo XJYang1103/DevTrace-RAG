@@ -17,7 +17,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
 from devtrace.context_memory import update_memory,prompt_memory,recall
 from devtrace.conversation import rewrite_question,merge_environment
-from pytorch_docs_generate import generate_answer,load_api_settings
+from Final_generate import generate_answer,load_api_settings
 from pytorch_docs_prepare_chunking import read_jsonl,write_jsonl,normalize
 
 
@@ -92,7 +92,7 @@ def token_usage(result):
 def run(settings):
     from devtrace.retrieval.runtime import ResidentRetriever
     from devtrace.retrieval.reranker import rerank_documents
-    from pytorch_docs_query import build_messages,assess_environment
+    from Final_query import build_messages,assess_environment
     episodes=read_jsonl(ROOT/settings['dataset']);out=ROOT/settings['output_dir'];out.mkdir(parents=True,exist_ok=True)
     review=json.loads((ROOT/'data/eval/pytorch_docs_chunking_review_v1.json').read_text(encoding='utf-8'))
     api=load_api_settings(ROOT)
@@ -203,7 +203,7 @@ def run(settings):
                         break
         acceptance_path=out/'entry_acceptance.json'
         if not errors and not acceptance_path.exists():
-            from pytorch_docs_query import main as query_main
+            from Final_query import main as query_main
             with tempfile.TemporaryDirectory(prefix='devtrace-layered-entry-') as folder:
                 temporary=Path(folder);session=temporary/'session.json'
                 common=['--device',settings['device'],'--reranker-device',settings['reranker_device'],
@@ -274,7 +274,7 @@ def report(settings):
         '## 输入、调用与输出','',
         '- configs/pytorch_docs_conversation_v1.json＋data/eval/pytorch_docs_conversation_dev_v1.jsonl → scripts/pytorch_docs_evaluate_conversation.py → results/pytorch_docs_conversation_dev_v1/。',
         '- 原100道开发题提供来源和标准证据；实际模型只接收本轮问题、历史/状态/环境，不接收目标题ID、gold标签或预期环境。',
-        '- 生产入口：pytorch_docs_query.py --context-policy layered → conversation.rewrite_question() → context_memory.recall() → 原混合检索/重排/ranked6 → build_messages()/生成 → update_memory()/save_session()。',
+        '- 生产入口：Final_query.py --context-policy layered → conversation.rewrite_question() → context_memory.recall() → 原混合检索/重排/ranked6 → build_messages()/生成 → update_memory()/save_session()。',
         '- summary.json看汇总，episode_results.jsonl看各场景成本与结果，paired_cases.jsonl按场景比四组；policy/episode/轮次.json保存实际Prompt、用量、查询、证据与任务状态。','',
         '## 设计及公平性','',
         'full使用完整历史；window只用最近3轮；layered使用最近3轮加有限用户摘录、环境与证据目录；current只用本轮原话、不额外调用改写API。前三组都有环境继承，不能把所有收益归为新环境提取。',

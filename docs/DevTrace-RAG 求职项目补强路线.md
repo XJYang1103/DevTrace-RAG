@@ -2,6 +2,8 @@
 
 更新：2026-11-14。
 
+正式运行入口已整理为Final前缀，当前启动与阅读地图以docs/Final_项目指南.md为准；Final_runtime.json取代旧devtrace_runtime作为正式入口配置。当前实现和评价规程按Final v1固定，清单与源码快照在results/Final_freeze_manifest_v1.json和Final_source_snapshot_v1.zip，代表性真实API/ASGI链路已验收。新独立测试数据尚待准备和单独冻结，不把实现封存当最终评价完成；旧报告及成绩保持历史参数与身份。
+
 目标：形成能写入简历、能演示、能解释算法取舍的PyTorch/CUDA RAG项目。优先做有真实问题、有对照、有指标和代价的工作；不按生产产品无限打磨，不引入SFT/LoRA。
 
 ## 1. 当前结论与默认方案

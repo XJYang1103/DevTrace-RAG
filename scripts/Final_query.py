@@ -18,7 +18,7 @@
 """
 统一接口调用，把“检索”和“生成检查”接起来：
 
-pytorch_docs_query.py
+Final_query.py
 检索得到 payload：问题、证据、messages
     |
     ↓ if args.generate 开关
@@ -27,7 +27,7 @@ pytorch_docs_generate.complete_context(payload, ...)
     ├─ check_citations()：检查引用编号
     └─ 返回新增了生成结果和检查结果的 payload
     ↓
-pytorch_docs_query.py 保存 JSON
+Final_query.py 保存 JSON
 
 """
 
@@ -187,7 +187,7 @@ def build_messages(query, documents, environment=None, version_check=None):
 
 """
 启动：
-    python -B -X utf8 scripts/pytorch_docs_query.py 
+    python -B -X utf8 scripts/Final_query.py 
     --device cuda 
 
     --query "What is the difference between memory_allocated() and memory_reserved() in PyTorch, and why can reserved memory be larger than allocated memory?" 
@@ -206,7 +206,7 @@ def main(argv=None, resident=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--query", required=True)
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
-    parser.add_argument("--index-dir", help="覆盖configs/devtrace_runtime.json中的索引目录")
+    parser.add_argument("--index-dir", help="覆盖configs/Final_runtime.json中的索引目录")
     parser.add_argument("--candidate-depth", type=int)
     parser.add_argument("--topk", type=int, default=3)
     parser.add_argument("--pytorch-version", help="用户故障环境的 PyTorch 版本，不是助手运行环境")
@@ -226,7 +226,7 @@ def main(argv=None, resident=None):
 
     parser.add_argument("--generate", action="store_true", help="直接生成结构化回答并检查引用，形成完整 RAG 入口")
     
-    parser.add_argument("--rerank", action="store_true", help="使用 configs/local_models.json 中的本地模型进行重排")
+    parser.add_argument("--rerank", action="store_true", help="使用 configs/Final_models.json 中的本地模型进行重排")
     
     
     args = parser.parse_args(argv)
@@ -271,7 +271,7 @@ def main(argv=None, resident=None):
     # （1）调用src\devtrace\conversation.py的merge
     # 合并历史对话信息和当前命令行读入的环境信息
         environment = merge_environment(previous_environment, supplied_environment)
-    local_config = root / "configs/local_models.json"
+    local_config = root / "configs/Final_models.json"
     local_models = json.loads(local_config.read_text(encoding="utf-8")) if local_config.exists() else {}
     reranker_location = args.reranker_path or (local_models.get("reranker_model_path") if args.rerank else None)
     if args.rerank and not reranker_location:
@@ -284,7 +284,7 @@ def main(argv=None, resident=None):
     embedding_location = args.model_path or local_models.get("embedding_model_path") or settings["model_path"]
     embedding_path = (root / embedding_location).resolve()
     if not embedding_path.is_dir():
-        parser.error("Embedding 目录不存在，请修改 configs/local_models.json 或使用 --model-path。")
+        parser.error("Embedding 目录不存在，请修改 configs/Final_models.json 或使用 --model-path。")
     corpus_bytes = (index_dir / "corpus.jsonl").read_bytes()
     if hashlib.sha256(corpus_bytes).hexdigest() != settings["corpus_sha256"]:
         raise ValueError("索引语料副本指纹不匹配。")
@@ -298,7 +298,7 @@ def main(argv=None, resident=None):
     recalled_documents, recalled_turns = [], []
     stage_started = perf_counter()
     if (session and session["turns"]) or args.extract_environment or task_memory is not None:
-        from pytorch_docs_generate import generate_answer, load_api_settings
+        from Final_generate import generate_answer, load_api_settings
         api_settings = load_api_settings(root)
         history = session["turns"] if session else []
         rewrite = rewrite_question(args.query, history, environment,
@@ -365,7 +365,7 @@ def main(argv=None, resident=None):
                 "retrieval_model_path": str(embedding_path), "use_sentence_transformer": True, "instruction": None},
         ]
         # 告诉 FlashRAG 要创建哪两路检索器：
-        config = Config(str(root / "configs/flashrag_dense_dev_v0.yaml"), config_dict={
+        config = Config(str(root / "configs/Final_retriever.yaml"), config_dict={
             "use_multi_retriever": True, "retrieval_query_max_length": settings["max_seq_length"],
             "retrieval_model_path": str(embedding_path),
             "retrieval_device": args.device,
@@ -492,12 +492,12 @@ def main(argv=None, resident=None):
             print("用户 PyTorch 版本未知；回答不得默认与文档版本一致。")
 
 
-# 3.形成统一的RAG接口，让pytorch_docs_generate.py也加到query.py里面
+# 3.形成统一的RAG接口，让Final_generate.py也加到query.py里面
         # 命令带 --generate 才进入这里
         # 刚才已经调用Flashrag得到了RRF融合之后的检索出来的文档docs
-        # 调用pytorch_docs_generate.py，调用llm生成回答
+        # 调用Final_generate.py，调用llm生成回答
         if args.generate:
-            from pytorch_docs_generate import complete_context
+            from Final_generate import complete_context
             stage_started = perf_counter()
             try:
                 payload = complete_context(payload, root, args.max_tokens, trace=args.trace)

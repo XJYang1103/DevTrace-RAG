@@ -10,8 +10,8 @@ from pathlib import Path
 import sys
 from time import perf_counter
 
-from pytorch_docs_generate import complete_context, generate_answer, load_api_settings
-from pytorch_docs_query import build_messages
+from Final_generate import complete_context, generate_answer, load_api_settings
+from Final_query import build_messages
 from pytorch_docs_evaluate_answers import machine_checks
 from run_retrieval_comparison import measure, ranked_records
 
@@ -240,8 +240,8 @@ def main():
     freeze = json.loads(freeze_path.read_text(encoding="utf-8"))
     if digest(root / freeze["test_file"]) != freeze["test_sha256"] or digest(root / freeze["corpus_file"]) != freeze["corpus_sha256"]:
         raise ValueError("封存题或语料指纹不一致，禁止正式验收。")
-    code_paths = list((root / "src/devtrace").rglob("*.py")) + [Path(__file__), root / "scripts/pytorch_docs_answer_schema.py",
-        root / "scripts/pytorch_docs_generate.py", root / "scripts/pytorch_docs_query.py", root / "scripts/pytorch_docs_check_citations.py",
+    code_paths = list((root / "src/devtrace").rglob("*.py")) + [Path(__file__), root / "scripts/Final_answer_schema.py",
+        root / "scripts/Final_generate.py", root / "scripts/Final_query.py", root / "scripts/Final_check_citations.py",
         root / "scripts/pytorch_docs_evaluate_answers.py", root / "scripts/run_retrieval_comparison.py",
         root.parent / "FlashRAG/flashrag/retriever/encoder.py", root.parent / "FlashRAG/flashrag/retriever/retriever.py"]
     code_hashes = {str(path): digest(path) for path in code_paths}

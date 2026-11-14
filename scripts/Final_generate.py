@@ -5,18 +5,18 @@ import json
 import os
 from pathlib import Path
 
-from pytorch_docs_answer_schema import prepare_messages 
+from Final_answer_schema import prepare_messages 
 
 """
 1.无结构化，启动：
-python -B -X utf8 scripts/pytorch_docs_generate.py 
+python -B -X utf8 scripts/Final_generate.py 
 --context results/pytorch_docs_query_v1/memory_difference_context.json 
 --output results/pytorch_docs_query_v1/memory_difference_answer_v2.json
 
-从context里面取出来pytorch_docs_query.py生成的message和检索出来的文档。把llm的回答放到output里面
+从context里面取出来Final_query.py生成的message和检索出来的文档。把llm的回答放到output里面
 
 2.结构化，且用完整[1][2][3]条证据，启动LangSmith追踪
-python -B -X utf8 scripts/pytorch_docs_generate.py 
+python -B -X utf8 scripts/Final_generate.py 
 --context results/pytorch_docs_query_v1/memory_difference_context.json 
 --output results/pytorch_docs_structured_v1/complete_answer_traced.json 
 --structured 
@@ -56,11 +56,11 @@ def generate_answer(messages, settings, max_tokens=1024, trace=False, structured
         from langsmith import tracing_context
         import openai
     except ImportError:
-        raise RuntimeError("缺少 LangChain 生成依赖，请在 devtrace-rag_312 中执行 python -m pip install -r requirements-generation.txt。") from None
+        raise RuntimeError("缺少 LangChain 生成依赖，请在 devtrace-rag_312 中执行 python -m pip install -r Final_requirements.txt。") from None
 
     effective_messages = messages
     if structured:
-        from pytorch_docs_answer_schema import prepare_messages
+        from Final_answer_schema import prepare_messages
         if not isinstance(document_count, int) or document_count < 0:
             raise ValueError("结构化模式需要本次证据条数 document_count。")
         
@@ -104,7 +104,7 @@ def generate_answer(messages, settings, max_tokens=1024, trace=False, structured
 
 # 不加 --structured，就沿用普通消息；加了才追加结构化要求   
     if structured:
-        from pytorch_docs_answer_schema import parse_decision
+        from Final_answer_schema import parse_decision
         result["output_contract"] = "three_states_v4_answer_with_optional_followup"
         result.update({"raw_output": answer, "effective_messages": effective_messages})
         try:
@@ -140,7 +140,7 @@ def load_api_settings(root):
     return values
 
 # 组织生成和检查
-# 被 pytorch_docs_query.py调用
+# 被 Final_query.py调用
 
 def complete_context(context, root, max_tokens=1024, trace=False, structured=True):
     """检索记录 dict → 包含生成结果与编号检查的 dict，供统一入口复用。"""
@@ -177,7 +177,7 @@ def complete_context(context, root, max_tokens=1024, trace=False, structured=Tru
 # 传递给query文件
     payload = {**context, "status": "generated_not_citation_or_factuality_verified", "generation": generated}
 # 检查
-    from pytorch_docs_check_citations import check_citations
+    from Final_check_citations import check_citations
     checks = check_citations(payload)
     payload["citation_check"] = checks
     if checks["schema_failed"]:
@@ -192,7 +192,7 @@ def complete_context(context, root, max_tokens=1024, trace=False, structured=Tru
 def main():
     root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--context", required=True, help="pytorch_docs_query.py 保存的 JSON")
+    parser.add_argument("--context", required=True, help="Final_query.py 保存的 JSON")
     parser.add_argument("--output", required=True, help="保存回答和证据的新 JSON 路径")
     parser.add_argument("--max-tokens", type=int, default=1024, help="生成长度上限，不是 Embedding 长度")
     parser.add_argument("--trace", action="store_true", help="仅在学习数据流或排错时显式启用 LangSmith")

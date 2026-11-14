@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from devtrace.retrieval.runtime import ResidentRetriever
 
 """
-        scripts/serve_devtrace.py
+        scripts/Final_serve.py
             → create_app() 创建 FastAPI 应用
             → Uvicorn 启动服务
             → lifespan() 执行启动逻辑
@@ -41,10 +41,10 @@ from devtrace.retrieval.runtime import ResidentRetriever
 完整线路：
 网页 POST /api/query
     → server.py：query()
-    → pytorch_docs_query.py：main(argv, resident=...)
+    → Final_query.py：main(argv, resident=...)
     → 问题改写 / 环境信息处理
     → BM25 + Dense → RRF → 可选 Reranker
-    → pytorch_docs_generate.py：生成、结构校验、引用检查
+    → Final_generate.py：生成、结构校验、引用检查
     → 保存结果和会话
     → FastAPI 返回 JSON
     → 网页显示
@@ -158,7 +158,7 @@ def create_app(root=None, device="cpu", storage_dir=None, index_dir=None, rerank
             sys.path.insert(0, str(root / "scripts"))
 
             # 调用py函数
-            from pytorch_docs_query import main as run_query
+            from Final_query import main as run_query
 
             result = run_query(argv, resident=app.state.runtime)
             response = {"run_id": run_id, "session_id": session_id, "record_url": f"/api/runs/{run_id}",

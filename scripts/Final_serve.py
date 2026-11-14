@@ -7,11 +7,14 @@ import sys
 
 def main():
     root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "src"))
+    from devtrace.retrieval.runtime import load_runtime_settings
+    settings = load_runtime_settings(root)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--device", choices=["cpu", "cuda"], default="cuda")
+    parser.add_argument("--device", choices=["cpu", "cuda"], default=settings["embedding_device"])
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--index-dir", help="覆盖统一运行配置中的索引目录")
-    parser.add_argument("--reranker-device", choices=["cpu", "cuda"], help="重排模型可使用独立设备")
+    parser.add_argument("--reranker-device", choices=["cpu", "cuda"], default=settings["reranker_device"], help="重排模型可使用独立设备")
     args = parser.parse_args()
     if not 1024 <= args.port <= 65535:
         parser.error("端口应在 1024 到 65535 之间。")

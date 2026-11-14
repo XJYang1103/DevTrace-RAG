@@ -160,7 +160,7 @@ def main():
         lines+=['',
             'ranked6相对原current6改善7题、退步1题；唯一退步为issue174763。完整差异见ranked_vs_current_changes.jsonl，不能说所有问题都改善。邻接/参考规则会挤占重排证据的名额，说明“能补上下文”不等于“优先补邻居一定更好”。',
             '当前选择：保留原网页索引，在configs/devtrace_runtime.json设置assembly_policy=ranked6，按重排顺序在预算内补足最多6条；参考/邻接能力及旧配置回退仍保留。EvidenceAssembler默认开关不变，历史冻结源码和结果不回填。配置驱动的代表开发题组装与消融结果一致；未追加网页HTTP或生成质量验收，需重启服务加载配置。',
-            '原用户注释未改。pytorch_docs_query.py顶部流程建议更新为：每路20候选→RRF→重排→按重排顺序最多6条/4096文档tokens→生成；正文参考与邻接为可选对照规则，不再是当前默认补充顺序。',
+            '原用户注释未改。Final_query.py顶部流程建议更新为：每路20候选→RRF→重排→按重排顺序最多6条/4096文档tokens→生成；正文参考与邻接为可选对照规则，不再是当前默认补充顺序。',
             '学习时先比较ranked6与current6，不能只比较seed3与current6。前者才能区分“加更多证据”和“按邻接/参考补证据”的贡献；可独立解释7题改善与1题退步、指出哪些因果仍需逐题核对，即达到本轮掌握要求。']
     (ROOT/'reports/pytorch_docs_chunking_comparison_v1.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
     print(json.dumps(summary['paired_complete3']))

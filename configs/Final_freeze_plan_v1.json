@@ -1,0 +1,47 @@
+{
+  "freeze_id": "Final_v1",
+  "scope": "Current implementation and evaluation protocol; new independent test data not yet frozen",
+  "runtime_config": "configs/Final_runtime.json",
+  "models_config": "configs/Final_models.json",
+  "retriever_base_config": "configs/Final_retriever.yaml",
+  "evaluation_protocol": "configs/Final_evaluation_v1.json",
+  "service_entry": "scripts/Final_serve.py",
+  "query_entry": "scripts/Final_query.py",
+  "generation_entry": "scripts/Final_generate.py",
+  "dependency_file": "Final_requirements.txt",
+  "guide": "docs/Final_项目指南.md",
+  "canonical_service_profile": {
+    "embedding_device": "cpu",
+    "reranker_device": "cuda",
+    "rerank": true,
+    "generate": true,
+    "extract_environment": true,
+    "trace": false,
+    "context_policy": "recent"
+  },
+  "algorithm": {
+    "candidate_depth_per_retriever": 20,
+    "rrf_constant": 60,
+    "seed_topk": 3,
+    "assembly_policy": "ranked6",
+    "context_limit": 6,
+    "document_token_budget": 4096,
+    "embedding_max_length": 1024,
+    "reranker_max_length": 1536,
+    "reranker_batch_size": 1,
+    "generation_max_tokens": 1536,
+    "history_turns": 3
+  },
+  "api_public_identity": {
+    "base_url": "https://llmapi.paratera.com/v1",
+    "model": "Qwen3.8-Flash"
+  },
+  "old_test_status": "50 questions and related subsets consumed; do not use for new unseen claims",
+  "historical_results": "Historical reports keep original names and parameters. No new held-out score belongs to Final_v1 yet.",
+  "scope_exclusions": [
+    "No SFT/LoRA",
+    "No claim of token saving from layered state",
+    "No overall factual accuracy or universal safety claim"
+  ],
+  "path_policy": "Final-prefixed public entrypoints/configuration/docs/freeze artifacts; shared source, external models, saved index layout and dynamic per-run IDs retain semantic names."
+}
