@@ -1,0 +1,12 @@
+{
+  "cache_dir": "data/raw/Final_test_v1/issues",
+  "per_page": 20,
+  "request_interval_seconds": 7,
+  "created_before": "2026-11-14",
+  "topics": {
+    "compiler-graph-break": "\"graph break\" \"fullgraph\"",
+    "compiler-recompilation": "\"recompilation\" \"torch.compile\"",
+    "compiler-dynamic-shapes": "\"dynamic shapes\" \"torch.compile\"",
+    "export-constraints": "\"torch.export\" \"constraint\""
+  }
+}

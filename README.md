@@ -4,7 +4,9 @@
 
 **正式版本入口：**[Final项目指南](docs/Final_项目指南.md)。在现有仓库运行`python -B -X utf8 scripts/Final_serve.py`，默认CPU Embedding＋CUDA重排；配置使用`configs/Final_runtime.json`和`Final_models.json`。查询、生成、回答合同及编号检查的正式脚本已统一更名为Final前缀；底层src和既有索引保留原结构。旧报告中的命令属于历史记录，请按新指南启动。
 
-**冻结产物：**`results/Final_freeze_manifest_v1.json`、`Final_source_snapshot_v1.zip`和`Final_acceptance_v1.json`；核对用`python -B -X utf8 scripts/Final_freeze.py --check`。固定的是当前实现、模型/数据指纹及评价规程；新的独立测试数据尚待准备和单独冻结，当前Final方案没有新的独立测试成绩。原release_v1的50题成绩不回填给新方案。
+**冻结产物：**`results/Final_freeze_manifest_v1.json`、`Final_source_snapshot_v1.zip`和`Final_acceptance_v1.json`；核对用`python -B -X utf8 scripts/Final_freeze.py --check`。实现清单和指南保留封存时状态，后续测试进度追加记录，不回填旧release_v1成绩。
+
+**Final首次专项评价已完成：**40个不同新来源，30道有标准证据、5道补信息、5道知识缺口，含3道构造多轮；运行前冻结，现已消耗。同预算每路5→20，完整@3为14/30→20/30，上下文为19/30→24/30。均为冻结标签口径，等价证据漏标、代码下标误判另有审计，不是回答准确率。原2451条语料、索引和Final实现不变。看[Final专项评价报告](reports/Final_test_v1.md)、`data/eval/Final_test_freeze_v1.json`和`results/Final_test_v1/Final_summary.json`。
 
 多轮开发进展：已接入可选的用户事实摘录、证据ID目录及原文回查，使用20组构造场景（102用户轮次）完成完整历史/最近三轮/分层状态对照。分层未体现降本，默认仍保留近期历史。输入、输出、结论与学习入口见[多轮上下文报告](reports/pytorch_docs_conversation_v1.md)；不将其称为独立测试或回答正确率。
 
