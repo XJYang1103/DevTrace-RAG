@@ -31,7 +31,7 @@ corpus_tokens 是一个 Tokenized 对象,包含两部分：
 - ids:外层有 5 个列表,对应你的 5 条语料；每个内层列表是该条语料用数字编号表示的形式
 - vocab:词与编号的对照表。编号只是标识,不是 BM25 分数。
 
-经过bm25分词器之后的content,比原来会变短,主要是他去掉了一些stopwords,所以叫稀疏存储
+经过bm25分词器之后的content,比原来会变短,主要是他去掉了一些stopwords
 """
 stemmer = Stemmer.Stemmer("english")
 corpus_tokens = bm25s.tokenize(texts, stopwords="en", stemmer=stemmer)
@@ -40,14 +40,15 @@ print(corpus_tokens)
 print("语料：",len(corpus_tokens.ids))    # 5 条语料
 print("词汇表：",len(corpus_tokens.vocab))  # 111 个词
 
-# 创建索引index：BM25 根据语料中的词及其出现情况建立 检索数据结构。
+# 创建索引index：BM25 
 retriever = bm25s.BM25()
-retriever.index(corpus_tokens) 
+retriever.index(corpus_tokens)  # 根据语料中的词及其出现情况 建立检索数据结构。
 
 # 查询也要经过对应的词形处理；结果和分数按排名排列。
 query = "Why does empty_cache not free memory held by live tensors?"
 query_tokens = bm25s.tokenize(query, stemmer=stemmer)
 
+# corpus=records这里不用text，是想返回不止context，想返回完整的语料
 results, scores = retriever.retrieve(query_tokens, corpus=records, k=3)
 
 # rank就是id（从1开始）
@@ -56,10 +57,11 @@ for rank, (record, score) in enumerate(zip(results[0], scores[0]), start=1):
     print(f"   {record['contents'][:120]}...")
 
 """
-取出语料库
-对语料库分词
+从语料库中取出json，转化成list[dic]
 
-同用语料库，建立bm25索引检索结构
+对语料库bm25s.tokenize
+
+用分词后的结果，建立bm25索引检索结构
 
 对查询分词
 

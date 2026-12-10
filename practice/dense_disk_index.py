@@ -34,7 +34,7 @@ def load_model(model_path, max_length):
 """
 命令行的两种模式： build 和  search
 
-1.建库：包含三个文件，其中index.faiss：FAISS 索引，包含文档向量；corpus.jsonl；config.json；
+1.建库：包含三个文件，其中index.faiss是FAISS 索引（包含文档向量）；corpus.jsonl；config.json；
 python -X utf8 practice/dense_disk_index.py build --model-path "D:\embedding_models\bge-m3" --device cuda
 
 2.搜索：加载索引和语料 → 加载同一个模型 → 对问题用相同模型进行编码 → search → 找回文本
@@ -60,6 +60,7 @@ if args.mode == "build":
         convert_to_numpy=True, show_progress_bar=False,
     )
 
+# 建立索引
     documents = np.ascontiguousarray(documents, dtype=np.float32)
     index = faiss.IndexFlatIP(documents.shape[1])
     index.add(documents)
@@ -101,6 +102,7 @@ else:
 
     # 查询仍然需要相同的 Embedding 模型，但只编码新问题，不再编码文档。
     model = load_model(config["model_path"], config["max_seq_length"])
+    
     queries = model.encode(
         [args.query], normalize_embeddings=config["normalize_embeddings"],
         convert_to_numpy=True, show_progress_bar=False,

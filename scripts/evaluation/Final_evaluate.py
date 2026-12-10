@@ -13,6 +13,7 @@ from time import perf_counter
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "src")]
+from devtrace.retrieval.metrics import binary_ndcg
 OUT = ROOT / "results/Final_test_v1"
 
 
@@ -37,6 +38,7 @@ def metrics(question, entries, context_ids):
     sufficient = question["sufficient_evidence_sets"]
     return {"candidate_recall": len(gold & set(ids)) / len(gold),
         "recall_at_3": len(gold & set(ids[:3])) / len(gold), "mrr_at_3": 1 / first if first else 0,
+        "ndcg_at_3": binary_ndcg(gold, ids, 3), "ndcg_at_6": binary_ndcg(gold, ids, 6),
         "complete_evidence_at_3": float(any(set(s) <= set(ids[:3]) for s in sufficient)),
         "complete_evidence_in_context": float(any(set(s) <= set(context_ids) for s in sufficient))}
 
@@ -91,7 +93,7 @@ def summarize(questions, retrieval_rows, records):
     methods = {}
     for name in ["BM25", "Dense", "RRF", "RRF_Reranker", "Shallow5_Reranker"]:
         methods[name] = {key: sum(r["methods"][name]["metrics"][key] for r in supported) / len(supported)
-            for key in ["candidate_recall", "recall_at_3", "mrr_at_3", "complete_evidence_at_3"]}
+            for key in ["candidate_recall", "recall_at_3", "mrr_at_3", "ndcg_at_3", "ndcg_at_6", "complete_evidence_at_3"]}
     context = {name: sum(r["methods"][name]["metrics"]["complete_evidence_in_context"] for r in supported) / len(supported)
                for name in ["Shallow5_Reranker", "RRF_Reranker"]}
     by_behavior = {}

@@ -2,16 +2,13 @@
 
 import json
 from pathlib import Path
-
 import bm25s
 import Stemmer
-
 
 # 从 practice/ 回到项目根目录，再定位两份 JSONL 文件。
 project_root = Path(__file__).resolve().parents[1]
 corpus_path = project_root / "data" / "corpus" / "cuda_memory_pytorch_2_14.jsonl"
 eval_path = project_root / "data" / "eval" / "cuda_memory_eval_toy.jsonl"
-
 
 
 def read_jsonl(path):
@@ -76,10 +73,10 @@ results, scores = loaded.retrieve(query_tokens, k=3)
 # results, scores都是列表，需要用的时候需要先提取处一行
 # results 保存的是每道题检索到的 Top-3 语料记录，按分数从高到低排列
 # scores  保存的是每个题检索到的前三条语料的分数
-print("\nresults的长度:\n",len(results))
-print("\nresults:",results)
-print("\nscores:\n",scores)
-
+# 每个问题都返回3个回答
+print("\nresults的长度:\n",len(results))  
+print("\nresults:",results)   #（5,3）
+print("\nscores:\n",scores)   #（5,3）
 
 
 # 对每道题分别计算 Recall@1、Recall@3，再累计以便求平均值。
@@ -87,11 +84,11 @@ recall_1_total = 0.0
 recall_3_total = 0.0
 
 # 每个问题对应的 top-3的result，以及 top-3的分数
-#  取出第一行为题
+#  取出第一行问题
 for question, top_records, top_scores in zip(questions, results, scores):
 
     gold_ids = set(question["gold_chunk_ids"])
-    top_ids = [record["id"] for record in top_records]
+    top_ids = [record["id"] for record in top_records] #一行的三个回答id
     # 召回率 = Top-K 中命中的标准片段数 / 该题的标准片段总数。
     recall_1 = len(gold_ids & set(top_ids[:1])) / len(gold_ids) # set的交集
     recall_3 = len(gold_ids & set(top_ids[:3])) / len(gold_ids)

@@ -4,15 +4,15 @@
 开启 --rerank 时，对融合后的候选重排，再按重排顺序补齐，最多6条、4096文档tokens。
 正文参考和相邻chunk补充保留为可选对照规则，不是当前默认策略。
 
-不加 --generate：
+不加 --generate：（不生成回答，只生成补全代词之后的新问题，用于检测代词补全是否正确）
 问题 → 加载已有索引 → BM25 + Dense + RRF → 保存 context.json
 
-加 --generate：
-问题 → 混合检索 → 可选重排与证据组装 → 结构化生成 → 字段与引用编号检查
-    → 保存证据、回答、用量和检查结果
+加 --generate：(生成回答)
+问题 → 混合检索 → 可选重排与证据组装 → 结构化生成 → 字段与引用编号检查 → 保存证据、回答、用量和检查结果
 
 检查通过不代表回答结论一定有证据支持。
---context-policy layered：近期对话之外保留有来源的任务状态；按历史ID/轮次回查正文，证据仍参与本轮重排。
+
+--context-policy = layered：近期对话之外保留有来源的任务状态；按历史ID/轮次回查正文，证据仍参与本轮重排。
 
 """
 """
@@ -49,7 +49,9 @@ from flashrag.utils import get_retriever # 从FlashRAG里面取出bm25,dence检�
 
 """调用FlashRAG组件：
 
-1. retriever = get_retriever(config) 创建一个 MultiRetrieverRouter 对象。这个对象内部管理：
+1. retriever = get_retriever(config) 
+
+创建一个 MultiRetrieverRouter 对象。这个对象内部管理：
 retriever：MultiRetrieverRouter
 ├── BM25Retriever → 加载 BM25 索引、词表和语料
 ├── DenseRetriever → 加载 FAISS 索引、BGE-M3 和语料
@@ -79,6 +81,7 @@ rrf_merge()
 
 
 """build_messages():
+
 query：str，用户问题
 documents：list[dict]，检索出的完整片段
                 ↓ 
@@ -147,7 +150,8 @@ def assess_environment(documents, environment):
             "scope": "pytorch_major_minor_comparison_only_no_filter_or_compatibility_proof"}
 
 
-# 2.创建llm的提示词的，message构建
+# 2.创建llm的提示词，message构建
+# 把“问题＋检索证据＋可选环境信息”组织成模型能接收的 messages
 def build_messages(query, documents, environment=None, version_check=None):
     evidence = []
     for number, document in enumerate(documents, 1): 
@@ -208,6 +212,10 @@ def main(argv=None, resident=None):
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     parser.add_argument("--index-dir", help="覆盖configs/Final_runtime.json中的索引目录")
     parser.add_argument("--candidate-depth", type=int)
+    parser.add_argument("--query-expansion", default="off", choices=["off", "multi_union", "multi_rrf", "stepback_all", "stepback_routed", "multi_rrf_stepback"],
+                        help="实验分支：多查询/跨查询RRF/条件Step-Back；默认关闭，不改变冻结方案参数")
+    parser.add_argument("--evidence-ranking", default="reranker", choices=["reranker", "rank_fusion"],
+                        help="选证据顺序：默认只用重排；rank_fusion等权融合原查询检索名次和重排名次，需要--rerank")
     parser.add_argument("--topk", type=int, default=3)
     parser.add_argument("--pytorch-version", help="用户故障环境的 PyTorch 版本，不是助手运行环境")
     parser.add_argument("--cuda-version", help="用户显式提供的 CUDA 版本，保留原文，不推断与驱动的关系")
@@ -264,6 +272,7 @@ def main(argv=None, resident=None):
         if session_path and (output is None or session_path == output.resolve()):
             parser.error("会话模式需 --output 保存每轮记录，且会话文件不能与输出文件相同。")
         sys.path.insert(0, str(root / "src"))
+
         from devtrace.conversation import load_session, merge_environment, rewrite_question, save_session
         session = load_session(session_path, args.history_turns) if session_path else None
         previous_environment = session["user_environment"] if session else {}
@@ -277,6 +286,8 @@ def main(argv=None, resident=None):
     if args.rerank and not reranker_location:
         parser.error("请配置本地 Reranker 路径，或通过 --reranker-path 指定。")
     reranker_path = (root / reranker_location).resolve() if reranker_location else None
+    if args.evidence_ranking == "rank_fusion" and reranker_path is None:
+        parser.error("rank_fusion 需要 --rerank 或 --reranker-path。")
     if reranker_path and not reranker_path.is_dir():
         parser.error("Reranker 本地目录不存在，请先下载模型；不会自动下载。")
     settings = json.loads((index_dir / "config.json").read_text(encoding="utf-8"))
@@ -394,16 +405,36 @@ def main(argv=None, resident=None):
             raise ValueError("问题超过编码上限，请缩短问题；当前入口不静默截断。")
 
         # BM25、Dense 和 RRF 的处理，都封装在 retriever.batch_search() 内部。 
-        # list[str] → 两个二维列表，各为 1 个问题 × topk 条结果。
+        # list[str] → 两个二维列表，各为查询数 × topk；默认只有原查询。
         stage_started = perf_counter()
-        results, scores = retriever.batch_search([retrieval_query], return_score=True)
+        query_plan = None
+        search_queries = [retrieval_query]
+        if args.query_expansion != "off":
+            from devtrace.retrieval.query_expansion import make_query_plan, select_queries
+            from Final_generate import generate_answer, load_api_settings
+            expansion_settings = load_api_settings(root)
+            query_plan = make_query_plan(retrieval_query, lambda messages: generate_answer(
+                messages, expansion_settings, max_tokens=768, trace=False, json_mode=True))
+            search_queries = select_queries(retrieval_query, query_plan, args.query_expansion)
+            for search_query in search_queries:
+                if len(dense.encoder.model.tokenizer(search_query, truncation=False)["input_ids"]) > settings["max_seq_length"]:
+                    raise ValueError("扩展查询超过编码上限。")
+            stage_timings["query_expansion"] = perf_counter() - stage_started
+        stage_started = perf_counter()
+        results, scores = retriever.batch_search(search_queries, return_score=True)
+        from devtrace.retrieval.query_expansion import merge_query_results
+        merged_documents, merged_scores, fusion = merge_query_results(
+            results, scores, args.query_expansion, candidate_limit=merge_topk)
         stage_timings["retrieval_and_fusion"] = perf_counter() - stage_started
         retrieval_trace = {"routes": retriever.last_search_trace,
             "fused_candidates": [{"id": doc["id"], "rank": rank + 1, "rrf_score": float(score)}
-                for rank, (doc, score) in enumerate(zip(results[0], scores[0]))],
+                for rank, (doc, score) in enumerate(zip(merged_documents, merged_scores))],
+            "queries": search_queries, "query_expansion": query_plan, "cross_query_fusion": fusion,
+            "per_query_rankings": [[{"id": doc["id"], "rank": rank + 1, "route_rrf_score": float(score)}
+                for rank, (doc, score) in enumerate(zip(docs, values))] for docs, values in zip(results, scores)],
             "timing_scope": "route times overlap under parallel execution; do not sum them"}
-        documents = results[0] #传入第一个问题检索出来的相关文本
-        selected_rrf_scores = [float(score) for score in scores[0]]
+        documents = merged_documents #默认是原查询结果；实验模式为跨查询合并后、限额内的候选。
+        selected_rrf_scores = merged_scores
         if reranker_path:
             present = {document["id"] for document in documents}
             for document in recalled_documents:
@@ -411,6 +442,8 @@ def main(argv=None, resident=None):
                     documents.append(document)
                     selected_rrf_scores.append(0.0)
         reranking = None
+        evidence_selection = None
+        candidate_documents = {document["id"]: document for document in documents}
 
 # 2.Rerank，引用src的组件
         if reranker_path:
@@ -425,16 +458,30 @@ def main(argv=None, resident=None):
                 use_fp16=execution["use_fp16_on_cuda"], batch_size=execution["reranker_batch_size"],
             )
             stage_timings["reranking"] = perf_counter() - stage_started
+        evidence_candidates = reranking["candidates"] if reranking else []
+        if reranking and args.evidence_ranking == "rank_fusion":
+            from devtrace.retrieval.rank_selection import fuse_selection_ranks
+            evidence_candidates, selection_settings = fuse_selection_ranks(
+                evidence_candidates, [document["id"] for document in results[0]])
+            evidence_selection = {**selection_settings, "candidates": evidence_candidates}
+            documents = [candidate_documents[entry["id"]] for entry in evidence_candidates[:args.topk]]
+            selected_rrf_scores = [entry["rrf_score"] for entry in evidence_candidates[:args.topk]]
         assembly = None
         stage_started = perf_counter()
         if reranking and execution.get("evidence_assembly", False):
             from devtrace.retrieval.evidence import EvidenceAssembler
             assembler = resident.assembler if resident is not None else EvidenceAssembler(
                 [json.loads(line) for line in corpus_bytes.decode("utf-8").splitlines() if line.strip()], dense.encoder.model.tokenizer)
-            documents, assembly = assembler.assemble(retrieval_query, reranking["candidates"], seed_count=args.topk,
+            # 默认沿用重排顺序；可选 rank_fusion 使用融合名次后的顺序组装证据。
+            documents, assembly = assembler.assemble(retrieval_query, evidence_candidates, seed_count=args.topk,
                 max_documents=execution["context_limit"], token_budget=execution["context_token_budget"],
                 use_references=execution.get("assembly_policy", "reference_neighbor") != "ranked6",
                 use_neighbors=execution.get("assembly_policy", "reference_neighbor") != "ranked6")
+            if evidence_selection:
+                assembly["selection_strategy"] = evidence_selection["strategy"]
+                for decision in assembly["decisions"]:
+                    if decision["reason"] == "reranker_seed":
+                        decision["reason"] = "rank_fusion_seed"
             score_map = {entry["id"]: entry["rrf_score"] for entry in reranking["candidates"]}
             selected_rrf_scores = [score_map.get(document["id"]) for document in documents]
         stage_timings["evidence_assembly"] = perf_counter() - stage_started
@@ -482,7 +529,9 @@ def main(argv=None, resident=None):
             print(f"Reranker：{reranking['candidate_count']} 条候选 → {len(documents)} 条最终证据。")
         if assembly:
             payload["assembly"] = assembly
-        print(f"检索完成：{settings['count']} 条语料，两路各取 {args.candidate_depth}，融合后取 {len(documents)} 条。")
+        if evidence_selection:
+            payload["evidence_selection"] = evidence_selection
+        print(f"检索完成：{settings['count']} 条语料，{len(search_queries)} 个查询，每查询两路各取 {args.candidate_depth}，最终取 {len(documents)} 条。")
         for number, document in enumerate(documents, 1):
             print(f"[{number}] {document['id']}\n    {document.get('url', 'unknown')}")
         if version_check["has_version_mismatch"]:

@@ -20,16 +20,18 @@ and memory_reserved in PyTorch?
 Final_query.py
 读取 --session 指定的会话文件
     ↓
-merge_environment(历史环境, 命令行参数)
-先得到已知环境
+1.merge_environment
+    (历史环境, 命令行参数)
+    先得到已知环境
     ↓
-rewrite_question(当前问题, 历史, 已知环境, ...)
+rewrite_question(当前问题, 历史, 已知环境, ...) 补全代词
     ├─ 调用模型
     ├─ RewriteDecision 校验输出结构
     └─ 原文检查
     ↓
-merge_environment(历史环境, 命令行参数, 提取结果)
-得到最终环境及来源
+2.merge_environment
+    (把输入llm的prompt里面的环境信息合并)
+    得到最终环境及来源
     ↓
 retrieval_query = rewrite["standalone_query"]
     ↓
@@ -93,7 +95,7 @@ class LayeredRewriteDecision(RewriteDecision):
     recall_evidence_ids: list[str] = Field(default_factory=list, max_length=2)
     recall_turns: list[int] = Field(default_factory=list, max_length=2)
 
-
+# 默认保留history_turns=3  三轮历史问答
 def load_session(path, history_turns=3):
     if not path.exists():
         return {"schema_version": 1, "user_environment": {}, "turns": []}
