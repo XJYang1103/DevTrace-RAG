@@ -63,7 +63,7 @@ class QueryRequest(BaseModel):
     extract_environment: bool = True
     generate: bool = True
     trace: bool = False
-    context_policy: str | None = Field(default=None, pattern=r"^(recent|layered)$")
+    context_policy: str | None = Field(default=None, pattern=r"^(recent|layered|managed)$")
 
     @field_validator("query")
     @classmethod
@@ -115,6 +115,10 @@ def create_app(root=None, device="cpu", storage_dir=None, index_dir=None, rerank
             raise HTTPException(409, "会话正在处理，请稍后刷新。")
         try:
             from devtrace.conversation import load_session
+            from devtrace.memory_store import load_archived_session
+            archived = load_archived_session(storage / "sessions" / f"{session_id}.json")
+            if archived is not None:
+                return archived
             return load_session(storage / "sessions" / f"{session_id}.json")
         finally:
             lock.release()

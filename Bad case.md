@@ -1,5 +1,30 @@
 # 问题与改进记录
 
+## A14｜聊天页面独立滚动与固定输入区
+
+- **原问题/改动**：原页面随消息增长拉长整页，长对话时输入区不便操作。修改 `src/devtrace/web/index.html`，采用全屏聊天布局、侧栏独立滚动、中央对话区独立滚动和底部固定输入区；新增消息自动滚到底部，输入框自适应高度，Enter发送、Shift+Enter换行，中文输入法组合输入时不发送。统一浅色与绿色样式，窄屏设置侧栏可折叠。
+- **验证**：Chrome无头浏览器以桌面和窄屏布局、20条模拟消息检查滚动区、输入区可见、自动滚底、键盘发送、回答与来源渲染、输入清空及设置展开；均通过，并查看截图。使用模拟接口，无真实检索/生成调用，不代表新的后端质量验收。测试临时文件与截图已删除。
+- **范围/状态**：保留原API、会话、环境字段、证据与记录下载逻辑；仅界面和交互调整，无检索指标提升主张。已完成，运行中的服务刷新页面即可加载新HTML。
+
+## A13｜完整会话归档、预算窗口与有来源摘录压缩
+
+- **改动**：新增managed策略，SQLite保存完整用户原文/可展示回复，JSON仅为近期视图；复用结构化改写提取任务原话，按预算选择近期历史/状态/摘要与按轮次、关键词回查，生成只加入必要用户上下文。压缩不另调模型。旧recent/layered和Final默认保留。
+- **验证**：4项自动清理临时目录的组件测试通过，含31轮以上留存、重启旧代码回查、环境优先级、来源核验、会话/任务隔离和预算。3个15轮构造夹具的关键字符串recent3均缺失，full/managed均保留；不是回答准确率。一次真实两轮RAG入口保存完整历史并正确继承环境，字段和编号通过，未做事实质量或HTTP验收。
+- **代价与边界**：长度控制使用明确标注的UTF-8字节估算，不冒充提供商tokens。真实旧代码改写full输入2251 tokens，初版managed1376但语义失败；修正后复测1448并补出了具体变量，详见039。单场景不能证明总体降本或长对话正确率提升。
+- **路径**：代码 `src/devtrace/{memory_store,context_history}.py`，配置 `configs/Final_context_history.json`，结果 `results/Final_context_history_v1/`，说明 `docs/Final_上下文历史管理.md`。可用 `--context-policy managed --session ... --output ...`，未更改原Final冻结结果。
+
+## 039｜原文已回查，独立问题仍残留未消解指代
+
+- **现象/原因**：构造15轮旧代码场景的managed输入已含原文，但模型输出仍为“找回最开始那段代码，指出累计统计量的那一行”，未补变量。JSON合法不等于独立问题语义合格，不能仅凭回查成功就标记修复。
+- **处理/验证**：改写约束要求从已回查原文补出与本轮相关的API/变量/操作名，不把原因或建议当事实；针对性真实复测输出“PyTorch 训练循环中累计统计量 total_loss += loss 的代码行”。初始记录与复测分别保存在live_rewrites.json、live_rewrite_followup.json。
+- **状态**：此代表场景复测通过；未实现自动语义正确认证，不声明所有指代问题均已解决。
+
+## 040｜在base环境启动服务，缺少uvicorn
+
+- **现象/原因**：用户在`(base)`下执行`python -B -X utf8 scripts/Final_serve.py`，导入uvicorn时报ModuleNotFoundError。使用了缺少该依赖的解释器，不是服务检索逻辑报错。
+- **处理**：激活`devtrace-rag_312`后启动，或直接使用`D:\conda_envs\devtrace-rag_312\python.exe`，无需给base重复安装依赖。
+- **验证/状态**：已实际确认项目环境可导入uvicorn（0.54.0）；本轮未启动服务或进行网页验收。环境选择原因已确认，完整启动待用户使用正确环境运行。
+
 ## 038｜练习Dense索引保存的模型路径搬迁后失效
 
 - **现象/原因**：运行 `practice/hybrid_rrf.py` 时，SentenceTransformer报 `Path D:\embedding_models\bge-m3 not found`。脚本读取 `indexes/cuda_memory_bge_m3_flat/config.json` 中的旧路径，不读取 `configs/Final_models.json`；只搬模型目录不会更新索引配置。

@@ -47,7 +47,8 @@ answer + 原始 context + message
 
 
 
-def generate_answer(messages, settings, max_tokens=1024, trace=False, structured=False, document_count=None, json_mode=False):
+def generate_answer(messages, settings, max_tokens=1024, trace=False, structured=False, document_count=None, json_mode=False,
+                    input_byte_budget=None):
     """list[dict] → dict；只发送问题、提示词和已选证据，不发送整个语料库。"""
     try:
         from langchain_core.output_parsers import StrOutputParser
@@ -65,6 +66,10 @@ def generate_answer(messages, settings, max_tokens=1024, trace=False, structured
             raise ValueError("结构化模式需要本次证据条数 document_count。")
         
         effective_messages = prepare_messages(messages)
+    if input_byte_budget is not None:
+        from devtrace.context_history import measure
+        if measure(effective_messages) > input_byte_budget:
+            raise ValueError("追加结构化输出规则后超过managed输入预算；未调用生成API。")
 
 
     # 消息作为变量传入，证据里的代码花括号不会被误当作 Prompt 模板变量。
@@ -172,7 +177,8 @@ def complete_context(context, root, max_tokens=1024, trace=False, structured=Tru
 
 # 调用生成组件
     generated = generate_answer(messages, settings, max_tokens, trace=trace,
-                                structured=structured, document_count=len(documents) if isinstance(documents, list) else None)
+                                structured=structured, document_count=len(documents) if isinstance(documents, list) else None,
+                                input_byte_budget=context.get("context_input_byte_budget"))
 # 把检索出来的结果，合并进入返回值
 # 传递给query文件
     payload = {**context, "status": "generated_not_citation_or_factuality_verified", "generation": generated}

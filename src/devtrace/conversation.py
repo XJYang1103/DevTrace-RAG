@@ -1,6 +1,6 @@
 """
 1.有限近期对话、环境继承与追问改写；layered模式另保留有来源的任务摘录和证据ID。历史模型回答不是本轮证据。
-把对话的历史记录保存在results\devtrace_sessions\memory.json，每次对话更新，但是只能保存有限数量的对话问答
+近期摘录保存在--session指定的JSON；managed模式另外把完整历史写入同目录history.sqlite3，不受history_turns裁剪。
 
 2.多轮提问，将追问补全为独立检索问题：
 
@@ -52,6 +52,11 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+MANAGED_HISTORY_RULES = (
+    "回查已经提供原文时，不再要求用户重复粘贴。独立检索问题必须明确补出与本轮目标相关的API、变量或操作名称，"
+    "不能继续用‘最开始那段代码’‘之前那个操作’等未消解指代代替具体对象；"
+    "补全对象来自原文，不能把可能原因或建议修复写成已确认结论。"
+)
 
 class EnvironmentObservation(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
@@ -169,7 +174,8 @@ def merge_environment(previous, supplied, extracted=None):
     调用现有生成函数，把追问改写成独立查询；不回答问题。让模型补全追问中的指代。
     把query, history, environment传到message里，调用generate生成问题
 """
-def rewrite_question(query, history, environment, generate, extract_environment=False, task_memory=None):
+def rewrite_question(query, history, environment, generate, extract_environment=False, task_memory=None,
+                     context_view=None, message_filter=None):
     decision_model = LayeredRewriteDecision if task_memory is not None else RewriteDecision
     messages = [
         {"role": "system", 
@@ -219,6 +225,14 @@ def rewrite_question(query, history, environment, generate, extract_environment=
         data=json.loads(messages[1]["content"])
         data["task_memory"]=prompt_memory(task_memory)
         messages[1]["content"]=json.dumps(data,ensure_ascii=False)
+    if context_view is not None:
+        data = json.loads(messages[1]["content"])
+        data["history_context"] = context_view
+        messages[1]["content"] = json.dumps(data, ensure_ascii=False)
+        messages[0]["content"] += "history_context中的摘要和回查来自用户历史，不是官方证据；环境以当前environment为准。"
+        messages[0]["content"] += MANAGED_HISTORY_RULES
+    if message_filter is not None:
+        messages = message_filter(messages)
     response = generate(messages)
     
     if response.get("finish_reason") == "length":

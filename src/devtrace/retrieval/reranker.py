@@ -5,7 +5,7 @@ from time import perf_counter
 
 
 def rerank_documents(query, documents, rrf_scores, model_path, device, topk, max_length=1024, model=None,
-                     use_fp16=False, batch_size=4):
+                    use_fp16=False, batch_size=4):
     """str + list[dict] + 分数 → 最终文档、对应 RRF 分数、重排记录。"""
     import numpy as np
     import torch

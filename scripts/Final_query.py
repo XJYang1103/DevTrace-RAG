@@ -223,8 +223,9 @@ def main(argv=None, resident=None):
     parser.add_argument("--target-gpu", help="用户故障环境的 GPU 型号，与 --device 无关")
     parser.add_argument("--extract-environment", action="store_true", help="从当前问题提取显式环境并保留原文依据；需要一次上下文分析 API")
     parser.add_argument("--session", help="历史会话的记录的路径；继承环境并为追问补全上下文")
-    parser.add_argument("--history-turns", type=int, default=3, help="会话保留最近几轮，范围 1 到 5")
-    parser.add_argument("--context-policy", choices=["recent", "layered"], help="recent用近期历史；layered增加有来源的任务状态与按ID回查")
+    parser.add_argument("--history-turns", type=int, default=3, help="近期JSON摘录轮数1至5；managed完整档案不裁剪，模型窗口由Final_context_history.json控制")
+    parser.add_argument("--context-policy", choices=["recent", "layered", "managed"], help="recent近期历史；layered旧分层；managed完整归档、预算窗口、摘录压缩与回查")
+    parser.add_argument("--memory-db", help="managed的可选SQLite路径，默认在会话目录下history.sqlite3")
     parser.add_argument("--model-path", help="可选：覆盖本地 Embedding 模型目录，仅用于相同模型的路径迁移")
     parser.add_argument("--reranker-path", help="可选的本地 Reranker 目录；先召回候选并集，再重排选 topk")
     parser.add_argument("--reranker-device", choices=["cpu", "cuda"], help="可选：重排设备独立于Embedding设备")
@@ -242,6 +243,8 @@ def main(argv=None, resident=None):
     from devtrace.retrieval.runtime import load_runtime_settings
     execution = load_runtime_settings(root)
     args.context_policy = args.context_policy or execution.get("conversation_policy", "recent")
+    if args.context_policy == "managed":
+        args.extract_environment = True
     args.index_dir = args.index_dir or (str(resident.index_dir) if resident is not None else execution["index_dir"])
     args.max_tokens = args.max_tokens if args.max_tokens is not None else execution["generation_max_tokens"]
     args.candidate_depth = args.candidate_depth if args.candidate_depth is not None else execution.get("candidate_depth", 5)
@@ -266,9 +269,12 @@ def main(argv=None, resident=None):
         parser.error("history-turns 应在 1 到 5 之间。")
     session_path = (root / args.session).resolve() if args.session else None
     session = None
+    managed = None
+    if args.context_policy == "managed" and session_path is None:
+        parser.error("managed需要 --session 指定会话身份，并用 --output 保存每轮运行记录。")
     supplied_environment = {"pytorch_version": args.pytorch_version, "cuda_version": args.cuda_version,
                             "os": args.target_os, "gpu": args.target_gpu}
-    if session_path or args.extract_environment or args.context_policy == "layered":
+    if session_path or args.extract_environment or args.context_policy in {"layered", "managed"}:
         if session_path and (output is None or session_path == output.resolve()):
             parser.error("会话模式需 --output 保存每轮记录，且会话文件不能与输出文件相同。")
         sys.path.insert(0, str(root / "src"))
@@ -276,6 +282,13 @@ def main(argv=None, resident=None):
         from devtrace.conversation import load_session, merge_environment, rewrite_question, save_session
         session = load_session(session_path, args.history_turns) if session_path else None
         previous_environment = session["user_environment"] if session else {}
+        if args.context_policy == "managed":
+            from devtrace.context_history import ManagedContext
+            memory_settings = json.loads((root / "configs/Final_context_history.json").read_text(encoding="utf-8"))
+            managed = ManagedContext(session_path, memory_settings, legacy=session,
+                                     db_path=(root / args.memory_db) if args.memory_db else None)
+            previous_environment = managed.environment
+            managed.begin(args.query, output)
 
     # （1）调用src\devtrace\conversation.py的merge
     # 合并历史对话信息和当前命令行读入的环境信息
@@ -308,14 +321,26 @@ def main(argv=None, resident=None):
     task_memory = (session or {}).get("task_memory", {}) if args.context_policy == "layered" else None
     recalled_documents, recalled_turns = [], []
     stage_started = perf_counter()
-    if (session and session["turns"]) or args.extract_environment or task_memory is not None:
+    if (session and session["turns"]) or args.extract_environment or task_memory is not None or managed is not None:
         from Final_generate import generate_answer, load_api_settings
         api_settings = load_api_settings(root)
         history = session["turns"] if session else []
+        managed_memory, managed_view = None, None
+        if managed is not None:
+            history, managed_memory, managed_view = managed.prepare(args.query)
+        def analyze(messages):
+            try:
+                return generate_answer(messages, api_settings,
+                    max_tokens=1536 if task_memory is not None or managed is not None else 768,
+                    trace=False, json_mode=True)
+            except (RuntimeError, ValueError) as error:
+                if managed is not None:
+                    managed.fail(error)
+                raise
         rewrite = rewrite_question(args.query, history, environment,
-            lambda messages: generate_answer(messages, api_settings,
-                max_tokens=1536 if task_memory is not None else 768, trace=False, json_mode=True),
-            extract_environment=args.extract_environment, task_memory=task_memory)
+            analyze, extract_environment=args.extract_environment,
+            task_memory=managed_memory if managed is not None else task_memory,
+            context_view=managed_view, message_filter=managed.fit_rewrite if managed is not None else None)
         if args.extract_environment:
 
     # （2）第二次调用src\devtrace\conversation.py的merge
@@ -324,6 +349,8 @@ def main(argv=None, resident=None):
             for key, observation in rewrite["environment_updates"].items():
                 if environment["field_sources"][key] == "current_cli":
                     print(f"环境字段 {key} 使用命令行值 {environment[key]}；原文提取值 {observation['value']} 未覆盖。")
+        if managed is not None:
+            managed.accept(rewrite, environment)
         if rewrite["needs_clarification"]:
             payload = {"status": "needs_clarification", "query": args.query,
                         "user_environment": environment, "conversation": rewrite,
@@ -332,6 +359,8 @@ def main(argv=None, resident=None):
                 from devtrace.context_memory import update_memory
                 payload["task_memory"] = update_memory(task_memory, args.query, rewrite, output)
             if output:
+                if managed is not None:
+                    managed.finish(payload)
                 output.parent.mkdir(parents=True, exist_ok=True)
                 with output.open("x", encoding="utf-8") as file:
                     json.dump(payload, file, ensure_ascii=False, indent=2)
@@ -347,11 +376,13 @@ def main(argv=None, resident=None):
             print("查询改写未通过，使用本轮原问题继续检索；原因已保存。")
         print("独立检索问题：", retrieval_query)
 
-    if task_memory is not None and rewrite and not rewrite.get("reset_task"):
+    if (task_memory is not None or managed is not None) and rewrite and not rewrite.get("reset_task"):
         from devtrace.context_memory import recall
         by_id = resident.assembler.by_id if resident is not None else {
             row["id"]:row for row in (json.loads(line) for line in corpus_bytes.decode("utf-8").splitlines() if line.strip())}
-        recalled_documents, recalled_turns = recall(task_memory, rewrite, by_id)
+        recalled_documents, recalled_turns = recall(managed.state if managed is not None else task_memory, rewrite, by_id)
+        if managed is not None:
+            managed.stats["recalled_evidence_ids"] = [d["id"] for d in recalled_documents]
 
     stage_timings["rewrite_and_environment"] = perf_counter() - stage_started
     # 临时副本处理 Windows 中文路径；只加载索引，不重新建索引或编码文档。
@@ -449,6 +480,7 @@ def main(argv=None, resident=None):
         if reranker_path:
             stage_started = perf_counter()
             sys.path.insert(0, str(root / "src"))
+            # reranker.py
             from devtrace.retrieval.reranker import rerank_documents
             
             documents, selected_rrf_scores, reranking = rerank_documents(
@@ -497,6 +529,9 @@ def main(argv=None, resident=None):
         if rewrite:
             messages[0]["content"] += "独立问题仅用于补全本轮指代，不是证据；历史回答不作为本轮事实或引用来源。"
             messages[1]["content"] += "\n\n本轮追问的独立表达（仅用于理解意图）：\n" + retrieval_query
+        if managed is not None:
+            managed.add_documents(documents)
+            messages = managed.build_generation(messages, args.query)
 
         # 去掉框架临时运行路径，保存可在后续使用的语料位置。
         documents = [dict(document, corpus_path=str((index_dir / "corpus.jsonl").resolve()))
@@ -514,6 +549,8 @@ def main(argv=None, resident=None):
                     "messages": messages}
         payload["retrieval_trace"] = retrieval_trace
         payload["stage_timings_seconds"] = stage_timings
+        if managed is not None:
+            payload["context_input_byte_budget"] = managed.settings["generation_input_budget"]
         if task_memory is not None:
             payload["task_memory"] = updated_memory
             payload["memory_recall"] = {"evidence_ids":[d["id"] for d in recalled_documents],
@@ -571,6 +608,8 @@ def main(argv=None, resident=None):
                 print("结论的证据支持度仍需审核。")
         else:
             print("\n已准备生成输入；尚未调用生成模型，也未自动确认这些证据足够回答。")
+        if managed is not None:
+            managed.finish(payload)
         if output:
             output.parent.mkdir(parents=True, exist_ok=True)
             with output.open("x", encoding="utf-8") as file:
