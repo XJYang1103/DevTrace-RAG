@@ -8,7 +8,7 @@
 
 **Final首次专项评价已完成：**40个不同新来源，30道有标准证据、5道补信息、5道知识缺口，含3道构造多轮；运行前冻结，现已消耗。同预算每路5→20，完整@3为14/30→20/30，上下文为19/30→24/30。均为冻结标签口径，等价证据漏标、代码下标误判另有审计，不是回答准确率。原2451条语料、索引和Final实现不变。看[Final专项评价报告](reports/Final_test_v1.md)、`data/eval/Final_test_freeze_v1.json`和`results/Final_test_v1/Final_summary.json`。
 
-多轮开发进展：已接入可选的用户事实摘录、证据ID目录及原文回查，使用20组构造场景（102用户轮次）完成完整历史/最近三轮/分层状态对照。分层未体现降本，默认仍保留近期历史。输入、输出、结论与学习入口见[多轮上下文报告](reports/pytorch_docs_conversation_v1.md)；不将其称为独立测试或回答正确率。
+多轮开发进展：已接入用户事实摘录、证据ID目录及原文回查。新版网页默认managed完整归档、预算窗口、摘录压缩与回查，侧栏显示实际状态，高级设置可选择已有查询扩展和证据名次融合；CLI仍沿用recent默认，旧冻结结果保持原样。早期20组构造场景（102用户轮次）的layered对照未体现降本，见[多轮上下文报告](reports/pytorch_docs_conversation_v1.md)。后续managed专项的范围与限制见[上下文管理量化对照](reports/Final_context_history_benchmark_v1.md)，不将构造回忆测试称为独立故障诊断准确率。
 
 ## 目标
 

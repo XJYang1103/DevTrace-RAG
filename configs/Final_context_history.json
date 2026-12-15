@@ -3,7 +3,7 @@
   "recent_budget": 2400,
   "state_budget": 2200,
   "summary_budget": 1800,
-  "compact_threshold": 4000,
+  "compact_threshold": 4000, 
   "recall_limit": 2,
   "recall_budget": 3600,
   "rewrite_input_budget": 14000,

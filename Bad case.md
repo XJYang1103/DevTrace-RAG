@@ -1,5 +1,19 @@
 # 问题与改进记录
 
+## A17｜网页适配managed上下文与现有检索实验选项
+
+- **日期与原因**：2026-12-15，旧网页未发送context_policy，实际沿用recent默认，未接入已有查询扩展/证据名次融合参数，也未展示压缩与回查状态，容易把CLI已实现的能力误认为网页已启用。
+- **改动**：网页默认显式选择managed，可切换recent/layered；/health返回实际预算和检索配置，侧栏显示归档轮数、近期窗口、压缩进度和回查轮次。高级设置转发既有query_expansion/evidence_ranking至Final_query.main，不新增检索算法。每轮展示独立查询、候选数量、证据tokens、加入原因、重排原始分、用量与阶段耗时，保留来源/记录下载，修复旧页面直接显示基础Markdown标记的问题。静态资源拆为Final_app.js和Final_styles.css。
+- **验证**：Chrome无头浏览器连接真实FastAPI及常驻模型，以预置10轮构造历史发出一次真实生成请求（managed＋multi_rrf＋rank_fusion）。实际3个查询、40条重排候选、6条证据，返回answered，字段与引用编号通过；自动压缩至第8轮、摘录1330字节、回查第1轮、归档11轮、压缩额外模型调用0。选项转发、证据/诊断渲染、记录下载、会话恢复、桌面固定输入区及窄屏设置通过，浏览器异常0。测试服务、Chrome及临时SQLite/运行文件已清理。
+- **范围与状态**：已完成代表性浏览器端到端验收。构造旧历史仅验证功能接线和触发条件，不是新的历史提取准确率、故障诊断质量或效果提升实验；未自动执行语义核验。CLI默认、索引、模型及旧冻结结果不变；README和Final项目指南已明确网页/CLI默认差异。用户运行中的旧服务需重启并刷新页面。
+
+## A16｜managed长历史回忆、实际Token与原三轮窗口对照
+
+- **日期与现象**：2026-12-15，6组构造的10/15轮历史，早期代码、失败尝试和操作限制离开最近三轮。18条链路、36次真实API调用成功，未修改产品代码或历史结果。
+- **处理与结果**：复用评测脚本新增`--benchmark`。full/recent3/managed的原话回忆分别6/6、0/6、6/6；每题改写＋回忆回答平均输入4030.7/1326.3/1896.5 tokens。managed较full少52.9%，较recent3多43.0%。这是上下文回忆专项，不是故障诊断或累计整段会话成本。
+- **残留失败与原因边界**：managed的code_loss、code_outputs、constraint_version最终能回忆原话，但独立检索问题未明确写出关键变量或约束，事后字面检查3/6通过。已确认改写对象未完全补出，不能把任务笔记保留等同检索成功；未据此调优或宣称根因已查清。
+- **数据边界与路径**：首轮任务摘录预设正确，未测自动提取及知识库检索。耗时单次采样有并发与网络干扰。详见`reports/Final_context_history_benchmark_v1.md`和`results/Final_context_history_benchmark_v1/{manifest,summary,review}.json`，逐题保留输入输出。临时数据库已自动清理。状态为专项评测完成，残留改写失败仅记录。
+
 ## A15｜离线关键结论核验与40题配对评价
 
 - **改动**：新增 `src/devtrace/grounding.py` 和 `scripts/evaluation/Final_grounding_evaluate.py`，同时审核answer及missing_information；返回supported/unsupported/contradicted/request等判断，逐字核对输出与证据出处，保留裁判原文、用量、耗时和不可核对项。只离线筛查，不修改或自动拦截网页回答。

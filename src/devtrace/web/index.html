@@ -1,27 +1,88 @@
 <!doctype html>
 <html lang="zh-CN">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DevTrace-RAG · PyTorch / CUDA 排错</title>
-<style>
-:root{font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;color:#24332f;background:#fff;--accent:#16765d;--line:#e6ebe8;--muted:#7b8982}*{box-sizing:border-box}html,body{height:100%;overflow:hidden}body{margin:0;display:grid;grid-template-rows:72px minmax(0,1fr);height:100vh;height:100dvh}button,input,textarea{font:inherit}button,a,input,textarea,summary{ -webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #91c7b2;outline-offset:3px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 28px;border-bottom:1px solid var(--line);background:#fff;z-index:2}header>div{display:flex;align-items:center;gap:16px}h1{font-size:20px;letter-spacing:-.7px;margin:0;font-weight:700}h1:before{content:"D";display:inline-grid;place-items:center;width:32px;height:32px;margin-right:10px;color:#fff;background:var(--accent);border-radius:10px;font-size:19px}header small{padding-left:16px;border-left:1px solid var(--line);font-size:12px}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:0}aside{padding:26px 20px;background:#f7f9f7;border-right:1px solid var(--line);min-height:0;overflow-y:auto;overscroll-behavior:contain}h2{font-size:12px;letter-spacing:1px;color:#748279;margin:26px 0 12px}aside h2:first-child{margin-top:0}aside>.muted,aside>small{font-size:12px;line-height:1.85}label{display:flex;align-items:center;gap:9px;margin:15px 0;font-size:13px}label:has(input[type=text]){display:block}input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;margin:0;flex-shrink:0}input[type=text]{border:1px solid #dce5df;border-radius:8px;background:#fff;padding:10px;width:100%;margin-top:7px;font-size:13px;outline:none}input[type=text]:focus{border-color:#7dbba5;box-shadow:0 0 0 3px #16765d0b}button{border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--accent);color:#fff;transition:background .15s,box-shadow .15s}button:hover{background:#105f4a}button.secondary{background:#eef2ef;color:#42554b;border:1px solid #e0e7e1}button.secondary:hover{background:#e2eae4}button:disabled{opacity:.5;cursor:not-allowed}#new{width:100%;text-align:left;background:#fff;box-shadow:0 1px 3px #1b352008}#new:before{content:"+";font-size:19px;margin-right:10px;font-weight:400}#known{white-space:pre-wrap;line-height:2.1;font-size:12px;padding:12px 14px;border:1px solid #e5ebe6;background:#fff;border-radius:10px;font-family:"Cascadia Code",Consolas,monospace}hr{border:0;border-top:1px solid var(--line);margin:22px 0}details{font-size:13px;margin:17px 0}summary{cursor:pointer;color:#62766a;line-height:1.8}details p{font-size:13px}.workspace{min-width:0;min-height:0;display:flex;flex-direction:column;position:relative}.examples{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:min(100%,840px);padding:18px 28px 12px;margin:0 auto;flex-shrink:0}.examples button{font-size:12px;border-radius:20px;background:#fff;padding:7px 12px;border-color:#e5ebe6}#chat{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:20px max(28px,calc((100% - 784px)/2)) 32px}#chat:empty{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding-bottom:80px}#chat:empty:before{content:"\4ece\4e00\4e2a\95ee\9898\5f00\59cb";font-size:30px;letter-spacing:-1px;font-weight:600;color:#2d4337;margin-bottom:16px}#chat:empty:after{content:"\63cf\8ff0\4f60\7684 PyTorch / CUDA \95ee\9898\ff0c\6216\7c98\8d34\5173\952e\62a5\9519\3002\a\56de\7b54\5c06\9644\4e0a\53ef\56de\67e5\7684\8bc1\636e\6765\6e90\3002";white-space:pre-wrap;line-height:1.9;font-size:14px;color:#89958d}.message{margin:0 0 28px;padding:4px 0;min-width:0;overflow-wrap:anywhere}.message.user{background:#edf3ef;border-radius:20px 20px 5px 20px;padding:14px 20px;max-width:82%;width:fit-content;margin-left:auto}.message .tag{font-size:11px;color:#89948e;line-height:1.8}.message>.tag:first-child{font-weight:600;letter-spacing:.3px;color:#426b56;font-size:12px;margin-bottom:9px}.assistant>.tag:first-child:before{content:"D";display:inline-grid;place-items:center;background:#e7f2eb;color:#247455;border-radius:7px;width:24px;height:24px;margin-right:8px;font-size:13px}.user>.tag:first-child{display:none}.message p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;font-size:15px;margin:0}.message>.tag:last-child:not(:first-child){margin-top:15px}.message details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:18px;background:#fafcfb}.source{padding:14px 0;border-bottom:1px solid var(--line)}.source:last-child{border-bottom:0;padding-bottom:4px}.source a{font-size:12px;font-weight:600}.source p{font-size:12px;color:#64756a;line-height:1.8;margin-top:9px;max-height:260px;overflow:auto}.notice{padding:11px 14px;background:#fff8e8;border:1px solid #f1e8cf;border-radius:10px;color:#886d36;margin-top:14px;font-size:12px;line-height:1.8}a{color:var(--accent);overflow-wrap:anywhere;text-underline-offset:3px}#form{flex-shrink:0;width:min(100%,840px);margin:0 auto;padding:12px 28px 20px;background:linear-gradient(#ffffffdd,#fff 20%)}.composer{border:1px solid #dce5df;border-radius:20px;background:#fff;padding:14px 16px 12px;box-shadow:0 5px 25px #173e2409;transition:box-shadow .15s,border-color .15s}.composer:focus-within{border-color:#9bc5b1;box-shadow:0 4px 24px #173e2410}textarea{display:block;resize:none;min-height:54px;max-height:180px;width:100%;border:0;outline:none;padding:0 2px;font-size:15px;line-height:1.7;background:transparent;color:#24332f}textarea::placeholder{color:#9aa59e}.actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}.actions small{font-size:11px;line-height:1.6}#send{border-radius:12px;font-size:13px;font-weight:600;padding:9px 18px;flex-shrink:0}#send:after{content:"\2191";margin-left:8px;font-size:16px}#error{color:#ac4b47;white-space:pre-wrap;font-size:12px;line-height:1.7;max-height:100px;overflow:auto}#error:not(:empty){padding:10px 0}#state{font-size:11px;color:#6e8276;background:#f3f7f4;border:1px solid #e5ede7;padding:7px 11px;border-radius:20px;white-space:nowrap}#state:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#7aaf92;margin-right:7px}.is-busy #hint{color:var(--accent)}#settings-toggle{display:none}*{scrollbar-width:thin;scrollbar-color:#ccd6cf transparent}@media(min-width:1500px){main{grid-template-columns:284px minmax(0,1fr)}}@media(max-width:760px){body{grid-template-rows:62px minmax(0,1fr)}header{padding:0 16px}header>div{gap:8px}header small{display:none}h1{font-size:17px}h1:before{width:28px;height:28px;font-size:16px;margin-right:8px}main{grid-template-columns:minmax(0,1fr)}aside{display:none}body.settings-open aside{display:block;position:fixed;inset:62px auto 0 0;width:min(310px,88vw);z-index:5;box-shadow:12px 0 35px #193d201a}#settings-toggle{display:block;background:#f0f4f1;color:#516959;padding:7px 10px;font-size:12px}#state{font-size:10px;padding:6px 8px}#chat{padding:18px 18px 24px}.examples{padding:14px 18px 8px}#form{padding:10px 14px 14px}.message p{font-size:14px}.message.user{max-width:92%}#chat:empty:before{font-size:25px}#chat:empty:after{font-size:12px}#hint{max-width:70%}}
-</style>
-<header><div><h1>DevTrace-RAG</h1><small>PyTorch / CUDA · 证据问答</small></div><div><span id="state" role="status">正在连接服务…</span><button id="settings-toggle" type="button" aria-controls="settings" aria-expanded="false">设置</button></div></header>
-<main><aside id="settings"><h2>当前会话</h2><button class="secondary" id="new">开始新问题</button><p class="muted">同一会话可继续追问。切换排查对象时，请开始新问题。</p><h2>已知环境</h2><div id="known">尚未提供</div><details><summary>本轮明确指定环境</summary><p class="muted">不填则沿用会话或从问题提取；填写值优先。</p><label>PyTorch<input id="pytorch" type="text" placeholder="例如 2.7.1+cu118"></label><label>CUDA<input id="cuda" type="text" placeholder="未确认可留空"></label><label>操作系统<input id="os" type="text" placeholder="例如 Windows"></label><label>GPU<input id="gpu" type="text" placeholder="例如 RTX 4090"></label></details><hr><label><input id="extract" type="checkbox" checked> 从原话提取环境</label><label><input id="rerank" type="checkbox" checked> 开启重排</label><label><input id="generate" type="checkbox" checked> 生成回答</label><label><input id="trace" type="checkbox"> 上传生成追踪至 LangSmith</label><small>环境提取和追问分析会调用模型；追踪默认关闭。</small></aside>
-<section class="workspace"><div class="examples"><button class="secondary" data-question="memory_allocated() 与 memory_reserved() 有什么区别？">显存统计区别</button><button class="secondary" data-question="model.eval() 与 torch.no_grad() 有什么区别？">推理与梯度</button></div><div id="chat" aria-live="polite"></div><form id="form"><div class="composer"><textarea id="question" aria-label="?????Enter???Shift?Enter??" required maxlength="8000" placeholder="输入问题或继续追问…"></textarea><div id="error" role="alert"></div><div class="actions"><small id="hint">本轮引用仅对应本轮证据</small><button id="send" disabled>发送</button></div></div></form></section></main>
-<script>
-const $=id=>document.getElementById(id);let sessionId=localStorage.getItem('devtrace-session')||crypto.randomUUID();localStorage.setItem('devtrace-session',sessionId);let busy=false;
-function scrollChat(){const chat=$('chat');chat.scrollTop=chat.scrollHeight;}
-function resizeInput(){$('question').style.height='auto';$('question').style.height=Math.min($('question').scrollHeight,180)+'px';}
-$('question').addEventListener('input',resizeInput);
-$('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(!$('send').disabled)$('form').requestSubmit();}});
-$('settings-toggle').onclick=()=>{const open=document.body.classList.toggle('settings-open');$('settings-toggle').setAttribute('aria-expanded',String(open));};
-function message(role,text){const box=document.createElement('article');box.className='message '+role;const tag=document.createElement('div');tag.className='tag';tag.textContent=role==='user'?'你':'DevTrace';box.append(tag);const p=document.createElement('p');p.textContent=text;box.append(p);$('chat').append(box);scrollChat();return box;}
-function environment(env){$('known').textContent=['PyTorch: '+(env.pytorch_version||'unknown'),'CUDA: '+(env.cuda_version||'unknown'),'系统: '+(env.os||'unknown'),'GPU: '+(env.gpu||'unknown')].join('\n');}
-function decisionText(d){const items=d.missing_information.map(s=>'• '+s).join('\n');if(d.status==='answered')return d.answer+(items?'\n\n进一步定位需要：\n'+items:'');const title=d.status==='needs_clarification'?'请补充以下信息：':'现有知识证据不足，需要补充资料：';return title+'\n'+items;}
-function sources(box,docs){if(!docs?.length)return;const details=document.createElement('details');const title=document.createElement('summary');title.textContent='查看本轮依据（'+docs.length+' 条）';details.append(title);docs.forEach((doc,i)=>{const item=document.createElement('div');item.className='source';const link=document.createElement('a');link.textContent='['+(i+1)+'] '+(doc.document_title||doc.id)+' · '+(doc.software_version||'版本未知');if(/^https?:\/\//i.test(doc.url||'')){link.href=doc.url;link.target='_blank';link.rel='noopener noreferrer';}item.append(link);const p=document.createElement('p');p.textContent=doc.contents;item.append(p);details.append(item);});box.append(details);}
-async function restore(){const r=await fetch('/api/sessions/'+sessionId);if(!r.ok)return;const s=await r.json();environment(s.user_environment||{});$('chat').replaceChildren();(s.turns||[]).forEach(t=>{message('user',t.query);if(t.assistant)message('assistant',t.assistant);});}
-$('new').onclick=()=>{if(busy)return;sessionId=crypto.randomUUID();localStorage.setItem('devtrace-session',sessionId);$('chat').replaceChildren();environment({});['pytorch','cuda','os','gpu'].forEach(k=>$(k).value='');$('error').textContent='';$('question').value='';resizeInput();$('question').focus();};
-document.querySelectorAll('[data-question]').forEach(b=>b.onclick=()=>{$('question').value=b.dataset.question;resizeInput();$('question').focus();});
-$('form').onsubmit=async e=>{e.preventDefault();if(busy)return;const text=$('question').value.trim();if(!text)return;busy=true;document.body.classList.add('is-busy');$('chat').setAttribute('aria-busy','true');$('send').disabled=true;$('new').disabled=true;$('error').textContent='';message('user',text);$('hint').textContent='正在检索与处理，请稍候…';const payload={query:text,session_id:sessionId,rerank:$('rerank').checked,extract_environment:$('extract').checked,generate:$('generate').checked,trace:$('trace').checked};[['pytorch','pytorch_version'],['cuda','cuda_version'],['os','target_os'],['gpu','target_gpu']].forEach(([id,key])=>{if($(id).value.trim())payload[key]=$(id).value.trim();});try{const response=await fetch('/api/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await response.json();if(!data.result)throw new Error(typeof data.detail==='string'?data.detail:JSON.stringify(data.detail||data));const r=data.result;let text=r.clarification||r.generation_error||'已找到资料，可展开本轮依据查看。';const decision=r.generation?.structured_output;if(decision)text=decisionText(decision);if(r.generation?.schema_valid===false)text='模型返回格式未通过校验，请查看运行记录；本轮没有展示为有效回答。';const box=message('assistant',text);environment(r.user_environment||{});if(r.version_check?.has_version_mismatch){const n=document.createElement('div');n.className='notice';n.textContent='用户 PyTorch '+r.user_environment.pytorch_version+' 与本轮文档版本不一致，跨版本适用性尚未验证。';box.append(n);}sources(box,r.documents);const foot=document.createElement('div');foot.className='tag';const tokens=r.generation?.usage?.total_tokens;foot.textContent=data.seconds.toFixed(1)+' 秒'+(tokens?' · 回答调用 '+tokens+' tokens':'')+' · ';const link=document.createElement('a');link.href=data.record_url;link.textContent='下载本轮记录';foot.append(link);box.append(foot);$('question').value='';['pytorch','cuda','os','gpu'].forEach(k=>$(k).value='');if(!response.ok)$('error').textContent='本轮处理未通过，记录已保留；请检查错误后重试。';}catch(err){$('error').textContent=err.message;}finally{busy=false;document.body.classList.remove('is-busy');$('chat').setAttribute('aria-busy','false');resizeInput();scrollChat();$('send').disabled=false;$('new').disabled=false;$('hint').textContent='本轮引用仅对应本轮证据';}};
-fetch('/health').then(r=>{if(!r.ok)throw new Error('服务未就绪');return r.json();}).then(h=>{$('state').textContent='已就绪 · '+h.corpus_count+' 条语料';$('rerank').disabled=!h.reranker_ready;$('send').disabled=false;return restore();}).catch(e=>{$('state').textContent='连接失败';$('error').textContent=e.message;});
-</script></html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DevTrace-RAG · PyTorch / CUDA 证据问答</title>
+  <link rel="stylesheet" href="/assets/Final_styles.css">
+  <script src="/assets/Final_app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div><h1>DevTrace-RAG</h1><small>PyTorch / CUDA · 多轮证据问答</small></div>
+    <div><span id="state" role="status">正在连接服务…</span><button id="settings-toggle" type="button" aria-controls="settings" aria-expanded="false">设置</button></div>
+  </header>
+  <main>
+    <aside id="settings">
+      <h2>当前会话</h2>
+      <button class="secondary" id="new" disabled>＋ 开始新问题</button>
+      <p class="muted">同一会话可继续追问。切换排查对象时，请开始新问题。</p>
+      <fieldset id="controls" disabled>
+        <label class="stack" for="context-policy">历史管理
+          <select id="context-policy">
+            <option value="managed" selected>managed · 归档、预算与自动压缩</option>
+            <option value="recent">recent · 最近三轮</option>
+            <option value="layered">layered · 旧分层任务状态</option>
+          </select>
+        </label>
+        <p id="policy-help" class="muted"></p>
+        <div id="memory-status" class="status-card" aria-live="polite">等待会话信息</div>
+        <p id="compression-rule" class="muted"></p>
+        <h2>已知环境</h2>
+        <div id="known">尚未提供</div>
+        <details>
+          <summary>本轮明确指定环境</summary>
+          <p class="muted">留空沿用会话或从原话提取，填写值优先。</p>
+          <label class="stack">PyTorch<input id="pytorch" type="text" placeholder="例如 2.5.1+cu121"></label>
+          <label class="stack">CUDA<input id="cuda" type="text" placeholder="未确认可留空"></label>
+          <label class="stack">操作系统<input id="os" type="text" placeholder="例如 Linux"></label>
+          <label class="stack">GPU<input id="gpu" type="text" placeholder="例如 RTX 4090"></label>
+        </details>
+        <hr>
+        <label><input id="extract" type="checkbox" checked> 从原话提取环境</label>
+        <label><input id="rerank" type="checkbox" checked> 开启本地重排</label>
+        <label><input id="generate" type="checkbox" checked> 生成回答</label>
+        <details>
+          <summary>高级检索设置</summary>
+          <label class="stack" for="query-expansion">查询扩展
+            <select id="query-expansion">
+              <option value="off">关闭 · 单查询混合检索</option>
+              <option value="multi_union">Multi-Query · 候选去重</option>
+              <option value="multi_rrf">Multi-Query ＋ RAG-Fusion</option>
+              <option value="stepback_routed">条件 Step-Back</option>
+              <option value="multi_rrf_stepback">Multi-Query ＋ 条件 Step-Back</option>
+              <option value="stepback_all">全量 Step-Back · 对照</option>
+            </select>
+          </label>
+          <label class="stack" for="evidence-ranking">证据选择顺序
+            <select id="evidence-ranking">
+              <option value="reranker">Reranker 排序</option>
+              <option value="rank_fusion">原查询检索名次 ＋ 重排名次融合</option>
+            </select>
+          </label>
+          <p class="muted">扩展查询可能增加模型调用与候选数，效果取决于问题。关闭重排时使用检索排序。</p>
+        </details>
+        <label><input id="trace" type="checkbox"> 上传生成追踪至 LangSmith</label>
+        <small>追踪默认关闭。问题分析、查询扩展和回答生成可能调用 API。</small>
+      </fieldset>
+      <h2>当前检索配置</h2>
+      <div id="pipeline" class="status-card">等待服务配置</div>
+    </aside>
+    <section class="workspace">
+      <div class="examples">
+        <button class="secondary" data-question="memory_allocated() 与 memory_reserved() 有什么区别？">显存统计区别</button>
+        <button class="secondary" data-question="model.eval() 与 torch.no_grad() 有什么区别？">推理与梯度</button>
+        <button class="secondary" data-question="我已经把 batch_size 从 8 改为 4，但第三轮仍然 CUDA out of memory。下一步应该检查什么？">多轮排错</button>
+      </div>
+      <div id="chat" aria-live="polite"></div>
+      <form id="form">
+        <div class="composer">
+          <textarea id="question" aria-label="输入问题，Enter 发送，Shift+Enter 换行" required maxlength="8000" placeholder="输入问题、日志或继续补充排错信息…"></textarea>
+          <div id="error" role="alert"></div>
+          <div class="actions"><small id="hint">本轮引用仅对应本轮证据</small><button id="send" disabled>发送 ↑</button></div>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
