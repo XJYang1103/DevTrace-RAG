@@ -30,10 +30,12 @@ class ManagedContext:
         self.key = str(Path(session_path).resolve())
         self.store = MemoryStore(db_path or Path(session_path).parent / "history.sqlite3")
         self.settings = settings
+
+        #恢复当前任务状态
         self.state = self.store.load_state(self.key)
         if self.state is None:
             self.state = {"task_id": 1, "environment": (legacy or {}).get("user_environment", {}),
-                          "facts": [], "summary": [], "compacted_through": 0, "evidence_catalog": []}
+                            "facts": [], "summary": [], "compacted_through": 0, "evidence_catalog": []}
             # 只迁移已知会话记录，有原运行文件时恢复完整原文；不扫描其他会话。
             for row in (legacy or {}).get("turns", []):
                 full = row
@@ -47,14 +49,15 @@ class ManagedContext:
             self.store.save_state(self.key, self.state)
         self.turn = None
         self.stats = {"policy": "managed", "length_unit": "utf8_bytes_estimate_not_provider_tokens",
-                      "compaction_model_calls": 0, "archive_database": str(self.store.path),
-                      "task_id": self.state["task_id"]}
+                        "compaction_model_calls": 0, "archive_database": str(self.store.path),
+                        "task_id": self.state["task_id"]}
         self.recalled = []
 
     @property
     def environment(self):
         return self.state.get("environment", {})
 
+# 1.恢复完状态后，先归档问题
     def begin(self, query, output_path):
         self.query = query
         self.turn = self.store.begin_turn(self.key, self.state["task_id"], query, output_path)
@@ -78,45 +81,63 @@ class ManagedContext:
         chosen = sorted(rows, key=priority, reverse=True)
         return [row for row in chosen if priority(row)[0] > 0][:self.settings["recall_limit"]]
 
+# 2. 为问题改写代词准备 近期历史窗口，是最值得先看的函数
     def prepare(self, query):
+    # 调用turns获取之前的历史记录
         rows = self._rows()
+    # 选择近期窗口
         recent = []
+        #只取最后的recent_turn_cap（默认是6），参数放在configs\Final_context_history.json里
         for row in reversed(rows[-self.settings["recent_turn_cap"]:]):
             item = {"turn": row["turn"], "query": row["query"], "assistant": row["assistant"]}
             if measure([item] + recent) <= self.settings["recent_budget"]:
                 recent.insert(0, item)
             else:
                 break
+
+        # 假如当前是第16轮，近期上线是6
+        # recent_ids（近期窗口）：10 ~ 16 
+        # older（其余记录） ： 1~ 15
         recent_ids = {r["turn"] for r in recent}
-        older = [row for row in rows if row["turn"] not in recent_ids]
+        older = [row for row in rows if row["turn"] not in recent_ids] #row代表一个历史记录对象
+
+# 3.压缩old：当old长度大于compact_threshold时
         compact = older and measure(older) >= self.settings["compact_threshold"]
         if compact:
+            # 表示从old的最后一个记录的turn（轮次），开始下一个上下文。
             through = older[-1]["turn"]
             if through > self.state["compacted_through"]:
-                # 摘录来自持久任务事实和原始消息，不对上一版自由摘要反复摘要。
+                # 3.1 优先收集"重要原话"（就是任务状态里面的 fact[]里面记录的）
+                # 把在fact里的重要信息放在note的前面
                 notes = [{"kind": f["kind"], "quote": f["quote"], "turn": f["turn"]}
-                         for f in reversed(self.state["facts"]) if f["turn"] <= through and f["active"]]
+                        for f in reversed(self.state["facts"]) if f["turn"] <= through and f["active"]]
+                # 3.2 known查找有哪些记录做过摘要（改写代词的时候顺便生成摘要）
+                # 3.2然后把没有做过摘要的记录，取前180个字符作为摘要，压缩存储
                 known = {n["turn"] for n in notes}
-                notes += [{"kind": "user_excerpt", "quote": row["query"][:180], "turn": row["turn"],
-                           "excerpt_only": True} for row in reversed(older) if row["turn"] not in known]
-                self.state["summary"] = pack(notes, self.settings["summary_budget"])
+                notes += [{"kind": "user_excerpt", 
+                            "quote": row["query"][:180],  # 180
+                            "turn": row["turn"],
+                            "excerpt_only": True} for row in reversed(older) if row["turn"] not in known]
+
+                self.state["summary"] = pack(notes, self.settings["summary_budget"]) #在预算内选取摘录
                 self.state["compacted_through"] = through
                 self.store.save_state(self.key, self.state)
-                self.stats["compaction_triggered"] = True
+                self.stats["compaction_triggered"] = True  # 记录本轮触发过压缩
+
         self.recalled = self._select(query, older)
         self.recalled_view = self._recall_view(self.recalled)
         self.stats.update({"archived_turns_before_request": len(self.store.turns(self.key, before=self.turn)),
-                           "recent_turns": [r["turn"] for r in recent],
-                           "recent_units": measure(recent), "compacted_through": self.state["compacted_through"],
-                           "summary_units": measure(self.state["summary"]),
-                           "recalled_turns": [r["turn"] for r in self.recalled]})
+                            "recent_turns": [r["turn"] for r in recent],
+                            "recent_units": measure(recent), "compacted_through": self.state["compacted_through"],
+                            "summary_units": measure(self.state["summary"]),
+                            "recalled_turns": [r["turn"] for r in self.recalled]})
         # task_memory供现有结构化改写复用；上下文视图单独传摘要和回查，不塞整个档案。
         facts = self._facts_view(query)
         grouped = {}
         for f in facts:
             grouped.setdefault(f["kind"], []).append({"quote": f["quote"], "turn": f["turn"]})
         memory = {"turn_count": (self.turn or 1) - 1, "facts": grouped,
-                  "evidence_catalog": self.state["evidence_catalog"][-12:]}
+                    "evidence_catalog": self.state["evidence_catalog"][-12:]}
         fact_quotes = {f["quote"] for f in facts}
         view = {"summary": [n for n in self.state["summary"] if n["quote"] not in fact_quotes],
                 "archive_recall": self.recalled_view, "source": "user_history_not_official_evidence"}
@@ -136,13 +157,13 @@ class ManagedContext:
                 result.append(item)
             else:
                 result.append({"turn": row["turn"], "query": row["query"][:240],
-                               "excerpt_only": True, "source": "archived_user_message"})
+                                "excerpt_only": True, "source": "archived_user_message"})
         return pack(result, self.settings["recall_budget"])
 
     def accept(self, decision, environment):
         if decision.get("reset_task"):
             self.state = {"task_id": self.state["task_id"] + 1, "environment": {}, "facts": [],
-                          "summary": [], "compacted_through": 0, "evidence_catalog": []}
+                            "summary": [], "compacted_through": 0, "evidence_catalog": []}
             self.recalled = []
             self.recalled_view = []
         for observation in decision.get("task_updates", []):
@@ -180,7 +201,7 @@ class ManagedContext:
         context = data.get("history_context", {})
         memory = data.get("task_memory", {})
         pools = [(history, 0), (context.get("summary", []), -1),
-                 (context.get("archive_recall", []), -1)]
+                (context.get("archive_recall", []), -1)]
         pools += [(items, -1) for items in memory.get("facts", {}).values()]
         for items, position in pools:
             while items and measure(messages) > self.settings["rewrite_input_budget"]:
@@ -202,19 +223,19 @@ class ManagedContext:
         seen = {f["quote"] for f in candidates if "quote" in f}
         candidates += [n for n in self.state["summary"] if n["quote"] not in seen]
         history = pack(candidates, min(self.settings["generation_history_budget"],
-                                      self.settings["generation_input_budget"] - base - reserve))
+                                        self.settings["generation_input_budget"] - base - reserve))
         if history:
             suffix = "\n\n历史任务上下文（不是官方证据；用户报告不代表已证实根因，助手建议不代表已执行；当前环境以上方显式字段为准，勿沿用历史旧版本）：\n" + encoded(history)
             if measure(messages) + measure(suffix) + reserve <= self.settings["generation_input_budget"]:
                 messages[1]["content"] += suffix
         self.stats.update({"generation_input_units": measure(messages),
-                           "generation_contract_reserve": reserve, "history_items_for_generation": len(history)})
+                            "generation_contract_reserve": reserve, "history_items_for_generation": len(history)})
         return messages
 
     def finish(self, payload):
         decision = payload.get("generation", {}).get("structured_output") or {}
         assistant = "\n".join(x for x in [decision.get("answer", payload.get("clarification", "")),
-                             "; ".join(decision.get("missing_information", []))] if x)
+                            "; ".join(decision.get("missing_information", []))] if x)
         self.store.finish_turn(self.key, self.turn, assistant, payload["status"], self.state["task_id"])
         self.store.save_state(self.key, self.state)
         self.stats["archived_turn_count"] = len(self.store.turns(self.key))
