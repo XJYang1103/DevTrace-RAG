@@ -60,12 +60,14 @@ def generate_answer(messages, settings, max_tokens=1024, trace=False, structured
         raise RuntimeError("缺少 LangChain 生成依赖，请在 devtrace-rag_312 中执行 python -m pip install -r Final_requirements.txt。") from None
 
     effective_messages = messages
+    # 结构化输出
     if structured:
         from Final_answer_schema import prepare_messages
         if not isinstance(document_count, int) or document_count < 0:
             raise ValueError("结构化模式需要本次证据条数 document_count。")
-        
+# 返回三种状态
         effective_messages = prepare_messages(messages)
+
     if input_byte_budget is not None:
         from devtrace.context_history import measure
         if measure(effective_messages) > input_byte_budget:
@@ -85,12 +87,14 @@ def generate_answer(messages, settings, max_tokens=1024, trace=False, structured
     chain = prompt | llm
 
     """为什么不直接写 prompt | llm | StrOutputParser()？
-    因为可以先用response接住chain = prompt | llm，不止保存了answer，还保存了调用信息。response是一个完整的 AIMessage
+    因为可以先用response接住chain = prompt | llm，不止保存了answer，还保存了一些调用信息（比如来源等）。response是一个完整的 AIMessage
     """
     try:
         # 默认强制关闭追踪，即使其他项目的环境变量打开了 LangSmith。
         with tracing_context(enabled=trace):
+
             response = chain.invoke({"evidence_messages": effective_messages})
+            
             answer = StrOutputParser().invoke(response)
 
 
@@ -146,7 +150,6 @@ def load_api_settings(root):
 
 # 组织生成和检查
 # 被 Final_query.py调用
-
 def complete_context(context, root, max_tokens=1024, trace=False, structured=True):
     """检索记录 dict → 包含生成结果与编号检查的 dict，供统一入口复用。"""
     messages = context.get("messages")

@@ -60,7 +60,7 @@ retriever：MultiRetrieverRouter
 2.results, scores = retriever.batch_search(
     [args.query],
     return_score=True,
-)
+)：
 
 retriever.batch_search()
     |  

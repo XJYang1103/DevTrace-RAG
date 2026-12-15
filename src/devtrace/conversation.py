@@ -171,7 +171,8 @@ def merge_environment(previous, supplied, extracted=None):
     return environment
 
 """
-    调用现有生成函数，把追问改写成独立查询；不回答问题。让模型补全追问中的指代。
+补全追问中的指代：
+    调用现有生成函数，把追问改写成独立查询；不回答问题。
     把query, history, environment传到message里，调用generate生成问题
 """
 def rewrite_question(query, history, environment, generate, extract_environment=False, task_memory=None,
