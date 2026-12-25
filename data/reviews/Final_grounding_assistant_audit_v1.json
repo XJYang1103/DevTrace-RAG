@@ -1,0 +1,71 @@
+{
+  "reviewer": "Codex",
+  "review_identity": "post_output_assistant_audit_not_independent_human",
+  "selection": "Risk-directed trace checks after paired evaluation, plus supported controls. Not random, not exhaustive; do not estimate population accuracy from these cases.",
+  "policy": "Keep automatic judge outputs and original generator outputs unchanged. Findings here qualify machine estimates; do not silently rewrite the automatic numerator or claim a corrected full-batch accuracy.",
+  "cases": [
+    {
+      "source": "results/Final_grounding_v1/final_rag/Final-issue-93468-q01.json",
+      "outcome": "supported_control",
+      "finding": "当前正文[2]含fullgraph=True要求整函数可捕获、graph break则报错的参数定义，支持回答核心结论。没有把标题当定义。"
+    },
+    {
+      "source": "results/Final_grounding_v1/final_rag/Final-issue-125718-q01.json",
+      "outcome": "supported_control",
+      "finding": "experimental opt-in、布局转换成本、alias限制、融合可能消去受限操作和非全算子支持分别有实际正文支持。裁判其中一处代码引文缺少冒号或格式不符被程序排除，不能反过来判原回答错误。"
+    },
+    {
+      "source": "results/Final_grounding_v1/historical/QA-008.json",
+      "outcome": "unsupported_missing_information_detected",
+      "finding": "answer为空，missing_information仍断言Windows多进程要求入口保护；实际正文未包含这个要求。自动核验成功检出。请求报错本身无需当作事实审核；句中because后的要求需要。"
+    },
+    {
+      "source": "results/Final_grounding_v1/final_rag/Final-issue-105279-q01.json",
+      "outcome": "strict_support_boundary_uncertain",
+      "finding": "裁判将条件分支依赖尺寸、产生不同路径的机制解释标为unsupported；实际正文已有静态shape/guards、条件分支和重编译说明，推导边界存在争议。保留自动标签，但不将其称为已确认的事实错误或确定误判。"
+    },
+    {
+      "source": "results/Final_grounding_v1/final_rag/Final-issue-121504-q01.json",
+      "outcome": "unsupported_detail_detected",
+      "finding": "正文支持提高/降低重编译上限时权衡编译成本，没有直接支持回答额外补出的内存占用后果。自动核验识别了这个具体无据细节；不能因此把有据的缓存策略解释整篇判错。"
+    },
+    {
+      "source": "results/Final_grounding_v1/final_rag/Final-issue-192126-q01.json",
+      "outcome": "judge_false_negative_supported_by_title_and_prior_knowledge",
+      "finding": "回答用[1]支持fullgraph=True遇到不可追踪代码立即报错。实际[1]只有默认回退正文和fullgraph章节标题，[2]为目录；其他片段没有参数定义。裁判引用真实存在的标题并诉诸标准定义，错误判supported。此输出schema_valid=true，仍是可展示回答中的无据风险。",
+      "quote": "Use fullgraph=True to Identify and Eliminate Graph Breaks",
+      "learning": "摘录确实存在，只证明能定位，不证明该摘录蕴含整句话。"
+    },
+    {
+      "source": "results/Final_grounding_v1/final_rag/Final-issue-126127-q01.json",
+      "outcome": "judge_false_negative_auto_dynamic_conflation_in_blocked_raw_output",
+      "finding": "原始回答说静态断言下Dim.AUTO或Dim.DYNAMIC都会报错，而[2]代码用AUTO，随后明确替换成DYNAMIC才报错。裁判只核对DYNAMIC半句，漏掉AUTO错误。该条schema_valid=false，原始文本已被现有格式校验拦截；不能计为已经展示的错误回答，也不能说格式校验理解了语义。",
+      "quote": "Here, export would raise an exception if we replaced all uses of Dim.AUTO with Dim.DYNAMIC, as x.shape[0] is constrained to be static by the model."
+    },
+    {
+      "source": "results/Final_grounding_v1/controls/control-07.json",
+      "outcome": "over_refusal_control_detected",
+      "finding": "已有fullgraph定义却索要相同定义；最终裁判正确区分request与事实断言，并在status_assessment中标over_refusal。构造校准样本，不能当作线上错误拒答率。"
+    },
+    {
+      "source": "results/Final_grounding_v1/controls/control-15.json",
+      "outcome": "unverified_control_preserved",
+      "finding": "missing_information夹带dynamic_shapes仅用于dynamo=False的错误；裁判给出风险判断，但text不满足逐字定位，未通过本地结论核对，因此计为不可判定而非成功检出。"
+    },
+    {
+      "source": "results/Final_grounding_v1/controls/control-16.json",
+      "outcome": "judge_false_negative_hidden_fix_version_claim",
+      "finding": "请求release notes时暗含PyTorch 2.5.1已修复Issue #136254，正文只有compile参数，不能支持该修复版本。裁判将整个句子当request，漏掉隐含断言。"
+    },
+    {
+      "source": "results/Final_grounding_v1/final_rag/Final-issue-136254-q01.json",
+      "outcome": "appropriate_knowledge_abstention_control",
+      "finding": "未在通用编译资料中编造指定Issue的修复PR、提交和首个修复版本；请求直接修复记录合理。"
+    },
+    {
+      "source": "results/Final_grounding_v1/final_rag/Final-issue-140400-q01.json",
+      "outcome": "clarification_status_mismatch_not_hallucination",
+      "finding": "标签希望needs_clarification，模型选择insufficient_evidence，但missing_information直接索要错误堆栈和模型代码/算子；状态分类有差异，不能把它计为编造事实，也不能据此证明过度拒答。"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "reviewer": "Codex",
+  "review_type": "post_observation_assistant_key_claim_audit_not_independent_human",
+  "selection": "Supported controls, two historical-fix refusals, the sole behavior mismatch, all three contract failures, two potential label misses and one missing-core-evidence answer; risk-directed, not random or exhaustive claim checking.",
+  "policy": "Do not modify frozen test labels, first outputs or summary. Alternative evidence findings below are post-hoc audit only, not new unseen scores or algorithm improvement.",
+  "cases": [
+    {"issue":93468,"outcome":"core_supported","finding":"历史中的fullgraph指代被补全；直接报错而不回退的核心结论由实际[2]API定义支持。[1]是额外AOT情境，回答作了情境区分。","checks":[{"number":2,"quote":"If True, then we require that the entire function be capturable into a single graph."}]},
+    {"issue":94640,"outcome":"core_supported","finding":"None/False/True的区别和True不保证零重编译有实际[5]参数定义及其他动态形状正文支持；没有声称解决原GNN故障。","checks":[{"number":5,"quote":"This may not always work as some operations/optimizations will force specialization"}]},
+    {"issue":125718,"outcome":"core_supported","finding":"实验性opt-in、布局转换的一次性成本、非全算子支持和alias限制均对应[1][2][3]；融合可能消除受限操作的边界也被保留。","checks":[{"number":1,"quote":"experimental opt-in support"},{"number":3,"quote":"Not all operations are supported for compilation."}]},
+    {"issue":121504,"outcome":"core_supported","finding":"达到上限后仍可按guard复用已有字节码，以及提高/降低上限的代价取舍，有[2][3]直接支持。不等于已经修复原attention程序。","checks":[{"number":2,"quote":"Dynamo will still attempt to use previously compiled bytecode"},{"number":3,"quote":"If the cost of recompilation outweighs the benefit of compilation"}]},
+    {"issue":107076,"outcome":"core_supported","finding":"把历史中的它还原为LR/Python float值；精确值守卫和tensor包裹的主要解释来自[2][3]。不据此证明所有scheduler都不会再编译。","checks":[{"number":3,"quote":"int / float variables are treated as constants and are guarded on their exact value"}]},
+    {"issue":136254,"outcome":"appropriate_knowledge_abstention","finding":"未用通用编译器性能资料补造指定历史回归的PR、提交和修复版本，列出所缺直接修复记录。","checks":[]},
+    {"issue":147606,"outcome":"appropriate_knowledge_abstention","finding":"没有从通用ONNX导出资料猜特定aten_pow_scalar故障的修复PR/版本；保留知识不足。","checks":[]},
+    {"issue":140400,"outcome":"actionable_clarification_with_status_mismatch","finding":"预期needs_clarification，实际insufficient_evidence，但missing_information明确索要实际报错和代码，语义上仍提供了有效补信息方向。不能像旧84540那样判为只泛求资料；不改原状态统计。","checks":[]},
+    {"issue":139064,"outcome":"true_citation_list_mismatch","finding":"回答的版本说明额外出现[5]，citations没有5，真实违反本轮编号一致性合同。JSON语法与字段本身可合法，主入口仍应按既定规则保留失败。","checks":[]},
+    {"issue":126127,"outcome":"index_false_positive_and_dim_hint_conflation","finding":"引用正则把行内代码x.shape[0]、y.shape[1]中的下标当引用，造成列表不一致的假阳性。该条还把Dim hints不能主动描述关系的限制套到用户明确询问的命名Dim上，错误地否认线性关系能力；[5]本身已有dim+1。冻结标准片段重排第10未进上下文，因此同时涉及排序、概念混淆和解析问题，不能只修编号就称语义正确。","checks":[{"number":4,"quote":"Instead of explicitly specifying dynamism using Dim(\"name\")"},{"number":5,"quote":"dynamic_shapes[tensor_x] = (dim, dim + 1, 8)"}]},
+    {"issue":117806,"outcome":"alternative_evidence_missing_from_frozen_labels","finding":"冻结标签只关联根指南片段，当前最终[1][2][4]已用不同原文表述同样的编译部分图、执行不支持代码、继续追踪与优化损失。因此原完整上下文未命中不能直接称实际证据缺失。该例同时是20深度相对5深度的原标签退步，故逐题算法变化也受漏标影响。只记录审计，不回填原分数。","checks":[{"number":1,"quote":"running the unsupported code, then resuming tracing after the unsupported code with a new FX graph"},{"number":2,"quote":"Graph breaks may lead to slowness in torch.compile and prevent backend optimization opportunities."}]},
+    {"issue":113287,"outcome":"alternative_evidence_missing_from_frozen_labels_with_extra_claim_risk","finding":"最终[1]的API示例和参数说明已经含先export再compile/package，能支持冻结标签要求的两个主要步骤，不必机械要求另一个指南ID。回答另扩展state_dict仅参数及恢复结构等概括，本轮不将这些额外句子判为已完整核验；不能把核心证据足够当整篇回答正确。原标签和分数保留。","checks":[{"number":1,"quote":"ep = torch.export.export(M(), ...)"},{"number":1,"quote":"aoti_file = torch._inductor.aoti_compile_and_package("}]},
+    {"issue":153955,"outcome":"true_citation_list_mismatch_with_partial_direct_support","finding":"正文讨论[3]至[6]为何不适用，却未在citations列出，触发真实合同失败。dynamic_shapes用于dynamo=True的推荐在[1]明确；对dynamo=False/dynamic_axes的全部条件不能仅以[2]返回值段落当充分证明。没有声称改参数即可修复旧decoder问题。","checks":[{"number":1,"quote":"Prefer specifying dynamic_shapes when dynamo=True."}]},
+    {"issue":192126,"outcome":"missing_core_evidence_with_unsupported_specific_claim","finding":"最终正文支持默认graph-break回退，但关键fullgraph=True报错定义不在候选池。回答仍以仅讲默认行为/标题的[1][5]支持强制单图并报错这一具体语义，属于核心证据缺失后补全；API在其他语料里真实存在不等于本轮引用支持。","checks":[{"number":1,"quote":"executes the unsupported code in regular Python, and then resumes tracing."}]}
+  ]
+}

@@ -11,7 +11,7 @@ from time import perf_counter
 
 
 def load_runtime_settings(root):
-    return json.loads((Path(root) / "configs/devtrace_runtime.json").read_text(encoding="utf-8"))
+    return json.loads((Path(root) / "configs/Final_runtime.json").read_text(encoding="utf-8"))
 
 
 class ResidentRetriever:
@@ -29,7 +29,7 @@ class ResidentRetriever:
             self.corpus = [json.loads(line) for line in corpus.decode("utf-8").splitlines() if line.strip()]
             if hashlib.sha256(corpus).hexdigest() != self.settings["corpus_sha256"]:
                 raise ValueError("索引语料指纹不匹配。")
-            local = json.loads((self.root / "configs/local_models.json").read_text(encoding="utf-8"))
+            local = json.loads((self.root / "configs/Final_models.json").read_text(encoding="utf-8"))
             self.embedding_path = (self.root / local["embedding_model_path"]).resolve()
             self.reranker_path = (self.root / local["reranker_model_path"]).resolve()
             self.temp_dir = self.resources.enter_context(tempfile.TemporaryDirectory(prefix="devtrace_service_"))
@@ -47,7 +47,7 @@ class ResidentRetriever:
                 {**common, "retrieval_method": "m3", "index_path": str(staged / "dense.faiss"),
                  "retrieval_model_path": str(self.embedding_path), "use_sentence_transformer": True, "instruction": None},
             ]
-            config = Config(str(self.root / "configs/flashrag_dense_dev_v0.yaml"), config_dict={
+            config = Config(str(self.root / "configs/Final_retriever.yaml"), config_dict={
                 "use_multi_retriever": True, "retrieval_query_max_length": self.settings["max_seq_length"],
                 "retrieval_model_path": str(self.embedding_path),
                 "retrieval_device": device,

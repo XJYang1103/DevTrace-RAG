@@ -1,0 +1,15 @@
+{
+  "recent_turn_cap": 6,
+  "recent_budget": 2400,
+  "state_budget": 2200,
+  "summary_budget": 1800,
+  "compact_threshold": 4000, 
+  "recall_limit": 2,
+  "recall_budget": 3600,
+  "rewrite_input_budget": 14000,
+  "generation_input_budget": 36000,
+  "generation_history_budget": 4800,
+  "generation_contract_reserve": 3500,
+  "length_unit": "UTF-8 bytes, conservative estimator only; actual API tokens recorded separately",
+  "compression": "source_linked_extractive_no_extra_model_call"
+}

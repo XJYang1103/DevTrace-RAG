@@ -1,0 +1,13 @@
+{
+  "cached_results": "results/query_expansion_dev_v1",
+  "evaluation_file": "data/eval/pytorch_docs_eval_dev_v4.jsonl",
+  "index_dir": "indexes/pytorch_docs_v4",
+  "output_dir": "results/query_expansion_selection_v1",
+  "rank_constant": 60,
+  "original_query_weight": 0.5,
+  "reranker_weight": 0.5,
+  "seed_count": 3,
+  "context_limit": 6,
+  "context_token_budget": 4096,
+  "scope": "Development replay only. One preset equal-weight comparison, no parameter sweep, no new API or inference scores, no independent-test claim."
+}

@@ -4,21 +4,21 @@
 开启 --rerank 时，对融合后的候选重排，再按重排顺序补齐，最多6条、4096文档tokens。
 正文参考和相邻chunk补充保留为可选对照规则，不是当前默认策略。
 
-不加 --generate：
+不加 --generate：（不生成回答，只生成补全代词之后的新问题，用于检测代词补全是否正确）
 问题 → 加载已有索引 → BM25 + Dense + RRF → 保存 context.json
 
-加 --generate：
-问题 → 混合检索 → 可选重排与证据组装 → 结构化生成 → 字段与引用编号检查
-    → 保存证据、回答、用量和检查结果
+加 --generate：(生成回答)
+问题 → 混合检索 → 可选重排与证据组装 → 结构化生成 → 字段与引用编号检查 → 保存证据、回答、用量和检查结果
 
 检查通过不代表回答结论一定有证据支持。
---context-policy layered：近期对话之外保留有来源的任务状态；按历史ID/轮次回查正文，证据仍参与本轮重排。
+
+--context-policy = layered：近期对话之外保留有来源的任务状态；按历史ID/轮次回查正文，证据仍参与本轮重排。
 
 """
 """
 统一接口调用，把“检索”和“生成检查”接起来：
 
-pytorch_docs_query.py
+Final_query.py
 检索得到 payload：问题、证据、messages
     |
     ↓ if args.generate 开关
@@ -27,7 +27,7 @@ pytorch_docs_generate.complete_context(payload, ...)
     ├─ check_citations()：检查引用编号
     └─ 返回新增了生成结果和检查结果的 payload
     ↓
-pytorch_docs_query.py 保存 JSON
+Final_query.py 保存 JSON
 
 """
 
@@ -49,7 +49,9 @@ from flashrag.utils import get_retriever # 从FlashRAG里面取出bm25,dence检�
 
 """调用FlashRAG组件：
 
-1. retriever = get_retriever(config) 创建一个 MultiRetrieverRouter 对象。这个对象内部管理：
+1. retriever = get_retriever(config) 
+
+创建一个 MultiRetrieverRouter 对象。这个对象内部管理：
 retriever：MultiRetrieverRouter
 ├── BM25Retriever → 加载 BM25 索引、词表和语料
 ├── DenseRetriever → 加载 FAISS 索引、BGE-M3 和语料
@@ -58,7 +60,7 @@ retriever：MultiRetrieverRouter
 2.results, scores = retriever.batch_search(
     [args.query],
     return_score=True,
-)
+)：
 
 retriever.batch_search()
     |  
@@ -79,6 +81,7 @@ rrf_merge()
 
 
 """build_messages():
+
 query：str，用户问题
 documents：list[dict]，检索出的完整片段
                 ↓ 
@@ -147,7 +150,8 @@ def assess_environment(documents, environment):
             "scope": "pytorch_major_minor_comparison_only_no_filter_or_compatibility_proof"}
 
 
-# 2.创建llm的提示词的，message构建
+# 2.创建llm的提示词，message构建
+# 把“问题＋检索证据＋可选环境信息”组织成模型能接收的 messages
 def build_messages(query, documents, environment=None, version_check=None):
     evidence = []
     for number, document in enumerate(documents, 1): 
@@ -187,7 +191,7 @@ def build_messages(query, documents, environment=None, version_check=None):
 
 """
 启动：
-    python -B -X utf8 scripts/pytorch_docs_query.py 
+    python -B -X utf8 scripts/Final_query.py 
     --device cuda 
 
     --query "What is the difference between memory_allocated() and memory_reserved() in PyTorch, and why can reserved memory be larger than allocated memory?" 
@@ -206,8 +210,12 @@ def main(argv=None, resident=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--query", required=True)
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
-    parser.add_argument("--index-dir", help="覆盖configs/devtrace_runtime.json中的索引目录")
+    parser.add_argument("--index-dir", help="覆盖configs/Final_runtime.json中的索引目录")
     parser.add_argument("--candidate-depth", type=int)
+    parser.add_argument("--query-expansion", default="off", choices=["off", "multi_union", "multi_rrf", "stepback_all", "stepback_routed", "multi_rrf_stepback"],
+                        help="实验分支：多查询/跨查询RRF/条件Step-Back；默认关闭，不改变冻结方案参数")
+    parser.add_argument("--evidence-ranking", default="reranker", choices=["reranker", "rank_fusion"],
+                        help="选证据顺序：默认只用重排；rank_fusion等权融合原查询检索名次和重排名次，需要--rerank")
     parser.add_argument("--topk", type=int, default=3)
     parser.add_argument("--pytorch-version", help="用户故障环境的 PyTorch 版本，不是助手运行环境")
     parser.add_argument("--cuda-version", help="用户显式提供的 CUDA 版本，保留原文，不推断与驱动的关系")
@@ -215,8 +223,9 @@ def main(argv=None, resident=None):
     parser.add_argument("--target-gpu", help="用户故障环境的 GPU 型号，与 --device 无关")
     parser.add_argument("--extract-environment", action="store_true", help="从当前问题提取显式环境并保留原文依据；需要一次上下文分析 API")
     parser.add_argument("--session", help="历史会话的记录的路径；继承环境并为追问补全上下文")
-    parser.add_argument("--history-turns", type=int, default=3, help="会话保留最近几轮，范围 1 到 5")
-    parser.add_argument("--context-policy", choices=["recent", "layered"], help="recent用近期历史；layered增加有来源的任务状态与按ID回查")
+    parser.add_argument("--history-turns", type=int, default=3, help="近期JSON摘录轮数1至5；managed完整档案不裁剪，模型窗口由Final_context_history.json控制")
+    parser.add_argument("--context-policy", choices=["recent", "layered", "managed"], help="recent近期历史；layered旧分层；managed完整归档、预算窗口、摘录压缩与回查")
+    parser.add_argument("--memory-db", help="managed的可选SQLite路径，默认在会话目录下history.sqlite3")
     parser.add_argument("--model-path", help="可选：覆盖本地 Embedding 模型目录，仅用于相同模型的路径迁移")
     parser.add_argument("--reranker-path", help="可选的本地 Reranker 目录；先召回候选并集，再重排选 topk")
     parser.add_argument("--reranker-device", choices=["cpu", "cuda"], help="可选：重排设备独立于Embedding设备")
@@ -226,7 +235,7 @@ def main(argv=None, resident=None):
 
     parser.add_argument("--generate", action="store_true", help="直接生成结构化回答并检查引用，形成完整 RAG 入口")
     
-    parser.add_argument("--rerank", action="store_true", help="使用 configs/local_models.json 中的本地模型进行重排")
+    parser.add_argument("--rerank", action="store_true", help="使用 configs/Final_models.json 中的本地模型进行重排")
     
     
     args = parser.parse_args(argv)
@@ -234,6 +243,8 @@ def main(argv=None, resident=None):
     from devtrace.retrieval.runtime import load_runtime_settings
     execution = load_runtime_settings(root)
     args.context_policy = args.context_policy or execution.get("conversation_policy", "recent")
+    if args.context_policy == "managed":
+        args.extract_environment = True
     args.index_dir = args.index_dir or (str(resident.index_dir) if resident is not None else execution["index_dir"])
     args.max_tokens = args.max_tokens if args.max_tokens is not None else execution["generation_max_tokens"]
     args.candidate_depth = args.candidate_depth if args.candidate_depth is not None else execution.get("candidate_depth", 5)
@@ -258,25 +269,38 @@ def main(argv=None, resident=None):
         parser.error("history-turns 应在 1 到 5 之间。")
     session_path = (root / args.session).resolve() if args.session else None
     session = None
+    managed = None
+    if args.context_policy == "managed" and session_path is None:
+        parser.error("managed需要 --session 指定会话身份，并用 --output 保存每轮运行记录。")
     supplied_environment = {"pytorch_version": args.pytorch_version, "cuda_version": args.cuda_version,
                             "os": args.target_os, "gpu": args.target_gpu}
-    if session_path or args.extract_environment or args.context_policy == "layered":
+    if session_path or args.extract_environment or args.context_policy in {"layered", "managed"}:
         if session_path and (output is None or session_path == output.resolve()):
             parser.error("会话模式需 --output 保存每轮记录，且会话文件不能与输出文件相同。")
         sys.path.insert(0, str(root / "src"))
+
         from devtrace.conversation import load_session, merge_environment, rewrite_question, save_session
         session = load_session(session_path, args.history_turns) if session_path else None
         previous_environment = session["user_environment"] if session else {}
+        if args.context_policy == "managed":
+            from devtrace.context_history import ManagedContext
+            memory_settings = json.loads((root / "configs/Final_context_history.json").read_text(encoding="utf-8"))
+            managed = ManagedContext(session_path, memory_settings, legacy=session,
+                                     db_path=(root / args.memory_db) if args.memory_db else None)
+            previous_environment = managed.environment
+            managed.begin(args.query, output)
 
     # （1）调用src\devtrace\conversation.py的merge
     # 合并历史对话信息和当前命令行读入的环境信息
         environment = merge_environment(previous_environment, supplied_environment)
-    local_config = root / "configs/local_models.json"
+    local_config = root / "configs/Final_models.json"
     local_models = json.loads(local_config.read_text(encoding="utf-8")) if local_config.exists() else {}
     reranker_location = args.reranker_path or (local_models.get("reranker_model_path") if args.rerank else None)
     if args.rerank and not reranker_location:
         parser.error("请配置本地 Reranker 路径，或通过 --reranker-path 指定。")
     reranker_path = (root / reranker_location).resolve() if reranker_location else None
+    if args.evidence_ranking == "rank_fusion" and reranker_path is None:
+        parser.error("rank_fusion 需要 --rerank 或 --reranker-path。")
     if reranker_path and not reranker_path.is_dir():
         parser.error("Reranker 本地目录不存在，请先下载模型；不会自动下载。")
     settings = json.loads((index_dir / "config.json").read_text(encoding="utf-8"))
@@ -284,7 +308,7 @@ def main(argv=None, resident=None):
     embedding_location = args.model_path or local_models.get("embedding_model_path") or settings["model_path"]
     embedding_path = (root / embedding_location).resolve()
     if not embedding_path.is_dir():
-        parser.error("Embedding 目录不存在，请修改 configs/local_models.json 或使用 --model-path。")
+        parser.error("Embedding 目录不存在，请修改 configs/Final_models.json 或使用 --model-path。")
     corpus_bytes = (index_dir / "corpus.jsonl").read_bytes()
     if hashlib.sha256(corpus_bytes).hexdigest() != settings["corpus_sha256"]:
         raise ValueError("索引语料副本指纹不匹配。")
@@ -297,14 +321,26 @@ def main(argv=None, resident=None):
     task_memory = (session or {}).get("task_memory", {}) if args.context_policy == "layered" else None
     recalled_documents, recalled_turns = [], []
     stage_started = perf_counter()
-    if (session and session["turns"]) or args.extract_environment or task_memory is not None:
-        from pytorch_docs_generate import generate_answer, load_api_settings
+    if (session and session["turns"]) or args.extract_environment or task_memory is not None or managed is not None:
+        from Final_generate import generate_answer, load_api_settings
         api_settings = load_api_settings(root)
         history = session["turns"] if session else []
+        managed_memory, managed_view = None, None
+        if managed is not None:
+            history, managed_memory, managed_view = managed.prepare(args.query)
+        def analyze(messages):
+            try:
+                return generate_answer(messages, api_settings,
+                    max_tokens=1536 if task_memory is not None or managed is not None else 768,
+                    trace=False, json_mode=True)
+            except (RuntimeError, ValueError) as error:
+                if managed is not None:
+                    managed.fail(error)
+                raise
         rewrite = rewrite_question(args.query, history, environment,
-            lambda messages: generate_answer(messages, api_settings,
-                max_tokens=1536 if task_memory is not None else 768, trace=False, json_mode=True),
-            extract_environment=args.extract_environment, task_memory=task_memory)
+            analyze, extract_environment=args.extract_environment,
+            task_memory=managed_memory if managed is not None else task_memory,
+            context_view=managed_view, message_filter=managed.fit_rewrite if managed is not None else None)
         if args.extract_environment:
 
     # （2）第二次调用src\devtrace\conversation.py的merge
@@ -313,6 +349,8 @@ def main(argv=None, resident=None):
             for key, observation in rewrite["environment_updates"].items():
                 if environment["field_sources"][key] == "current_cli":
                     print(f"环境字段 {key} 使用命令行值 {environment[key]}；原文提取值 {observation['value']} 未覆盖。")
+        if managed is not None:
+            managed.accept(rewrite, environment)
         if rewrite["needs_clarification"]:
             payload = {"status": "needs_clarification", "query": args.query,
                         "user_environment": environment, "conversation": rewrite,
@@ -321,6 +359,8 @@ def main(argv=None, resident=None):
                 from devtrace.context_memory import update_memory
                 payload["task_memory"] = update_memory(task_memory, args.query, rewrite, output)
             if output:
+                if managed is not None:
+                    managed.finish(payload)
                 output.parent.mkdir(parents=True, exist_ok=True)
                 with output.open("x", encoding="utf-8") as file:
                     json.dump(payload, file, ensure_ascii=False, indent=2)
@@ -336,11 +376,13 @@ def main(argv=None, resident=None):
             print("查询改写未通过，使用本轮原问题继续检索；原因已保存。")
         print("独立检索问题：", retrieval_query)
 
-    if task_memory is not None and rewrite and not rewrite.get("reset_task"):
+    if (task_memory is not None or managed is not None) and rewrite and not rewrite.get("reset_task"):
         from devtrace.context_memory import recall
         by_id = resident.assembler.by_id if resident is not None else {
             row["id"]:row for row in (json.loads(line) for line in corpus_bytes.decode("utf-8").splitlines() if line.strip())}
-        recalled_documents, recalled_turns = recall(task_memory, rewrite, by_id)
+        recalled_documents, recalled_turns = recall(managed.state if managed is not None else task_memory, rewrite, by_id)
+        if managed is not None:
+            managed.stats["recalled_evidence_ids"] = [d["id"] for d in recalled_documents]
 
     stage_timings["rewrite_and_environment"] = perf_counter() - stage_started
     # 临时副本处理 Windows 中文路径；只加载索引，不重新建索引或编码文档。
@@ -365,7 +407,7 @@ def main(argv=None, resident=None):
                 "retrieval_model_path": str(embedding_path), "use_sentence_transformer": True, "instruction": None},
         ]
         # 告诉 FlashRAG 要创建哪两路检索器：
-        config = Config(str(root / "configs/flashrag_dense_dev_v0.yaml"), config_dict={
+        config = Config(str(root / "configs/Final_retriever.yaml"), config_dict={
             "use_multi_retriever": True, "retrieval_query_max_length": settings["max_seq_length"],
             "retrieval_model_path": str(embedding_path),
             "retrieval_device": args.device,
@@ -394,16 +436,36 @@ def main(argv=None, resident=None):
             raise ValueError("问题超过编码上限，请缩短问题；当前入口不静默截断。")
 
         # BM25、Dense 和 RRF 的处理，都封装在 retriever.batch_search() 内部。 
-        # list[str] → 两个二维列表，各为 1 个问题 × topk 条结果。
+        # list[str] → 两个二维列表，各为查询数 × topk；默认只有原查询。
         stage_started = perf_counter()
-        results, scores = retriever.batch_search([retrieval_query], return_score=True)
+        query_plan = None
+        search_queries = [retrieval_query]
+        if args.query_expansion != "off":
+            from devtrace.retrieval.query_expansion import make_query_plan, select_queries
+            from Final_generate import generate_answer, load_api_settings
+            expansion_settings = load_api_settings(root)
+            query_plan = make_query_plan(retrieval_query, lambda messages: generate_answer(
+                messages, expansion_settings, max_tokens=768, trace=False, json_mode=True))
+            search_queries = select_queries(retrieval_query, query_plan, args.query_expansion)
+            for search_query in search_queries:
+                if len(dense.encoder.model.tokenizer(search_query, truncation=False)["input_ids"]) > settings["max_seq_length"]:
+                    raise ValueError("扩展查询超过编码上限。")
+            stage_timings["query_expansion"] = perf_counter() - stage_started
+        stage_started = perf_counter()
+        results, scores = retriever.batch_search(search_queries, return_score=True)
+        from devtrace.retrieval.query_expansion import merge_query_results
+        merged_documents, merged_scores, fusion = merge_query_results(
+            results, scores, args.query_expansion, candidate_limit=merge_topk)
         stage_timings["retrieval_and_fusion"] = perf_counter() - stage_started
         retrieval_trace = {"routes": retriever.last_search_trace,
             "fused_candidates": [{"id": doc["id"], "rank": rank + 1, "rrf_score": float(score)}
-                for rank, (doc, score) in enumerate(zip(results[0], scores[0]))],
+                for rank, (doc, score) in enumerate(zip(merged_documents, merged_scores))],
+            "queries": search_queries, "query_expansion": query_plan, "cross_query_fusion": fusion,
+            "per_query_rankings": [[{"id": doc["id"], "rank": rank + 1, "route_rrf_score": float(score)}
+                for rank, (doc, score) in enumerate(zip(docs, values))] for docs, values in zip(results, scores)],
             "timing_scope": "route times overlap under parallel execution; do not sum them"}
-        documents = results[0] #传入第一个问题检索出来的相关文本
-        selected_rrf_scores = [float(score) for score in scores[0]]
+        documents = merged_documents #默认是原查询结果；实验模式为跨查询合并后、限额内的候选。
+        selected_rrf_scores = merged_scores
         if reranker_path:
             present = {document["id"] for document in documents}
             for document in recalled_documents:
@@ -411,11 +473,14 @@ def main(argv=None, resident=None):
                     documents.append(document)
                     selected_rrf_scores.append(0.0)
         reranking = None
+        evidence_selection = None
+        candidate_documents = {document["id"]: document for document in documents}
 
 # 2.Rerank，引用src的组件
         if reranker_path:
             stage_started = perf_counter()
             sys.path.insert(0, str(root / "src"))
+            # reranker.py
             from devtrace.retrieval.reranker import rerank_documents
             
             documents, selected_rrf_scores, reranking = rerank_documents(
@@ -425,16 +490,30 @@ def main(argv=None, resident=None):
                 use_fp16=execution["use_fp16_on_cuda"], batch_size=execution["reranker_batch_size"],
             )
             stage_timings["reranking"] = perf_counter() - stage_started
+        evidence_candidates = reranking["candidates"] if reranking else []
+        if reranking and args.evidence_ranking == "rank_fusion":
+            from devtrace.retrieval.rank_selection import fuse_selection_ranks
+            evidence_candidates, selection_settings = fuse_selection_ranks(
+                evidence_candidates, [document["id"] for document in results[0]])
+            evidence_selection = {**selection_settings, "candidates": evidence_candidates}
+            documents = [candidate_documents[entry["id"]] for entry in evidence_candidates[:args.topk]]
+            selected_rrf_scores = [entry["rrf_score"] for entry in evidence_candidates[:args.topk]]
         assembly = None
         stage_started = perf_counter()
         if reranking and execution.get("evidence_assembly", False):
             from devtrace.retrieval.evidence import EvidenceAssembler
             assembler = resident.assembler if resident is not None else EvidenceAssembler(
                 [json.loads(line) for line in corpus_bytes.decode("utf-8").splitlines() if line.strip()], dense.encoder.model.tokenizer)
-            documents, assembly = assembler.assemble(retrieval_query, reranking["candidates"], seed_count=args.topk,
+            # 默认沿用重排顺序；可选 rank_fusion 使用融合名次后的顺序组装证据。
+            documents, assembly = assembler.assemble(retrieval_query, evidence_candidates, seed_count=args.topk,
                 max_documents=execution["context_limit"], token_budget=execution["context_token_budget"],
                 use_references=execution.get("assembly_policy", "reference_neighbor") != "ranked6",
                 use_neighbors=execution.get("assembly_policy", "reference_neighbor") != "ranked6")
+            if evidence_selection:
+                assembly["selection_strategy"] = evidence_selection["strategy"]
+                for decision in assembly["decisions"]:
+                    if decision["reason"] == "reranker_seed":
+                        decision["reason"] = "rank_fusion_seed"
             score_map = {entry["id"]: entry["rrf_score"] for entry in reranking["candidates"]}
             selected_rrf_scores = [score_map.get(document["id"]) for document in documents]
         stage_timings["evidence_assembly"] = perf_counter() - stage_started
@@ -450,6 +529,9 @@ def main(argv=None, resident=None):
         if rewrite:
             messages[0]["content"] += "独立问题仅用于补全本轮指代，不是证据；历史回答不作为本轮事实或引用来源。"
             messages[1]["content"] += "\n\n本轮追问的独立表达（仅用于理解意图）：\n" + retrieval_query
+        if managed is not None:
+            managed.add_documents(documents)
+            messages = managed.build_generation(messages, args.query)
 
         # 去掉框架临时运行路径，保存可在后续使用的语料位置。
         documents = [dict(document, corpus_path=str((index_dir / "corpus.jsonl").resolve()))
@@ -467,6 +549,8 @@ def main(argv=None, resident=None):
                     "messages": messages}
         payload["retrieval_trace"] = retrieval_trace
         payload["stage_timings_seconds"] = stage_timings
+        if managed is not None:
+            payload["context_input_byte_budget"] = managed.settings["generation_input_budget"]
         if task_memory is not None:
             payload["task_memory"] = updated_memory
             payload["memory_recall"] = {"evidence_ids":[d["id"] for d in recalled_documents],
@@ -482,7 +566,9 @@ def main(argv=None, resident=None):
             print(f"Reranker：{reranking['candidate_count']} 条候选 → {len(documents)} 条最终证据。")
         if assembly:
             payload["assembly"] = assembly
-        print(f"检索完成：{settings['count']} 条语料，两路各取 {args.candidate_depth}，融合后取 {len(documents)} 条。")
+        if evidence_selection:
+            payload["evidence_selection"] = evidence_selection
+        print(f"检索完成：{settings['count']} 条语料，{len(search_queries)} 个查询，每查询两路各取 {args.candidate_depth}，最终取 {len(documents)} 条。")
         for number, document in enumerate(documents, 1):
             print(f"[{number}] {document['id']}\n    {document.get('url', 'unknown')}")
         if version_check["has_version_mismatch"]:
@@ -492,12 +578,12 @@ def main(argv=None, resident=None):
             print("用户 PyTorch 版本未知；回答不得默认与文档版本一致。")
 
 
-# 3.形成统一的RAG接口，让pytorch_docs_generate.py也加到query.py里面
+# 3.形成统一的RAG接口，让Final_generate.py也加到query.py里面
         # 命令带 --generate 才进入这里
         # 刚才已经调用Flashrag得到了RRF融合之后的检索出来的文档docs
-        # 调用pytorch_docs_generate.py，调用llm生成回答
+        # 调用Final_generate.py，调用llm生成回答
         if args.generate:
-            from pytorch_docs_generate import complete_context
+            from Final_generate import complete_context
             stage_started = perf_counter()
             try:
                 payload = complete_context(payload, root, args.max_tokens, trace=args.trace)
@@ -522,6 +608,8 @@ def main(argv=None, resident=None):
                 print("结论的证据支持度仍需审核。")
         else:
             print("\n已准备生成输入；尚未调用生成模型，也未自动确认这些证据足够回答。")
+        if managed is not None:
+            managed.finish(payload)
         if output:
             output.parent.mkdir(parents=True, exist_ok=True)
             with output.open("x", encoding="utf-8") as file:

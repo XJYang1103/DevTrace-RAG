@@ -82,7 +82,7 @@ similarities = np.array([
     [0.7, 0.1, 0.6, 0.2, 0.9],  # 第2个问题
 ])
 
-1. -similarities：把得分取反，让绝对值大的得分排在前面
+1. -similarities：sort是升序的，加负号变成降序
 2. axis=1：沿列方向，对每一行分别排序；每行代表一道题。
 3. [:, :3]：二维数组切片，保留所有行，每行取得分前三个列位置 下标！！
     第一个":"代表行维度切片，arr[start:stop:step]，默认[0，end，1]
@@ -106,11 +106,11 @@ if args.check_faiss:
     documents = np.ascontiguousarray(document_vectors, dtype=np.float32)
     queries = np.ascontiguousarray(query_vectors, dtype=np.float32)
 
-    #2.创建索引，把corpus加入文档向量
+    #2.建立一个用内积比较向量的索引
     index = faiss.IndexFlatIP(documents.shape[1]) 
     # Flat：检索时逐个比较全部文档向量documents(vectors)
     # IP：用内积计算相似度；你的向量在建立向量vectors时已归一化，因此等于余弦相似度，documents.shape[1]是向量维度
-    index.add(documents)  # 按 Corpus 顺序加入 5 条向量，位置编号为 0~4。
+    index.add(documents)  # 把corpus加入文档向量
 
     #3. 每个问题检索前三名的文档
     faiss_scores, faiss_indices = index.search(queries, 3)  # 形状都是(8,3)：相似度，对应文档下标

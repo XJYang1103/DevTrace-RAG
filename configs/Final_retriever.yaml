@@ -1,0 +1,17 @@
+# FlashRAG base defaults; Final runtime injects BM25 + BGE-M3, RRF and saved index settings.
+# BGE-M3 encodes without a query instruction. Query length comes from index config (1024).
+retrieval_method: m3
+use_sentence_transformer: true
+instruction: null
+retrieval_topk: 3
+retrieval_batch_size: 2
+retrieval_query_max_length: 1024
+retrieval_use_fp16: false
+faiss_gpu: false
+use_multi_retriever: false  # Runtime supplies both retrievers; this file is not the complete pipeline.
+use_reranker: false       # Local CrossEncoder is applied by the project after RRF.
+save_retrieval_cache: false
+use_retrieval_cache: false
+silent_retrieval: true
+disable_save: true
+gpu_id: null

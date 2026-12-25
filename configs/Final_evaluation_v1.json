@@ -1,0 +1,26 @@
+{
+  "protocol_id": "Final_evaluation_v1",
+  "status": "protocol_fixed_new_dataset_not_prepared_or_frozen",
+  "new_test_path": "data/eval/Final_test_v1.jsonl",
+  "new_test_freeze_path": "data/eval/Final_test_freeze_v1.json",
+  "planned_questions": {"target": 50, "acceptable_range": [40, 60]},
+  "coverage": ["answerable_concepts", "troubleshooting_with_conditions", "needs_clarification", "missing_historical_patch_evidence", "multi_turn_reference"],
+  "split_unit": "source_thread_and_related_topic_family",
+  "exclude_used_inputs": ["data/eval/pytorch_docs_eval_dev_v4.jsonl", "data/eval/pytorch_docs_test_freeze_v4.json", "data/eval/pytorch_docs_conversation_dev_v1.jsonl", "data/eval/pytorch_docs_chunking_review_v1.json"],
+  "test_rule": "Collect and review new sources before inspecting their model outputs. Freeze labels, data hashes and source/topic separation before evaluation. Old 50 questions and all used subsets are consumed; source separation does not exclude pretraining contamination.",
+  "review_identity": "assistant_reviewed_not_independent_human",
+  "label_fields": ["id", "query", "source_group_id", "topic_family", "sufficient_evidence_sets", "expected_behavior", "review"],
+  "comparisons": {
+    "retrievers": ["BM25", "Dense", "RRF", "RRF_Reranker"],
+    "candidate_depth": 20,
+    "ranked_k": 3,
+    "assembly_depth_comparison": [5, 20],
+    "assembly_policy": "ranked6",
+    "context_limit": 6,
+    "document_token_budget": 4096,
+    "control": "Same corpus, labels, models, RRF constant, reranker settings and context budget; separately report fixed Top-3 and final-context results. Do not mix 3-document and 6-document scores."
+  },
+  "metrics": ["candidate_recall", "recall_at_3", "mrr_at_3", "complete_evidence_at_3", "complete_evidence_in_final_context", "schema_valid", "numbering_valid", "behavior_by_expected_status", "api_usage", "stage_latency"],
+  "generation_scope": "Final default only; any semantic judge or assistant audit is reported separately with its selection and denominator. Schema/numbering/behavior matching are not factual accuracy.",
+  "after_results": "Mark the batch consumed; keep regressions and failures. Any algorithm or label revision requires a new identity and cannot silently replace the frozen result."
+}

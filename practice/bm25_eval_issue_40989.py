@@ -1,4 +1,4 @@
-"""在 5 条构造问题上练习逐题检索与 Recall@K；草稿标注不作为正式基线。"""
+"""在 1道Issue派生题上练习逐题检索与 Recall@K；草稿标注不作为正式基线。"""
 
 import json
 from pathlib import Path

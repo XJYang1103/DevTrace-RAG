@@ -1,0 +1,13 @@
+{
+  "evaluation_file": "data/eval/pytorch_docs_eval_dev_v4.jsonl",
+  "output_dir": "results/query_expansion_dev_v1",
+  "candidate_depth": 20,
+  "candidate_limit": 40,
+  "context_limit": 6,
+  "context_token_budget": 4096,
+  "rrf_constant": 60,
+  "rewrite_count": 2,
+  "planner_max_tokens": 768,
+  "methods": ["off", "single_wide", "multi_union", "multi_rrf", "stepback_all", "stepback_routed", "multi_rrf_stepback"],
+  "scope": "Development only. Do not use consumed Final/old test questions for selection. No answer-quality claim."
+}

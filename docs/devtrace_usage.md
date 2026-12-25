@@ -1,3 +1,5 @@
+> 历史学习说明：正式入口已改为 Final_ 命名，当前启动、配置和阅读顺序请看 [Final项目指南](Final_项目指南.md)。下文的旧命令与未使用测试表述不代表当前状态。
+
 # DevTrace 当前使用与学习说明
 
 更新：第一版已完成开发改进与封存测试，当前候选/证据预算与启动方式以`docs/pytorch_docs_release_guide_v1.md`为准，正式结果见`reports/pytorch_docs_release_report_v1.md`。下文保留三状态接入阶段的学习说明；当时未运行的测试现已使用，不得再称为未见题。

@@ -1,0 +1,14 @@
+{
+  "questions": "data/eval/Final_test_v1.jsonl",
+  "retrieval": "results/Final_test_v1/Final_retrieval.jsonl",
+  "archived_runs": "results/Final_test_v1/Final_runs",
+  "corpus": "indexes/pytorch_docs_v4/corpus.jsonl",
+  "controls": "data/reviews/Final_grounding_controls_v1.jsonl",
+  "output": "results/Final_grounding_v1",
+  "generation_cache": "results/Final_grounding_preflight_v1",
+  "workers": 4,
+  "generation_max_tokens": 1536,
+  "review_max_tokens": 4096,
+  "arms": ["basic_bm25", "final_rag"],
+  "policy": "Replay the same already-consumed 40 specialist questions. BM25 top3 vs archived Final hybrid/rerank/ranked6 contexts; regenerate both arms with current same API configuration. Audit is observational and does not change answers. No gold or expected behavior is sent to generator or judge. Same judge and generator model, assistant controls, not independent human ground truth. Optional query expansion/managed history are not included. No new independent holdout claim."
+}

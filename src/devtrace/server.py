@@ -8,16 +8,18 @@ import re
 import sys
 from threading import Lock
 from time import perf_counter
+from typing import Literal
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from devtrace.retrieval.runtime import ResidentRetriever
 
 """
-        scripts/serve_devtrace.py
+        scripts/Final_serve.py
             → create_app() 创建 FastAPI 应用
             → Uvicorn 启动服务
             → lifespan() 执行启动逻辑
@@ -41,10 +43,10 @@ from devtrace.retrieval.runtime import ResidentRetriever
 完整线路：
 网页 POST /api/query
     → server.py：query()
-    → pytorch_docs_query.py：main(argv, resident=...)
+    → Final_query.py：main(argv, resident=...)
     → 问题改写 / 环境信息处理
     → BM25 + Dense → RRF → 可选 Reranker
-    → pytorch_docs_generate.py：生成、结构校验、引用检查
+    → Final_generate.py：生成、结构校验、引用检查
     → 保存结果和会话
     → FastAPI 返回 JSON
     → 网页显示
@@ -63,7 +65,9 @@ class QueryRequest(BaseModel):
     extract_environment: bool = True
     generate: bool = True
     trace: bool = False
-    context_policy: str | None = Field(default=None, pattern=r"^(recent|layered)$")
+    context_policy: str | None = Field(default=None, pattern=r"^(recent|layered|managed)$")
+    query_expansion: Literal["off", "multi_union", "multi_rrf", "stepback_all", "stepback_routed", "multi_rrf_stepback"] = "off"
+    evidence_ranking: Literal["reranker", "rank_fusion"] = "reranker"
 
     @field_validator("query")
     @classmethod
@@ -77,6 +81,7 @@ class QueryRequest(BaseModel):
 def create_app(root=None, device="cpu", storage_dir=None, index_dir=None, reranker_device=None):
     root = Path(root) if root is not None else Path(__file__).resolve().parents[2]
     storage = Path(storage_dir) if storage_dir is not None else root / "results/devtrace_service"
+    context_settings = json.loads((root / "configs/Final_context_history.json").read_text(encoding="utf-8"))
     lock = Lock()
 
     @asynccontextmanager
@@ -91,6 +96,7 @@ def create_app(root=None, device="cpu", storage_dir=None, index_dir=None, rerank
             app.state.runtime.close()
 
     app = FastAPI(title="DevTrace-RAG", version="0.1.0", lifespan=lifespan)
+    app.mount("/assets", StaticFiles(directory=root / "src/devtrace/web"), name="web-assets")
 
     @app.get("/", include_in_schema=False)
     def home():
@@ -105,6 +111,10 @@ def create_app(root=None, device="cpu", storage_dir=None, index_dir=None, rerank
                 "answer_statuses": ["answered", "needs_clarification", "insufficient_evidence"],
                 "reranker_ready": runtime.reranker is not None,
                 "model_load_count": runtime.model_load_count,
+                "pipeline": {key: runtime.execution[key] for key in
+                    ["candidate_depth", "assembly_policy", "context_limit", "context_token_budget"]},
+                "web_defaults": {"context_policy": "managed", "query_expansion": "off", "evidence_ranking": "reranker"},
+                "context_settings": context_settings,
                 "startup_seconds": runtime.load_seconds, "busy": lock.locked()}
 
     @app.get("/api/sessions/{session_id}")
@@ -115,6 +125,10 @@ def create_app(root=None, device="cpu", storage_dir=None, index_dir=None, rerank
             raise HTTPException(409, "会话正在处理，请稍后刷新。")
         try:
             from devtrace.conversation import load_session
+            from devtrace.memory_store import load_archived_session
+            archived = load_archived_session(storage / "sessions" / f"{session_id}.json")
+            if archived is not None:
+                return archived
             return load_session(storage / "sessions" / f"{session_id}.json")
         finally:
             lock.release()
@@ -137,6 +151,8 @@ def create_app(root=None, device="cpu", storage_dir=None, index_dir=None, rerank
             raise HTTPException(400, "本地重排模型未就绪，请关闭重排或下载模型后重启服务。")
         if request.trace and not request.generate:
             raise HTTPException(400, "追踪选项需要开启回答生成。")
+        if request.evidence_ranking == "rank_fusion" and not request.rerank:
+            raise HTTPException(400, "名次融合需要开启重排。")
         if not lock.acquire(blocking=False):
             raise HTTPException(429, "正在处理另一个问题，请稍后再试。")
         started = perf_counter()
@@ -146,6 +162,7 @@ def create_app(root=None, device="cpu", storage_dir=None, index_dir=None, rerank
                 "--session", str(storage / "sessions" / f"{session_id}.json")]
         if request.context_policy:
             argv.extend(["--context-policy", request.context_policy])
+        argv.extend(["--query-expansion", request.query_expansion, "--evidence-ranking", request.evidence_ranking])
         for flag, value in [("--pytorch-version", request.pytorch_version), ("--cuda-version", request.cuda_version),
                             ("--target-os", request.target_os), ("--target-gpu", request.target_gpu)]:
             if value is not None:
@@ -158,7 +175,7 @@ def create_app(root=None, device="cpu", storage_dir=None, index_dir=None, rerank
             sys.path.insert(0, str(root / "scripts"))
 
             # 调用py函数
-            from pytorch_docs_query import main as run_query
+            from Final_query import main as run_query
 
             result = run_query(argv, resident=app.state.runtime)
             response = {"run_id": run_id, "session_id": session_id, "record_url": f"/api/runs/{run_id}",

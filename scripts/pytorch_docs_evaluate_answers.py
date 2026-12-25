@@ -9,8 +9,8 @@ import json
 from pathlib import Path
 from time import perf_counter
 
-from pytorch_docs_generate import complete_context, load_api_settings
-from pytorch_docs_query import build_messages
+from Final_generate import complete_context, load_api_settings
+from Final_query import build_messages
 
 
 def read_jsonl(path):
@@ -103,7 +103,7 @@ def summarize(root, settings, output, questions):
         f"- 区分格式、行为与语义：看 `{settings['output_dir']}/summary.json` 的 schema_valid、numbering_valid、by_expected_behavior；这些不是事实正确率。",
         f"- 核对具体回答：看 `{settings['output_dir']}/answers/` 内的 generation.structured_output、documents、evaluation.question 与 citation_check。",
         f"- 定位待审核题：看 `{settings['output_dir']}/review_queue.jsonl` 的 needs_behavior_review 和 retrieved_complete_gold_set。标注未穷尽时也需检查替代证据。",
-        "- 需要看实现时只看本脚本machine_checks()，以及pytorch_docs_generate.py的complete_context()；无需逐行阅读辅助代码。",
+        "- 需要看实现时只看本脚本machine_checks()，以及Final_generate.py的complete_context()；无需逐行阅读辅助代码。",
         "- 当前Schema区分answered、needs_clarification和insufficient_evidence；状态匹配仍不能证明追问具体或答案有依据。", "",
         "## 结论边界", "",
         "助手审核开发标签不是独立人工标注。检索标签不足不代表任何回答都错误；需要逐条检查结论与本轮正文。",
@@ -153,8 +153,8 @@ def main():
             raise ValueError("候选无法关联语料。")
     api = load_api_settings(root)
     files = [root / args.config, root / settings["evaluation_file"], corpus_path, base / "topk.jsonl",
-        base / "excluded.jsonl", base / "manifest.json", Path(__file__), root / "scripts/pytorch_docs_generate.py",
-        root / "scripts/pytorch_docs_query.py", root / "scripts/pytorch_docs_answer_schema.py", root / "scripts/pytorch_docs_check_citations.py"]
+        base / "excluded.jsonl", base / "manifest.json", Path(__file__), root / "scripts/Final_generate.py",
+        root / "scripts/Final_query.py", root / "scripts/Final_answer_schema.py", root / "scripts/Final_check_citations.py"]
     if settings.get("previous_results"):
         previous = root / settings["previous_results"]
         files += [previous / "manifest.json"] + sorted((previous / "answers").glob("*.json"))
